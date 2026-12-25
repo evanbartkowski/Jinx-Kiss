@@ -378,7 +378,7 @@ export const PartyModeGame: React.FC<PartyModeGameProps> = ({ config, onExit }) 
               <span style={{ color: activeMetadata.themeColor }}>{activePlayer}&apos;s</span> Turn
             </>
           ) : (
-            <span style={{ color: activeMetadata.themeColor }}>Group Round</span>
+            <span style={{ color: activeMetadata.themeColor }}>Next Person&apos;s Turn</span>
           )}
         </h2>
       </div>

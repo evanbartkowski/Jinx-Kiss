@@ -345,34 +345,38 @@ export const HomePage: React.FC<HomePageProps> = ({
           type="button"
           onClick={() => setShowCommunityDecks(!showCommunityDecks)}
           aria-expanded={showCommunityDecks}
-          className={`w-full py-5 px-6 sm:px-8 rounded-3xl glass-panel border flex items-center justify-between transition-all cursor-pointer bg-white/[0.02] hover:bg-white/[0.05] ${
-            isOnline ? 'border-cyan-500/30 hover:border-cyan-400/60' : 'border-white/10 hover:border-brand-violet/50'
+          className={`w-full text-left p-6 sm:p-8 rounded-3xl glass-panel border cursor-pointer flex flex-col md:flex-row items-start md:items-center justify-between gap-5 transition-all duration-200 active:scale-[0.995] ${
+            isOnline
+              ? 'border-purple-400/50 hover:border-purple-300/80 shadow-[0_0_24px_rgba(168,85,247,0.16)]'
+              : 'border-violet-400/55 hover:border-violet-300/80 shadow-[0_0_24px_rgba(139,92,246,0.18)]'
           }`}
         >
-          <div className="flex items-center gap-4 min-w-0">
+          <div className="flex items-start sm:items-center gap-4 min-w-0">
             <div
-              className={`w-10 h-10 rounded-2xl border flex items-center justify-center shrink-0 ${
+              className={`w-12 h-12 sm:w-14 sm:h-14 rounded-2xl border flex items-center justify-center shrink-0 ${
                 isOnline
-                  ? 'bg-cyan-500/20 border-cyan-400/40 text-cyan-300'
-                  : 'bg-brand-violet/20 border-brand-violet/40 text-purple-300'
+                  ? 'bg-purple-500/20 border-purple-400/50 text-purple-300'
+                  : 'bg-brand-violet/20 border-violet-400/50 text-violet-300'
               }`}
             >
-              {isOnline ? <Globe className="w-5 h-5" /> : <Sparkles className="w-5 h-5" />}
+              {isOnline ? <Globe className="w-6 h-6 sm:w-7 sm:h-7" /> : <Sparkles className="w-6 h-6 sm:w-7 sm:h-7" />}
             </div>
-            <div className="text-left min-w-0">
-              <span className="text-base sm:text-lg font-extrabold text-white block truncate">
+            <div className="min-w-0">
+              <h3 className="text-lg sm:text-2xl font-extrabold text-white tracking-tight">
                 {isOnline ? 'Community Decks (Online)' : 'Community Decks & Custom Creations'}
-              </span>
-              <span className="text-xs text-zinc-300 block mt-0.5">
+              </h3>
+              <p className="text-xs sm:text-sm text-zinc-300 max-w-2xl mt-1 leading-relaxed">
                 {showCommunityDecks
-                  ? 'Collapse player-crafted decks'
-                  : 'Browse and play decks built by other crews'}
-              </span>
+                  ? 'Collapse player-crafted decks and custom packs.'
+                  : 'Browse, filter, and play decks built by other crews or launch your own.'}
+              </p>
             </div>
           </div>
-          <div className="p-2 rounded-xl bg-white/5 border border-white/10 text-zinc-300 shrink-0">
-            {showCommunityDecks ? <ChevronUp className="w-5 h-5" /> : <ChevronDown className="w-5 h-5" />}
-          </div>
+
+          <span className="px-6 py-3 rounded-2xl bg-brand-violet hover:bg-purple-500 text-white font-extrabold text-sm flex items-center gap-2 shrink-0 shadow-neon-violet transition-colors">
+            <span>{showCommunityDecks ? 'Hide Decks' : 'Browse Decks'}</span>
+            {showCommunityDecks ? <ChevronUp className="w-4 h-4" /> : <ChevronDown className="w-4 h-4" />}
+          </span>
         </button>
 
         {showCommunityDecks && (

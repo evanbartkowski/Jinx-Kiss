@@ -43,16 +43,13 @@ export const Footer: React.FC = () => {
           <span className="text-zinc-400 font-medium tracking-wide">
             Created by
           </span>
-          <span className="font-extrabold tracking-wider text-creator-gradient drop-shadow-[0_0_10px_rgba(255,77,166,0.35)] select-none">
-            {AUTHOR_CONFIG.displayName}
-          </span>
           <a
-            href="/prompt-sources.txt"
+            href="https://evanbartkowski.com"
             target="_blank"
             rel="noopener noreferrer"
-            className="text-xs text-zinc-300 hover:text-white underline underline-offset-4"
+            className="font-extrabold tracking-wider text-creator-gradient drop-shadow-[0_0_10px_rgba(255,77,166,0.35)] underline underline-offset-4 decoration-brand-pink/60 hover:decoration-white transition-all"
           >
-            Prompt credits
+            {AUTHOR_CONFIG.displayName}
           </a>
 
           {/* Social icons inline next to name */}

@@ -2,9 +2,8 @@ import React, { useState } from 'react';
 import { useAuth } from '../../context/AuthContext';
 import { useGameSettings } from '../../context/GameSettingsContext';
 import { PlayModeToggle } from '../common/PlayModeToggle';
-import { BRAND_DISPLAY, BRAND_TAGLINE } from '../../config/site';
+import { BRAND_DISPLAY } from '../../config/site';
 import {
-  Sparkles,
   User,
   Layers,
   Shield,
@@ -50,9 +49,9 @@ export const Header: React.FC<HeaderProps> = ({
         isOnline ? 'border-cyan-500/25' : 'border-white/[0.08]'
       }`}
     >
-      <div className="w-full max-w-[1600px] mx-auto px-4 sm:px-6 lg:px-8 h-18 sm:h-20 flex items-center justify-between gap-3">
+      <div className="w-full max-w-[1600px] mx-auto px-4 sm:px-6 lg:px-8 h-16 sm:h-18 flex items-center justify-between gap-3">
         {/* Brand / Logo + Mode toggle */}
-        <div className="flex items-center gap-3 lg:gap-5 min-w-0 shrink-0">
+        <div className="flex items-center gap-4 lg:gap-6 min-w-0 shrink-0 h-full">
           <button
             type="button"
             onClick={() => {
@@ -60,28 +59,23 @@ export const Header: React.FC<HeaderProps> = ({
               handleNav('home');
             }}
             aria-label="JinxKiss Home"
-            className="text-left cursor-pointer group flex flex-col justify-center shrink-0 whitespace-nowrap"
+            className="cursor-pointer group flex items-center justify-center gap-2 h-full shrink-0 whitespace-nowrap"
           >
-            <div className="flex items-center gap-1.5">
-              <span
-                className={`text-xl sm:text-2xl font-extrabold tracking-tight uppercase transition-colors ${
-                  isOnline ? 'text-cyan-300' : 'text-brand-pink'
-                }`}
-              >
-                {BRAND_DISPLAY}
-              </span>
-              <Heart
-                aria-hidden="true"
-                className={`w-4 h-4 transition-transform group-hover:scale-110 shrink-0 ${
-                  isOnline
-                    ? 'text-cyan-400 fill-cyan-400'
-                    : 'text-brand-pink fill-brand-pink'
-                }`}
-              />
-            </div>
-            <span className="text-[11px] text-zinc-300 font-medium tracking-wide hidden sm:block">
-              {isOnline ? `${BRAND_TAGLINE} (Remote)` : BRAND_TAGLINE}
+            <span
+              className={`text-2xl sm:text-[1.7rem] font-extrabold tracking-tight uppercase leading-none transition-colors ${
+                isOnline ? 'text-cyan-300' : 'text-brand-pink'
+              }`}
+            >
+              {BRAND_DISPLAY}
             </span>
+            <Heart
+              aria-hidden="true"
+              className={`w-5 h-5 transition-transform group-hover:scale-110 shrink-0 ${
+                isOnline
+                  ? 'text-cyan-400 fill-cyan-400'
+                  : 'text-brand-pink fill-brand-pink'
+              }`}
+            />
           </button>
 
           <div className="hidden lg:flex items-center shrink-0">
@@ -108,24 +102,6 @@ export const Header: React.FC<HeaderProps> = ({
               <span>Quick Play</span>
             </button>
           )}
-
-          <button
-            type="button"
-            onClick={() => {
-              soundEffects.playClick();
-              handleNav('party-setup');
-            }}
-            className={`flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs xl:text-sm font-semibold whitespace-nowrap transition-all ${
-              currentView === 'party-setup' || currentView === 'party-game'
-                ? isOnline
-                  ? 'bg-cyan-950/70 text-cyan-200 border border-cyan-500/50'
-                  : 'bg-brand-pink/20 text-pink-200 border border-brand-pink/50'
-                : 'text-zinc-200 hover:text-white hover:bg-white/[0.06] border border-transparent'
-            }`}
-          >
-            <Sparkles className={`w-4 h-4 ${isOnline ? 'text-cyan-400' : 'text-brand-pink'}`} />
-            <span>Party Mode</span>
-          </button>
 
           <button
             type="button"
@@ -307,18 +283,6 @@ export const Header: React.FC<HeaderProps> = ({
               <span className="text-xs opacity-90 uppercase tracking-wider font-bold">Instant</span>
             </button>
           )}
-
-          <button
-            type="button"
-            onClick={() => handleNav('party-setup')}
-            className="w-full py-3 px-4 rounded-xl flex items-center justify-between text-sm font-bold border bg-white/[0.04] text-zinc-100 border-white/10"
-          >
-            <div className="flex items-center gap-2.5">
-              <Sparkles className={`w-4 h-4 ${isOnline ? 'text-cyan-400' : 'text-brand-pink'}`} />
-              <span>Party Mode Setup</span>
-            </div>
-            <span className="text-xs text-zinc-300">→</span>
-          </button>
 
           <button
             type="button"
