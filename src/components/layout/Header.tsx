@@ -45,11 +45,11 @@ export const Header: React.FC<HeaderProps> = ({
 
   return (
     <header
-      className={`sticky top-0 z-40 w-full backdrop-blur-xl bg-[#050505]/90 border-b transition-colors duration-300 ${
-        isOnline ? 'border-cyan-500/25' : 'border-white/[0.08]'
+      className={`sticky top-0 z-40 w-full backdrop-blur-xl bg-[#050505]/85 border-b transition-colors duration-500 ${
+        isOnline ? 'border-cyan-500/25 shadow-[0_4px_25px_-5px_rgba(6,182,212,0.15)]' : 'border-white/[0.06]'
       }`}
     >
-      <div className="w-full max-w-[1600px] mx-auto px-4 sm:px-6 lg:px-8 h-16 sm:h-18 flex items-center justify-between gap-3">
+      <div className="w-full px-4 sm:px-8 xl:px-12 h-20 flex items-center justify-between gap-3">
         {/* Brand / Logo + Mode toggle */}
         <div className="flex items-center gap-4 lg:gap-6 min-w-0 shrink-0 h-full">
           <button
@@ -59,21 +59,23 @@ export const Header: React.FC<HeaderProps> = ({
               handleNav('home');
             }}
             aria-label="JinxKiss Home"
-            className="cursor-pointer group flex items-center justify-center gap-2 h-full shrink-0 whitespace-nowrap"
+            className="cursor-pointer group flex items-center justify-center gap-2 h-full shrink-0 whitespace-nowrap select-none"
           >
             <span
-              className={`text-2xl sm:text-[1.7rem] font-extrabold tracking-tight uppercase leading-none transition-colors ${
-                isOnline ? 'text-cyan-300' : 'text-brand-pink'
+              className={`text-2xl sm:text-3xl font-extrabold tracking-wider uppercase leading-none transition-all duration-500 ${
+                isOnline
+                  ? 'bg-gradient-to-r from-cyan-400 via-blue-400 to-purple-400 bg-clip-text text-transparent drop-shadow-[0_0_15px_rgba(6,182,212,0.45)] group-hover:drop-shadow-[0_0_22px_rgba(59,130,246,0.65)]'
+                  : 'text-brand-gradient drop-shadow-[0_0_12px_rgba(255,77,166,0.35)] group-hover:drop-shadow-[0_0_20px_rgba(168,85,247,0.55)]'
               }`}
             >
               {BRAND_DISPLAY}
             </span>
             <Heart
               aria-hidden="true"
-              className={`w-5 h-5 transition-transform group-hover:scale-110 shrink-0 ${
+              className={`w-4 h-4 sm:w-5 sm:h-5 transition-all duration-500 group-hover:scale-125 shrink-0 animate-pulse ${
                 isOnline
-                  ? 'text-cyan-400 fill-cyan-400'
-                  : 'text-brand-pink fill-brand-pink'
+                  ? 'text-cyan-400 fill-cyan-400 drop-shadow-[0_0_14px_rgba(6,182,212,0.9)]'
+                  : 'text-brand-pink fill-brand-pink drop-shadow-[0_0_14px_rgba(255,77,166,0.9)]'
               }`}
             />
           </button>

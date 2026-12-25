@@ -114,30 +114,15 @@ export const AmbientBackground: React.FC = () => {
 
   return (
     <div ref={sceneRef} aria-hidden="true" className="ambient-scene fixed inset-0 pointer-events-none -z-10 overflow-hidden bg-[#050505]">
-      <div
-        className="absolute top-[-14%] left-[14%] w-[360px] sm:w-[680px] h-[360px] sm:h-[680px] rounded-full ambient-blob-1 transition-opacity duration-700"
-        style={{
-          background: isOnline
-            ? 'radial-gradient(circle, rgba(6,182,212,0.16) 0%, rgba(6,182,212,0) 70%)'
-            : 'radial-gradient(circle, rgba(255,77,166,0.15) 0%, rgba(255,77,166,0) 70%)',
-        }}
-      />
-      <div
-        className="absolute top-[30%] right-[-10%] w-[380px] sm:w-[740px] h-[380px] sm:h-[740px] rounded-full ambient-blob-2 transition-opacity duration-700"
-        style={{
-          background: isOnline
-            ? 'radial-gradient(circle, rgba(37,99,235,0.16) 0%, rgba(37,99,235,0) 70%)'
-            : 'radial-gradient(circle, rgba(168,85,247,0.16) 0%, rgba(168,85,247,0) 70%)',
-        }}
-      />
-      <div
-        className="absolute bottom-[-14%] left-[-10%] w-[360px] sm:w-[680px] h-[360px] sm:h-[680px] rounded-full ambient-blob-3"
-        style={{
-          background: 'radial-gradient(circle, rgba(6,182,212,0.13) 0%, rgba(6,182,212,0) 70%)',
-        }}
-      />
+      <div className={`absolute top-[-10%] left-[20%] w-[260px] sm:w-[500px] h-[260px] sm:h-[500px] rounded-full blur-[60px] sm:blur-[110px] ambient-blob-1 transition-colors duration-700 ${
+        isOnline ? 'bg-cyan-500/15' : 'bg-brand-pink/15'
+      }`} />
+      <div className={`absolute top-[35%] right-[-8%] w-[280px] sm:w-[560px] h-[280px] sm:h-[560px] rounded-full blur-[65px] sm:blur-[120px] ambient-blob-2 transition-colors duration-700 ${
+        isOnline ? 'bg-blue-600/15' : 'bg-brand-violet/15'
+      }`} />
+      <div className="absolute bottom-[-10%] left-[-8%] w-[260px] sm:w-[520px] h-[260px] sm:h-[520px] rounded-full bg-cyan-500/12 blur-[60px] sm:blur-[120px] ambient-blob-3" />
       <AmbientCurrents online={isOnline} />
-      <canvas ref={canvasRef} className="absolute inset-0 w-full h-full opacity-55 pointer-events-none" />
+      <canvas ref={canvasRef} className="absolute inset-0 w-full h-full opacity-60 pointer-events-none" />
     </div>
   );
 };

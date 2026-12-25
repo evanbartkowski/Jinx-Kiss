@@ -19,7 +19,7 @@
   body {
     background-color: #050505;
     color: #f3f4f6;
-    font-family: 'DM Sans', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
     overflow-x: hidden;
     max-width: 100%;
     width: 100%;
@@ -30,10 +30,6 @@
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
     touch-action: manipulation;
-  }
-
-  h1, h2, h3 {
-    font-family: 'Bricolage Grotesque', 'DM Sans', system-ui, sans-serif;
   }
 
   #root {
@@ -109,21 +105,33 @@
   }
 }
 
-/* Surface panel style */
+/* Glassmorphism card styles */
 .glass-panel {
-  background: rgba(18, 18, 23, 0.8);
-  backdrop-filter: blur(14px);
-  -webkit-backdrop-filter: blur(14px);
-  border: 1px solid rgba(255, 255, 255, 0.09);
+  background: rgba(18, 18, 23, 0.75);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid rgba(255, 255, 255, 0.08);
 }
 
-/* Solid brand accent classes */
+/* Brand text gradient */
 .text-brand-gradient {
-  color: #FF6BB5;
+  background: linear-gradient(135deg, #FF4DA6 0%, #C084FC 50%, #A855F7 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
 }
 
 .text-creator-gradient {
-  color: #C084FC;
+  background: linear-gradient(135deg, #FF4DA6 0%, #A855F7 35%, #06B6D4 70%, #60A5FA 100%);
+  background-size: 300% 300%;
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  animation: gradientShift 6s ease infinite;
+}
+
+@keyframes gradientShift {
+  0% { background-position: 0% 50%; }
+  50% { background-position: 100% 50%; }
+  100% { background-position: 0% 50%; }
 }
 
 @keyframes floatAmbient1 {
