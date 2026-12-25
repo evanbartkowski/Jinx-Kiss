@@ -1,12 +1,24 @@
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
     function isAdmin() {
-      return request.auth != null && request.auth.token.role == 'admin';
+      return isSignedIn() && request.auth.token.role == 'admin';
+    }
+
+    function isOwner(uid) {
+      return isSignedIn() && request.auth.uid == uid;
+    }
+
+    function isShortString(value, maxLen) {
+      return value is string && value.size() > 0 && value.size() <= maxLen;
     }
 
     // Administrators may inspect application collections, including nested room data.
-    // Legacy password hashes remain server-only.
+    // Password credential records remain server-only.
     match /{rootCollection}/{document=**} {
       allow read: if isAdmin() && rootCollection != 'credentials';
     }
@@ -20,91 +32,214 @@ service cloud.firestore {
       allow read, write: if isAdmin();
     }
 
+    // Custom decks (canonical collection)
     match /custom_decks/{deckId} {
-      allow read: if isAdmin() || resource.data.visibility in ['public', 'unlisted']
-                  || (request.auth != null && resource.data.creatorUid == request.auth.uid);
-      allow create: if isAdmin() || (request.auth != null && request.resource.data.creatorUid == request.auth.uid);
-      allow update: if isAdmin() || (request.auth != null && resource.data.creatorUid == request.auth.uid
-                    && request.resource.data.creatorUid == resource.data.creatorUid);
-      allow delete: if isAdmin() || (request.auth != null && resource.data.creatorUid == request.auth.uid);
+      allow read: if isAdmin()
+                  || resource.data.visibility in ['public', 'unlisted']
+                  || isOwner(resource.data.creatorUid);
+      allow create: if isAdmin()
+                    || (isSignedIn()
+                        && request.resource.data.creatorUid == request.auth.uid
+                        && request.resource.data.visibility in ['private', 'unlisted', 'public']
+                        && isShortString(request.resource.data.title, 120));
+      allow update: if isAdmin()
+                    || (isOwner(resource.data.creatorUid)
+                        && request.resource.data.creatorUid == resource.data.creatorUid
+                        && request.resource.data.visibility in ['private', 'unlisted', 'public']);
+      allow delete: if isAdmin() || isOwner(resource.data.creatorUid);
     }
 
+    // Community prompt submissions (canonical collection)
     match /community_submissions/{submissionId} {
-      allow read: if isAdmin() || (request.auth != null && resource.data.submitterUid == request.auth.uid);
-      allow create: if request.resource.data.status == 'pending';
+      allow read: if isAdmin() || isOwner(resource.data.submitterUid);
+      allow create: if request.resource.data.status == 'pending'
+                    && request.resource.data.keys().size() <= 16
+                    && isShortString(request.resource.data.text, 500)
+                    && isShortString(request.resource.data.gameId, 40)
+                    && isShortString(request.resource.data.category, 20)
+                    && (!('optionA' in request.resource.data) || (request.resource.data.optionA is string && request.resource.data.optionA.size() <= 200))
+                    && (!('optionB' in request.resource.data) || (request.resource.data.optionB is string && request.resource.data.optionB.size() <= 200));
       allow update, delete: if isAdmin();
     }
 
+    // Card reports (canonical + legacy alias write-only for guests)
     match /card_reports/{reportId} {
-      allow create: if true;
+      allow create: if request.resource.data.keys().size() <= 12
+                    && isShortString(request.resource.data.reason, 400)
+                    && (!('details' in request.resource.data) || (request.resource.data.details is string && request.resource.data.details.size() <= 400))
+                    && (!('promptText' in request.resource.data) || (request.resource.data.promptText is string && request.resource.data.promptText.size() <= 500));
       allow read, update, delete: if isAdmin();
     }
 
-    // === JINX KISS SOCIAL PARTY GAME RULES ===
-
-    // Users and Profiles
-    match /users/{uid} {
-      allow read: if true;
-      allow create: if isAdmin() || (request.auth != null && request.auth.uid == uid && request.resource.data.role == 'user');
-      allow update: if isAdmin() || (request.auth != null && request.auth.uid == uid && request.resource.data.role == resource.data.role);
-      allow delete: if isAdmin() || (request.auth != null && request.auth.uid == uid && resource.data.role != 'admin');
-    }
-
-    match /usernames/{name} {
-      allow read: if true;
-      allow write: if isAdmin();
-    }
-
-    match /credentials/{uid} {
-      allow read, write: if false; // Server-only via Firebase Admin SDK
-    }
-
-    // Custom Decks
-    match /decks/{deckId} {
-      allow read: if resource.data.visibility == 'public'
-                  || resource.data.visibility == 'unlisted'
-                  || (request.auth != null && resource.data.creatorId == request.auth.uid)
-                  || (request.auth != null && request.auth.token.role == 'admin');
-      allow create: if request.auth != null;
-      allow update, delete: if request.auth != null && (resource.data.creatorId == request.auth.uid || request.auth.token.role == 'admin');
-    }
-
-    // Prompt Submissions
-    match /submissions/{subId} {
-      allow read: if true;
-      allow create: if true;
-      allow update, delete: if request.auth != null && request.auth.token.role == 'admin';
-    }
-
-    // Prompt Votes (Would You Rather & Community stats)
-    match /votes/{promptId} {
-      allow read, write: if true;
-    }
-    match /game_votes/{promptId} {
-      allow read, write: if true;
-    }
-
-    // Card Ratings & Likes
-    match /card_ratings/{cardId} {
-      allow read, write: if true;
-    }
-
-    // Reports Moderation Queue
     match /reports/{reportId} {
-      allow create: if true;
-      allow read, update, delete: if request.auth != null && request.auth.token.role == 'admin';
+      allow create: if request.resource.data.keys().size() <= 10
+                    && isShortString(request.resource.data.reason, 400)
+                    && (!('promptText' in request.resource.data) || (request.resource.data.promptText is string && request.resource.data.promptText.size() <= 500));
+      allow read, update, delete: if isAdmin();
+    }
+
+    // User Profiles — public profile fields readable only by owner or admin
+    match /users/{uid} {
+      allow read: if isAdmin() || isOwner(uid);
+      allow create: if isAdmin()
+                    || (isOwner(uid)
+                        && request.resource.data.role == 'user'
+                        && !('isBanned' in request.resource.data)
+                        && isShortString(request.resource.data.username, 40));
+      allow update: if isAdmin()
+                    || (isOwner(uid)
+                        && !request.resource.data.diff(resource.data).affectedKeys().hasAny(['role', 'uid', 'isBanned', 'banReason']));
+      allow delete: if isAdmin() || (isOwner(uid) && resource.data.role != 'admin');
+    }
+
+    // Saved Game Sessions (owner-only cloud sync)
+    match /user_sessions/{sessionId} {
+      allow read: if isAdmin() || isOwner(resource.data.userId);
+      allow create: if isAdmin() || (isSignedIn() && request.resource.data.userId == request.auth.uid);
+      allow update: if isAdmin()
+                    || (isOwner(resource.data.userId)
+                        && request.resource.data.userId == resource.data.userId);
+      allow delete: if isAdmin() || isOwner(resource.data.userId);
+    }
+
+    // Username reservation index — server/admin only (prevents enumeration)
+    match /usernames/{name} {
+      allow read, write: if isAdmin();
+    }
+
+    // Password hashes & rate limits — strictly server-only via Firebase Admin SDK
+    match /credentials/{uid} {
+      allow read, write: if false;
+    }
+
+    match /rate_limits/{key} {
+      allow read, write: if false;
+    }
+
+    // Legacy custom decks alias (locked to owner on create/update/delete)
+    match /decks/{deckId} {
+      allow read: if isAdmin()
+                  || resource.data.visibility in ['public', 'unlisted']
+                  || isOwner(resource.data.creatorId);
+      allow create: if isAdmin() || (isSignedIn() && request.resource.data.creatorId == request.auth.uid);
+      allow update, delete: if isAdmin() || isOwner(resource.data.creatorId);
+    }
+
+    // Legacy submissions alias — no public read of pending/moderated content
+    match /submissions/{subId} {
+      allow read: if isAdmin() || isOwner(resource.data.submitterUid);
+      allow create: if request.resource.data.status == 'pending'
+                    && isShortString(request.resource.data.text, 500);
+      allow update, delete: if isAdmin();
+    }
+
+    // Community prompt votes — bounded numeric increments and strict field allow-list
+    match /votes/{promptId} {
+      allow read: if true;
+      allow create: if request.resource.data.keys().hasOnly(['optionA', 'optionB', 'totalVotes', 'voters', 'lastUpdated', 'serverUpdatedAt'])
+                    && request.resource.data.optionA is int
+                    && request.resource.data.optionB is int
+                    && request.resource.data.optionA >= 0
+                    && request.resource.data.optionB >= 0
+                    && (request.resource.data.optionA + request.resource.data.optionB) <= 1
+                    && (!('voters' in request.resource.data) || request.resource.data.voters.size() <= 60);
+      allow update: if request.resource.data.keys().hasOnly(['optionA', 'optionB', 'totalVotes', 'voters', 'lastUpdated', 'serverUpdatedAt'])
+                    && request.resource.data.optionA is int
+                    && request.resource.data.optionB is int
+                    && request.resource.data.optionA >= resource.data.optionA
+                    && request.resource.data.optionB >= resource.data.optionB
+                    && ((request.resource.data.optionA - resource.data.optionA)
+                      + (request.resource.data.optionB - resource.data.optionB)) == 1
+                    && (!('voters' in request.resource.data) || request.resource.data.voters.size() <= 60);
+      allow delete: if isAdmin();
+    }
+
+    match /game_votes/{promptId} {
+      allow read: if true;
+      allow create, update: if isAdmin();
+      allow delete: if isAdmin();
+    }
+
+    // Card Ratings & Likes — strict keys and single-step updates only
+    match /card_ratings/{cardId} {
+      allow read: if true;
+      allow create: if request.resource.data.keys().hasOnly(['cardId', 'likes', 'dislikes', 'updatedAt'])
+                    && request.resource.data.likes is int
+                    && request.resource.data.dislikes is int
+                    && request.resource.data.likes >= 0
+                    && request.resource.data.dislikes >= 0
+                    && (request.resource.data.likes + request.resource.data.dislikes) <= 1;
+      allow update: if request.resource.data.diff(resource.data).affectedKeys().hasOnly(['likes', 'dislikes', 'updatedAt'])
+                    && request.resource.data.likes is int
+                    && request.resource.data.dislikes is int
+                    && request.resource.data.likes >= 0
+                    && request.resource.data.dislikes >= 0
+                    && (request.resource.data.likes - resource.data.likes) >= -1
+                    && (request.resource.data.likes - resource.data.likes) <= 1
+                    && (request.resource.data.dislikes - resource.data.dislikes) >= -1
+                    && (request.resource.data.dislikes - resource.data.dislikes) <= 1;
+      allow delete: if isAdmin();
     }
 
     // Realtime Multiplayer Party Rooms
+    // Guest rooms use a CSPRNG 5-char code; no public listing allowed.
     match /rooms/{roomCode} {
-      allow read, write: if true;
+      allow get: if true;
+      allow list: if isAdmin();
+      allow create: if roomCode.size() >= 5
+                    && roomCode.size() <= 8
+                    && isShortString(request.resource.data.hostId, 80)
+                    && isShortString(request.resource.data.hostName, 40)
+                    && request.resource.data.status == 'lobby'
+                    && request.resource.data.currentRound == 1
+                    && request.resource.data.keys().size() <= 16;
+      allow update: if isAdmin()
+                    || (resource.data.status != 'ended'
+                        && request.resource.data.roomCode == resource.data.roomCode
+                        && request.resource.data.status in ['lobby', 'playing', 'ended']
+                        && request.resource.data.currentRound is int
+                        && request.resource.data.currentRound >= 1
+                        && request.resource.data.currentRound <= 500
+                        && isShortString(request.resource.data.hostId, 80)
+                        && isShortString(request.resource.data.hostName, 40)
+                        && request.resource.data.diff(resource.data).affectedKeys().hasOnly([
+                          'hostId', 'hostName', 'status', 'playMode', 'currentGameId',
+                          'currentPrompt', 'currentRound', 'revealResults', 'timerEndsAt',
+                          'config', 'updatedAt'
+                        ]));
+      allow delete: if isAdmin();
 
       match /players/{playerId} {
-        allow read, write: if true;
+        allow read: if true;
+        allow create: if isShortString(request.resource.data.name, 40)
+                      && request.resource.data.score == 0
+                      && request.resource.data.keys().size() <= 10;
+        allow update: if isShortString(request.resource.data.name, 40)
+                      && request.resource.data.id == resource.data.id
+                      && request.resource.data.score is int
+                      && request.resource.data.score >= 0
+                      && request.resource.data.score <= 10000
+                      && request.resource.data.score >= resource.data.score - 50
+                      && request.resource.data.score <= resource.data.score + 100
+                      && request.resource.data.diff(resource.data).affectedKeys().hasOnly([
+                        'name', 'isHost', 'score', 'currentVote', 'currentAnswer', 'hasSubmitted', 'lastSeen'
+                      ]);
+        allow delete: if true;
+      }
+
+      match /reactions/{reactionId} {
+        allow read: if true;
+        allow create: if request.resource.data.keys().hasOnly(['id', 'emoji', 'senderName', 'createdAt'])
+                      && isShortString(request.resource.data.emoji, 8)
+                      && isShortString(request.resource.data.senderName, 40);
+        allow delete: if isAdmin();
       }
 
       match /submissions/{submissionId} {
-        allow read, write: if true;
+        allow read: if true;
+        allow create: if isShortString(request.resource.data.text, 400)
+                      && request.resource.data.keys().size() <= 8;
+        allow update, delete: if isAdmin();
       }
     }
   }

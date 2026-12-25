@@ -1,5 +1,7 @@
-import { describe, it, expect, beforeEach } from 'vitest';
+import { describe, it, expect, beforeEach, vi } from 'vitest';
 import { sessionService } from '../services/sessionService';
+
+vi.mock('../config/firebase', () => ({ app: undefined, auth: undefined, db: undefined }));
 import { reportService } from '../services/reportService';
 import { drawRandomSpecialCard, getSpecialCardChance } from '../data/specialCards';
 import { advanceProgressiveRound, ProgressiveDifficultyState } from '../utils/progressiveDifficulty';

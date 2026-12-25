@@ -159,7 +159,7 @@ describe('Permanent prompt editing during a running game', () => {
   it('does not display adult wording when a card moves out of the current category', async () => {
     await start();
     await act(async () =>
-      cachePromptOverrides([{ ...first, category: '18+', text: 'Moved adult card wording' }, second])
+      cachePromptOverrides([{ ...first, category: 'spicy', text: 'Moved adult card wording' }, second])
     );
     expect(container.textContent).not.toContain('Moved adult card wording');
     expect(container.textContent).not.toContain(first.text);

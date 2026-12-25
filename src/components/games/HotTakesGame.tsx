@@ -4,12 +4,12 @@ import { useLivePromptState } from '../../hooks/useLivePrompt';
 import React, { useState, useEffect } from 'react';
 import { PromptItem } from '../../types/game';
 import { votingService, VoteStats } from '../../services/votingService';
+import { sessionService } from '../../services/sessionService';
 import { CardRatingBar } from '../common/CardRatingBar';
 import { soundEffects } from '../../utils/audio';
 import { isPromptLegendary, triggerLegendaryCardEffects } from '../../utils/legendaryCards';
 import { LegendaryCardBadge } from '../common/LegendaryCardBadge';
-import { ArrowRight, ThumbsUp, ThumbsDown, MessageSquare } from 'lucide-react';
-import confetti from 'canvas-confetti';
+import { ArrowRight, ThumbsUp, ThumbsDown, MessageSquare, SkipForward } from 'lucide-react';
 
 interface HotTakesGameProps {
   prompts: PromptItem[];
@@ -19,6 +19,7 @@ interface HotTakesGameProps {
 export const HotTakesGame: React.FC<HotTakesGameProps> = ({ prompts, players }) => {
   const rollForLegendaryCard = useLegendaryDraw();
   const [currentIndex, setCurrentIndex] = useState(0);
+  const [playerIndex, setPlayerIndex] = useState(0);
   const [vote, setVote] = useState<'agree' | 'disagree' | null>(null);
   const [stats, setStats] = useState<VoteStats | null>(null);
   const [activePrompt, setActivePrompt] = useLivePromptState<PromptItem>(() => {
@@ -26,173 +27,138 @@ export const HotTakesGame: React.FC<HotTakesGameProps> = ({ prompts, players }) 
       id: 'init-ht',
       gameId: 'hot-takes',
       category: 'medium',
-      text: 'Hot take...',
+      text: 'Hot take…',
     };
     return rollForLegendaryCard(initial, initial.category || 'medium', 'hot-takes', 0.02, initial.playMode);
   });
 
   const isLegendary = isPromptLegendary(activePrompt);
+  const activePlayer = players.length > 0 ? players[playerIndex % players.length] : null;
 
   useEffect(() => {
-    if (isLegendary) {
-      triggerLegendaryCardEffects(activePrompt);
-    }
-  }, [activePrompt?.id]);
+    if (isLegendary) triggerLegendaryCardEffects(activePrompt);
+  }, [activePrompt?.id, isLegendary]);
 
   const handleVote = async (choice: 'agree' | 'disagree') => {
     if (!activePrompt || vote) return;
     setVote(choice);
     soundEffects.playVoteSubmit();
-
     try {
-      const result = await votingService.recordVote(activePrompt.id, choice === 'agree' ? 'A' : 'B');
+      const result = await votingService.recordVote(activePrompt.id, choice === 'agree' ? 'A' : 'B', activePlayer || undefined);
       setStats(result);
       soundEffects.playVoteReveal();
     } catch {
       setStats(votingService.getStats(activePrompt.id));
     }
-
-    confetti({
-      particleCount: 25,
-      spread: 50,
-      origin: { y: 0.7 },
-      colors: choice === 'agree' ? ['#F97316', '#EF4444'] : ['#3B82F6', '#A855F7'],
-    });
   };
 
   const nextCard = () => {
     soundEffects.playCardFlip();
     setVote(null);
     setStats(null);
+    if (players.length > 0) setPlayerIndex((prev) => (prev + 1) % players.length);
     const nextIdx = (currentIndex + 1) % prompts.length;
     setCurrentIndex(nextIdx);
     const nextP = prompts[nextIdx] || prompts[0];
-    const rolled = rollForLegendaryCard(nextP, nextP.category || 'medium', 'hot-takes', 0.02, nextP?.playMode);
-    setActivePrompt(rolled);
+    sessionService.markCardSeen(`${nextP.playMode || 'in-person'}_hot-takes_${nextP.category}`, nextP.id);
+    setActivePrompt(rollForLegendaryCard(nextP, nextP.category || 'medium', 'hot-takes', 0.02, nextP?.playMode));
   };
 
   if (!activePrompt) return <RemovedPrompt onNext={nextCard} />;
 
   return (
-    <div className="w-full max-w-5xl xl:max-w-6xl flex flex-col items-center gap-6 animate-fade-in select-none">
-      
-      {/* Category header / Legendary Badge */}
-      <div className="flex flex-col items-center gap-2">
+    <div className="w-full max-w-5xl flex flex-col items-center gap-6 select-none">
+      <div className="flex items-center gap-3 flex-wrap justify-center">
         {isLegendary ? (
-          <LegendaryCardBadge title={activePrompt.legendaryTitle || '★ LEGENDARY HOT TAKE ★'} size="lg" />
+          <LegendaryCardBadge title={activePrompt.legendaryTitle || 'LEGENDARY HOT TAKE'} size="lg" />
         ) : (
-          <span className="px-6 py-2.5 rounded-full text-xs sm:text-sm font-black uppercase tracking-widest bg-orange-950/60 border border-orange-500/50 text-orange-300 shadow-neon-amber/20">
-            🔥 Hot Take #{currentIndex + 1}
+          <span className="px-4 py-1.5 rounded-full text-xs font-bold uppercase tracking-wider bg-orange-950/60 border border-orange-500/50 text-orange-200 tabular-nums">
+            Hot Take {currentIndex + 1} / {prompts.length}
+          </span>
+        )}
+        {activePlayer && (
+          <span className="px-4 py-1.5 rounded-full text-xs font-bold bg-zinc-900 border border-white/15 text-white">
+            Defending: {activePlayer}
           </span>
         )}
       </div>
 
-      {/* Main Hot Take Card (Screen-Filling & Legendary-Aware) */}
-      <div className={`w-full min-h-[340px] sm:min-h-[480px] md:min-h-[560px] p-5 sm:p-12 md:p-16 lg:p-20 rounded-2xl sm:rounded-4xl glass-panel border flex flex-col justify-between items-center text-center relative overflow-hidden animate-scale-in transition-all duration-500 ${
-        isLegendary
-          ? 'border-2 border-yellow-400 sm:border-yellow-300 shadow-[0_0_60px_rgba(250,204,21,0.65),inset_0_0_30px_rgba(250,204,21,0.2)] ring-2 ring-yellow-400/80 bg-gradient-to-b from-yellow-950/40 via-black/60 to-black/90'
-          : 'border-orange-500/40 shadow-[0_0_40px_rgba(249,115,22,0.3)]'
-      }`}>
-        
-        {/* Glow ambient background */}
-        <div
-          className={`absolute inset-0 pointer-events-none blur-3xl ${
-            isLegendary
-              ? 'bg-gradient-to-b from-yellow-500/25 via-amber-500/15 to-transparent opacity-40'
-              : 'bg-gradient-to-b from-orange-600 to-transparent opacity-20'
-          }`}
-        />
-
-        <span className="text-[11px] sm:text-sm uppercase tracking-widest text-zinc-400 font-bold z-10">
-          Unpopular Opinion
-        </span>
-
-        <p className={`text-2xl sm:text-4xl md:text-5xl lg:text-6xl font-black leading-tight sm:leading-snug my-5 sm:my-10 max-w-4xl z-10 ${
-          isLegendary
-            ? 'text-yellow-100 drop-shadow-[0_0_30px_rgba(250,204,21,0.5)]'
-            : 'text-white drop-shadow-[0_0_20px_rgba(255,255,255,0.2)]'
-        }`}>
-          "{activePrompt?.text}"
+      <div
+        key={activePrompt.id}
+        className={`w-full min-h-[320px] sm:min-h-[420px] p-6 sm:p-12 md:p-16 rounded-3xl glass-panel border flex flex-col justify-between items-center text-center card-deal ${
+          isLegendary ? 'border-2 border-yellow-400 ring-2 ring-yellow-400/60 bg-yellow-950/30' : 'border-orange-500/45'
+        }`}
+      >
+        <p className={`text-2xl sm:text-4xl md:text-5xl font-extrabold leading-snug my-6 max-w-4xl ${isLegendary ? 'text-yellow-100' : 'text-white'}`}>
+          "{activePrompt.text}"
         </p>
 
-        {/* Discussion prompt box if voted */}
-        {vote && activePrompt?.discussionPrompt && (
-          <div className="w-full max-w-3xl p-4 sm:p-5 rounded-xl sm:rounded-2xl bg-orange-950/50 border border-orange-500/40 flex items-start gap-3 sm:gap-3.5 text-left animate-fade-in my-2 sm:my-3 z-10 shadow-lg">
-            <MessageSquare className="w-5 h-5 sm:w-6 sm:h-6 text-orange-400 flex-shrink-0 mt-0.5" />
+        {vote && activePrompt.discussionPrompt && (
+          <div className="w-full max-w-2xl p-4 rounded-2xl bg-orange-950/50 border border-orange-500/40 flex items-start gap-3 text-left animate-fade-in my-3">
+            <MessageSquare className="w-5 h-5 text-orange-300 shrink-0 mt-0.5" />
             <div>
-              <span className="text-[11px] sm:text-xs font-black text-orange-300 uppercase tracking-wider block">Group Discussion Prompt:</span>
-              <p className="text-xs sm:text-base text-zinc-200 mt-0.5 sm:mt-1 font-medium">{activePrompt.discussionPrompt}</p>
+              <span className="text-xs font-bold text-orange-200 uppercase tracking-wider block">Follow-Up Debate</span>
+              <p className="text-sm text-zinc-100 mt-0.5">{activePrompt.discussionPrompt}</p>
             </div>
           </div>
         )}
 
-        {/* Vote Results */}
         {stats && (
-          <div className="w-full max-w-md mt-2 sm:mt-4 flex items-center justify-around gap-6 animate-fade-in z-10">
+          <div className="w-full max-w-sm mt-2 flex items-center justify-around gap-6 animate-fade-in tabular-nums">
             <div className="text-center">
-              <span className="text-xs sm:text-sm font-bold text-zinc-400">Agree</span>
-              <div className="text-2xl sm:text-3xl font-black text-emerald-400">{stats.optionAPercentage}%</div>
+              <span className="text-xs font-semibold text-zinc-300">Agree</span>
+              <div className="text-2xl sm:text-3xl font-extrabold text-emerald-400">{stats.optionAPercentage}%</div>
             </div>
             <div className="text-center">
-              <span className="text-xs sm:text-sm font-bold text-zinc-400">Disagree</span>
-              <div className="text-2xl sm:text-3xl font-black text-red-400">{stats.optionBPercentage}%</div>
+              <span className="text-xs font-semibold text-zinc-300">Disagree</span>
+              <div className="text-2xl sm:text-3xl font-extrabold text-red-400">{stats.optionBPercentage}%</div>
             </div>
           </div>
         )}
 
-        {currentIndex === 0 && (
-          <div className="text-xs sm:text-base text-zinc-300 font-semibold my-2 z-10 animate-fade-in">
-            Argue with conviction. No fence-sitting allowed.
-          </div>
-        )}
-
-        {/* Card Rating & Report Bar */}
-        <div className="w-full max-w-md z-10">
+        <div className="w-full max-w-md mt-4">
           <CardRatingBar prompt={activePrompt} />
         </div>
-
       </div>
 
-      {/* Voting Buttons */}
-      <div className="flex flex-wrap items-center justify-center gap-3 sm:gap-6 w-full mt-1 sm:mt-2">
+      <div className="flex flex-wrap items-center justify-center gap-3 w-full">
         <button
+          type="button"
           onClick={() => handleVote('agree')}
           disabled={!!vote}
-          className={`flex-1 min-w-[130px] sm:min-w-[220px] max-w-[260px] py-3.5 sm:py-5 rounded-xl sm:rounded-3xl border font-black text-sm sm:text-lg flex items-center justify-center gap-2 sm:gap-2.5 transition-all active:scale-95 cursor-pointer ${
+          className={`flex-1 min-w-[130px] max-w-[230px] py-4 rounded-2xl border font-extrabold text-sm sm:text-base flex items-center justify-center gap-2 transition-all active:scale-95 cursor-pointer ${
             vote === 'agree'
-              ? 'bg-emerald-600 border-emerald-400 text-white shadow-neon-green scale-105'
-              : 'bg-emerald-950/40 border-emerald-500/40 text-emerald-300 hover:bg-emerald-900/60 hover:border-emerald-500 hover:shadow-neon-green'
+              ? 'bg-emerald-600 border-emerald-400 text-white shadow-neon-green'
+              : 'bg-emerald-950/40 border-emerald-500/40 text-emerald-200 hover:bg-emerald-900/60 disabled:opacity-50'
           }`}
         >
-          <ThumbsUp className="w-5 h-5 sm:w-6 sm:h-6" />
+          <ThumbsUp className="w-5 h-5" />
           <span>Agree</span>
         </button>
 
         <button
+          type="button"
           onClick={() => handleVote('disagree')}
           disabled={!!vote}
-          className={`flex-1 min-w-[130px] sm:min-w-[220px] max-w-[260px] py-3.5 sm:py-5 rounded-xl sm:rounded-3xl border font-black text-sm sm:text-lg flex items-center justify-center gap-2 sm:gap-2.5 transition-all active:scale-95 cursor-pointer ${
+          className={`flex-1 min-w-[130px] max-w-[230px] py-4 rounded-2xl border font-extrabold text-sm sm:text-base flex items-center justify-center gap-2 transition-all active:scale-95 cursor-pointer ${
             vote === 'disagree'
-              ? 'bg-red-600 border-red-400 text-white shadow-neon-red scale-105'
-              : 'bg-red-950/40 border-red-500/40 text-red-300 hover:bg-red-900/60 hover:border-red-500 hover:shadow-neon-red'
+              ? 'bg-red-600 border-red-400 text-white shadow-neon-red'
+              : 'bg-red-950/40 border-red-500/40 text-red-200 hover:bg-red-900/60 disabled:opacity-50'
           }`}
         >
-          <ThumbsDown className="w-5 h-5 sm:w-6 sm:h-6" />
+          <ThumbsDown className="w-5 h-5" />
           <span>Disagree</span>
         </button>
 
-        {vote && (
-          <button
-            onClick={nextCard}
-            className="w-full sm:w-auto px-8 sm:px-12 py-3.5 sm:py-5 rounded-xl sm:rounded-3xl bg-gradient-to-r from-orange-500 to-red-500 hover:from-orange-400 hover:to-red-400 text-white font-black text-sm sm:text-lg shadow-neon-amber flex items-center justify-center gap-2.5 sm:gap-3 transition-all active:scale-95 animate-scale-in cursor-pointer"
-          >
-            <span>Next Take</span>
-            <ArrowRight className="w-5 h-5" />
-          </button>
-        )}
+        <button
+          type="button"
+          onClick={nextCard}
+          className="w-full sm:w-auto px-8 py-4 rounded-2xl bg-orange-600 hover:bg-orange-500 text-white font-extrabold text-sm sm:text-base shadow-neon-amber flex items-center justify-center gap-2 active:scale-95 transition-all cursor-pointer"
+        >
+          {vote ? <span>Next Take</span> : <><SkipForward className="w-4 h-4" /><span>Skip</span></>}
+          {vote && <ArrowRight className="w-5 h-5" />}
+        </button>
       </div>
-
     </div>
   );
 };
-

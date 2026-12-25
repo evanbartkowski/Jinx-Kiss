@@ -1,10 +1,28 @@
-import { CustomDeck, DeckVisibility } from '../types/deck';
+import { CustomDeck } from '../types/deck';
 import { PlayMode } from '../types/game';
-import { SEED_COMMUNITY_DECKS } from '../data/communityDecksSeed';
+import { normalizeCategory } from '../utils/contentPolicy';
 import { db } from '../config/firebase';
-import { collection, doc, getDoc, getDocs, setDoc, updateDoc, deleteDoc, query, where, orderBy, limit } from 'firebase/firestore';
+import { collection, doc, getDoc, getDocs, setDoc, updateDoc, deleteDoc, query, where } from 'firebase/firestore';
+
+function normalizeDeck(deck: CustomDeck): CustomDeck {
+  return {
+    ...deck,
+    gameMode: deck.gameMode ? normalizeCategory(deck.gameMode) : undefined,
+    cards: Array.isArray(deck.cards) ? deck.cards.map(c => ({ ...c, category: normalizeCategory(c.category) })) : [],
+  };
+}
 
 const LOCAL_DECKS_KEY = 'jinxkiss_local_decks_v1';
+
+function randomToken(bytes = 8): string {
+  const buf = new Uint8Array(bytes);
+  if (typeof crypto !== 'undefined' && typeof crypto.getRandomValues === 'function') {
+    crypto.getRandomValues(buf);
+  } else {
+    for (let i = 0; i < bytes; i++) buf[i] = Math.floor(Math.random() * 256);
+  }
+  return Array.from(buf).map((b) => b.toString(16).padStart(2, '0')).join('');
+}
 
 export class DeckService {
   /**
@@ -37,8 +55,9 @@ export class DeckService {
     const localPublic = this.getLocalDecks().filter(d => d.visibility === 'public');
     const mergedMap = new Map<string, CustomDeck>();
 
-    // Load default seed community decks
-    this.getSeedCommunityDecks().forEach(d => mergedMap.set(d.id, d));
+    // Load default seed community decks lazily so home/entry bundle stays small
+    const seedDecks = await this.getSeedCommunityDecks();
+    seedDecks.forEach(d => mergedMap.set(d.id, d));
     localPublic.forEach(d => mergedMap.set(d.id, d));
 
     try {
@@ -58,7 +77,7 @@ export class DeckService {
     }
 
     // Cloud moderation and card edits take precedence over stale local copies.
-    const allDecks = Array.from(mergedMap.values()).filter(d => d.moderationStatus === 'approved');
+    const allDecks = Array.from(mergedMap.values()).map(normalizeDeck).filter(d => d.moderationStatus === 'approved');
     if (!playMode) return allDecks;
 
     // Filter by playMode (treat undefined as in-person for full backward compatibility)
@@ -87,7 +106,10 @@ export class DeckService {
           return deck;
         }
       }
-    } catch (e) {
+    } catch (e: any) {
+      if (typeof e?.message === 'string' && e.message.includes('private')) {
+        throw e;
+      }
       console.warn('Firestore getDeck fallback:', e);
     }
 
@@ -98,8 +120,8 @@ export class DeckService {
    * Create a new custom deck
    */
   async createDeck(deckData: Omit<CustomDeck, 'id' | 'shareToken' | 'createdAt' | 'updatedAt' | 'moderationStatus'>): Promise<CustomDeck> {
-    const id = 'deck_' + Math.random().toString(36).substring(2, 11);
-    const shareToken = 'jk_' + Math.random().toString(36).substring(2, 15);
+    const id = 'deck_' + randomToken(6);
+    const shareToken = 'jk_' + randomToken(10);
     const now = Date.now();
 
     const newDeck: CustomDeck = {
@@ -204,14 +226,14 @@ export class DeckService {
       creatorUid: currentUid,
       creatorUsername: currentUsername,
       visibility: 'private',
-      cards: deck.cards.map(c => ({ ...c, id: 'card_' + Math.random().toString(36).substring(2, 9) })),
+      cards: deck.cards.map(c => ({ ...c, id: 'card_' + randomToken(6) })),
     });
   }
 
   private getLocalDecks(): CustomDeck[] {
     try {
       const raw = localStorage.getItem(LOCAL_DECKS_KEY);
-      return raw ? JSON.parse(raw) : [];
+      return raw ? (JSON.parse(raw) as CustomDeck[]).map(normalizeDeck) : [];
     } catch {
       return [];
     }
@@ -225,8 +247,9 @@ export class DeckService {
     }
   }
 
-  private getSeedCommunityDecks(): CustomDeck[] {
-    return SEED_COMMUNITY_DECKS;
+  private async getSeedCommunityDecks(): Promise<CustomDeck[]> {
+    const mod = await import('../data/communityDecksSeed');
+    return mod.SEED_COMMUNITY_DECKS;
   }
 }
 

@@ -3,10 +3,19 @@ import { GameCategory, GameId, PlayMode } from '../types/game';
 import { getPromptValidationErrors } from '../utils/promptValidation';
 import { db } from '../config/firebase';
 import { collection, doc, getDocs, setDoc, query, where } from 'firebase/firestore';
-import { getPromptsForGame } from '../data/prompts';
 
 const LOCAL_SUBMISSIONS_KEY = 'jinxkiss_local_submissions_v1';
 const RATE_LIMIT_KEY = 'jinxkiss_submission_rate_limit_v1';
+
+function randomSubId(): string {
+  const buf = new Uint8Array(6);
+  if (typeof crypto !== 'undefined' && typeof crypto.getRandomValues === 'function') {
+    crypto.getRandomValues(buf);
+  } else {
+    for (let i = 0; i < 6; i++) buf[i] = Math.floor(Math.random() * 256);
+  }
+  return 'sub_' + Array.from(buf).map((b) => b.toString(16).padStart(2, '0')).join('');
+}
 
 export class SubmissionService {
   /**
@@ -24,7 +33,8 @@ export class SubmissionService {
     if (cleanText.length < 10) {
       throw new Error('Proposed card prompt must be at least 10 characters.');
     }
-    // Duplicate detection: check existing default prompts
+    // Duplicate detection: lazy-load prompt catalog so initial app bundle stays light
+    const { getPromptsForGame } = await import('../data/prompts');
     const existing = getPromptsForGame(gameId, undefined, extras?.playMode || 'in-person');
     const normalizedInput = cleanText.toLowerCase().replace(/[^a-z0-9]/g, '');
     const isDuplicate = existing.some(p => p.text.toLowerCase().replace(/[^a-z0-9]/g, '') === normalizedInput);
@@ -36,7 +46,7 @@ export class SubmissionService {
     // Invalid cards and duplicates do not consume the submission allowance.
     this.checkRateLimit(submitterUid);
 
-    const id = 'sub_' + Math.random().toString(36).substring(2, 11);
+    const id = randomSubId();
     const submission: CommunitySubmission = {
       id,
       gameId,
@@ -82,7 +92,7 @@ export class SubmissionService {
         snap.forEach(d => cloud.push(d.data() as CommunitySubmission));
         if (cloud.length > 0) return cloud;
       }
-    } catch (e) {
+    } catch {
       // Fallback
     }
     return local;

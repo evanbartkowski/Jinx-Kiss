@@ -110,7 +110,7 @@ const BASE_ONLINE_TRUTH_OR_SIP_PROMPTS: PromptItem[] = [
   {
     id: 'on-tos-18-1',
     gameId: 'truth-or-sip',
-    category: '18+',
+    category: 'spicy',
     playMode: 'online',
     text: "What is your most taboo or specific sexual fantasy that you have never confessed out loud to anyone?",
     forfeit: "Take 3 heavy sips"
@@ -118,7 +118,7 @@ const BASE_ONLINE_TRUTH_OR_SIP_PROMPTS: PromptItem[] = [
   {
     id: 'on-tos-18-2',
     gameId: 'truth-or-sip',
-    category: '18+',
+    category: 'spicy',
     playMode: 'online',
     text: "Have you ever engaged in cybersex, phone sex, or webcam intimacy with someone on this call or a mutual friend?",
     forfeit: "Take 3 heavy sips"
@@ -130,7 +130,7 @@ const BASE_ONLINE_TRUTH_OR_SIP_PROMPTS: PromptItem[] = [
   {
     id: 'on-tos-spicy-1',
     gameId: 'truth-or-sip',
-    category: "18+",
+    category: "spicy",
     playMode: 'online',
     text: "Describe in vivid, explicit detail what you would do to the person of your choice in this call if they were in your bedroom right now.",
     forfeit: "Down your entire drink"
@@ -142,7 +142,7 @@ const BASE_ONLINE_TRUTH_OR_SIP_PROMPTS: PromptItem[] = [
   {
     id: 'on-tos-kids-1',
     gameId: 'truth-or-sip',
-    category: 'kids',
+    category: 'easy',
     playMode: 'online',
     text: "What is the silliest face you can make, or take a sip of your juice box/water right now?",
     forfeit: "Take 1 sip of juice or water"
@@ -234,7 +234,7 @@ const BASE_ONLINE_TRUTH_OR_SIP_PROMPTS: PromptItem[] = [
   {
     id: 'on-tos-18-5',
     gameId: 'truth-or-sip',
-    category: '18+',
+    category: 'spicy',
     playMode: 'online',
     text: "What is the most daring place in your home you have ever taken a spicy selfie or video?",
     forfeit: "Take 2 heavy penalty sips"
@@ -242,7 +242,7 @@ const BASE_ONLINE_TRUTH_OR_SIP_PROMPTS: PromptItem[] = [
   {
     id: 'on-tos-18-6',
     gameId: 'truth-or-sip',
-    category: '18+',
+    category: 'spicy',
     playMode: 'online',
     text: "Have you ever had a private video call with someone while doing something explicitly sexual beneath the camera frame?",
     forfeit: "Take 2 penalty drinks"
@@ -250,7 +250,7 @@ const BASE_ONLINE_TRUTH_OR_SIP_PROMPTS: PromptItem[] = [
   {
     id: 'on-tos-18-7',
     gameId: 'truth-or-sip',
-    category: '18+',
+    category: 'spicy',
     playMode: 'online',
     text: "What is the most unusual thing that turns you on that you would never admit on your main social media?",
     forfeit: "Take 2 penalty drinks"
@@ -262,7 +262,7 @@ const BASE_ONLINE_TRUTH_OR_SIP_PROMPTS: PromptItem[] = [
   {
     id: 'on-tos-spicy-5',
     gameId: 'truth-or-sip',
-    category: "18+",
+    category: "spicy",
     playMode: 'online',
     text: "Describe the last spicy video or photo you sent: what were you wearing and what was the caption?",
     forfeit: "Take 3 penalty sips"
@@ -374,7 +374,7 @@ const BASE_ONLINE_TRUTH_OR_SIP_PROMPTS: PromptItem[] = [
   {
     id: 'on-tos-18-9',
     gameId: 'truth-or-sip',
-    category: '18+',
+    category: 'spicy',
     playMode: 'online',
     text: "Have you ever engaged in cybering or phone intimacy with someone while another person was in the next room?",
     forfeit: "Take 3 penalty drinks"
@@ -382,7 +382,7 @@ const BASE_ONLINE_TRUTH_OR_SIP_PROMPTS: PromptItem[] = [
   {
     id: 'on-tos-18-11',
     gameId: 'truth-or-sip',
-    category: '18+',
+    category: 'spicy',
     playMode: 'online',
     text: "Have you ever fantasized about someone in this voice call while taking a shower or lying in bed?",
     forfeit: "Finish your drink"
@@ -390,7 +390,7 @@ const BASE_ONLINE_TRUTH_OR_SIP_PROMPTS: PromptItem[] = [
   {
     id: 'on-tos-spicy-11',
     gameId: 'truth-or-sip',
-    category: "18+",
+    category: "spicy",
     playMode: 'online',
     text: "What is an explicit bedroom scenario you've watched online that you desperately want to try in real life?",
     forfeit: "Take 3 penalty drinks"

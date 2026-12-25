@@ -12,15 +12,14 @@ export type GameId =
   | 'chaos-mix'
   | 'hot-seat';
 
-export type GameCategory = 
+export type GameCategory =
   | 'easy'
   | 'medium'
   | 'extreme'
-  | 'unhinged'
   | 'couples'
-  | '18+'
-  | 'spicy'
-  | 'kids';
+  | 'spicy';
+
+export type LegacyGameCategory = GameCategory | 'kids' | '18+' | 'unhinged';
 
 export type PlayMode = 'in-person' | 'online';
 

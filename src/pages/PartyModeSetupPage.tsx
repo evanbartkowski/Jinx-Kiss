@@ -8,16 +8,15 @@ import {
   Sparkles,
   Users,
   Disc3,
-  Clock,
   Trophy,
-  ShieldAlert,
   ArrowRight,
   Plus,
   X,
   Flame,
-  Shuffle,
   ArrowLeft,
   Check,
+  ChevronDown,
+  SlidersHorizontal,
 } from 'lucide-react';
 
 interface PartyModeSetupPageProps {
@@ -26,12 +25,13 @@ interface PartyModeSetupPageProps {
 }
 
 export const PartyModeSetupPage: React.FC<PartyModeSetupPageProps> = ({ onStartParty, onCancel }) => {
-  const { playMode } = useGameSettings();
-  // Players (optional)
+  const { playMode, savedPlayers, setSavedPlayers } = useGameSettings();
+  // Players (optional) — inherits active session roster when present
   const [playerInput, setPlayerInput] = useState('');
-  const [playerNames, setPlayerNames] = useState<string[]>([]);
+  const [playerNames, setPlayerNames] = useState<string[]>(savedPlayers);
+  const [showAdvanced, setShowAdvanced] = useState(false);
 
-  // Selected Games (all 14 selectable games)
+  // Selected Games (all 12 selectable games)
   const allGameIds = Object.keys(GAMES_CONFIG) as GameId[];
   const [selectedGames, setSelectedGames] = useState<GameId[]>(allGameIds);
 
@@ -58,7 +58,9 @@ export const PartyModeSetupPage: React.FC<PartyModeSetupPageProps> = ({ onStartP
     if (!playerInput.trim()) return;
     const clean = playerInput.trim();
     if (!playerNames.includes(clean)) {
-      setPlayerNames([...playerNames, clean]);
+      const updated = [...playerNames, clean];
+      setPlayerNames(updated);
+      setSavedPlayers(updated);
       soundEffects.playClick();
     }
     setPlayerInput('');
@@ -66,7 +68,9 @@ export const PartyModeSetupPage: React.FC<PartyModeSetupPageProps> = ({ onStartP
 
   const handleRemovePlayer = (name: string) => {
     soundEffects.playClick();
-    setPlayerNames(playerNames.filter(p => p !== name));
+    const updated = playerNames.filter(p => p !== name);
+    setPlayerNames(updated);
+    setSavedPlayers(updated);
   };
 
   const toggleGame = (gameId: GameId) => {
@@ -112,13 +116,23 @@ export const PartyModeSetupPage: React.FC<PartyModeSetupPageProps> = ({ onStartP
     onStartParty(config);
   };
 
+  const advancedSummary = [
+    enableChaosWheel ? 'Chaos Wheel' : null,
+    enableMysteryCards ? 'Mystery' : null,
+    timerSeconds === 0 ? 'No timer' : `${timerSeconds}s timer`,
+    enableSpecialCards ? `Special (${specialCardFrequency})` : null,
+    enableProgressiveDifficulty ? `Ramp /${roundsPerProgressiveLevel}r` : null,
+    enableScoring && playerNames.length > 0 ? 'Scoring' : null,
+  ].filter(Boolean).join(' · ');
+
   return (
     <div className="w-full min-h-[100dvh] px-4 sm:px-8 xl:px-12 2xl:px-16 py-8 flex flex-col justify-between animate-fade-in select-none">
       {/* Top Header & Navigation */}
       <div className="w-full flex items-center justify-between pb-6 mb-8 border-b border-white/[0.08]">
         <button
+          type="button"
           onClick={onCancel}
-          className="flex items-center gap-2 px-5 py-2.5 rounded-2xl border border-white/10 bg-zinc-900/80 text-zinc-300 hover:text-white hover:border-white/20 transition-all text-xs sm:text-sm font-bold active:scale-95"
+          className="flex items-center gap-2 px-5 py-2.5 rounded-2xl border border-white/10 bg-zinc-900/80 text-zinc-300 hover:text-white hover:border-white/20 transition-all text-xs sm:text-sm font-bold active:scale-95 cursor-pointer"
         >
           <ArrowLeft className="w-4 h-4" />
           <span>Back to Home</span>
@@ -130,11 +144,12 @@ export const PartyModeSetupPage: React.FC<PartyModeSetupPageProps> = ({ onStartP
             <span>Continuous Party Engine</span>
           </div>
           <h1 className="text-2xl sm:text-4xl font-black uppercase text-white tracking-tight">
-            Party Mode <span className="text-brand-gradient">Setup</span>
+            Party Mode <span className="text-pink-400">Setup</span>
           </h1>
         </div>
 
         <button
+          type="button"
           onClick={handleLaunch}
           className="hidden sm:flex items-center gap-2 px-6 py-2.5 rounded-2xl bg-gradient-to-r from-brand-pink via-purple-600 to-brand-violet hover:from-pink-500 hover:to-purple-500 text-white font-black text-xs sm:text-sm shadow-neon-pink transition-all active:scale-95 cursor-pointer"
         >
@@ -156,8 +171,8 @@ export const PartyModeSetupPage: React.FC<PartyModeSetupPageProps> = ({ onStartP
               {playerNames.length > 0 && (
                 <button
                   type="button"
-                  onClick={() => setPlayerNames([])}
-                  className="text-[11px] text-zinc-500 hover:text-zinc-300 font-semibold underline"
+                  onClick={() => { setPlayerNames([]); setSavedPlayers([]); }}
+                  className="text-[11px] text-zinc-500 hover:text-zinc-300 font-semibold underline cursor-pointer"
                 >
                   Clear All
                 </button>
@@ -165,7 +180,9 @@ export const PartyModeSetupPage: React.FC<PartyModeSetupPageProps> = ({ onStartP
             </div>
 
             <form onSubmit={handleAddPlayer} className="flex gap-2 mb-4">
+              <label htmlFor="party-player-input" className="sr-only">Player name</label>
               <input
+                id="party-player-input"
                 type="text"
                 value={playerInput}
                 onChange={(e) => setPlayerInput(e.target.value)}
@@ -195,7 +212,8 @@ export const PartyModeSetupPage: React.FC<PartyModeSetupPageProps> = ({ onStartP
                     <button
                       type="button"
                       onClick={() => handleRemovePlayer(name)}
-                      className="text-zinc-500 hover:text-white"
+                      aria-label={`Remove ${name}`}
+                      className="text-zinc-500 hover:text-white cursor-pointer"
                     >
                       <X className="w-3.5 h-3.5" />
                     </button>
@@ -205,7 +223,7 @@ export const PartyModeSetupPage: React.FC<PartyModeSetupPageProps> = ({ onStartP
             )}
           </div>
 
-          {/* 3. DIFFICULTY & INTENSITY MODES */}
+          {/* 2. DIFFICULTY & INTENSITY MODES */}
           <div className="p-6 sm:p-7 rounded-3xl glass-panel border border-white/10 shadow-lg">
             <div className="flex items-center justify-between mb-4">
               <span className="text-xs font-black uppercase tracking-wider text-amber-400 flex items-center gap-2">
@@ -215,11 +233,11 @@ export const PartyModeSetupPage: React.FC<PartyModeSetupPageProps> = ({ onStartP
                 onClick={() => setSelectedCategories((Object.keys(CATEGORY_LABELS) as GameCategory[]))}
                 className="text-[11px] text-zinc-400 hover:text-white font-semibold underline"
               >
-                Select All 8
+                Select All 5
               </button>
             </div>
 
-            <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+            <div className="grid grid-cols-2 sm:grid-cols-5 gap-2.5">
               {(Object.keys(CATEGORY_LABELS) as GameCategory[]).map((cat) => {
                 const isSelected = selectedCategories.includes(cat);
                 const meta = CATEGORY_LABELS[cat];
@@ -241,7 +259,7 @@ export const PartyModeSetupPage: React.FC<PartyModeSetupPageProps> = ({ onStartP
             </div>
           </div>
 
-          {/* 4. ROUND COUNT & BOUNDARIES */}
+          {/* 3. ROUND COUNT & BOUNDARIES */}
           <div className="p-6 sm:p-7 rounded-3xl glass-panel border border-white/10 shadow-lg space-y-4">
             <span className="text-xs font-black uppercase tracking-wider text-cyan-400 flex items-center gap-2">
               <Trophy className="w-4 h-4" /> 3. Game Flow & Rounds
@@ -269,10 +287,11 @@ export const PartyModeSetupPage: React.FC<PartyModeSetupPageProps> = ({ onStartP
               </div>
 
               <div>
-                <label className="text-xs font-semibold text-zinc-400 block mb-2">Content Boundaries</label>
+                <label htmlFor="party-content-boundary" className="text-xs font-semibold text-zinc-400 block mb-2">Content Boundaries</label>
                 <select
+                  id="party-content-boundary"
                   value={contentBoundary}
-                  onChange={(e) => setContentBoundary(e.target.value as any)}
+                  onChange={(e) => setContentBoundary(e.target.value as PartyModeConfig['contentBoundary'])}
                   className="w-full bg-black/60 border border-white/15 rounded-xl px-3 py-2 text-xs text-zinc-300 focus:outline-none"
                 >
                   <option value="all">Unfiltered (All)</option>
@@ -287,7 +306,7 @@ export const PartyModeSetupPage: React.FC<PartyModeSetupPageProps> = ({ onStartP
 
         {/* Right Column (7 Cols on Large screens): Included Games Grid + Chaos Modifiers */}
         <div className="lg:col-span-7 space-y-6">
-          {/* 2. CHOOSE GAMES (14 GAMES) */}
+          {/* 4. CHOOSE GAMES (12 GAMES) */}
           <div className="p-6 sm:p-7 rounded-3xl glass-panel border border-white/10 shadow-lg">
             <div className="flex items-center justify-between mb-4">
               <span className="text-xs font-black uppercase tracking-wider text-purple-400 flex items-center gap-2">
@@ -331,11 +350,30 @@ export const PartyModeSetupPage: React.FC<PartyModeSetupPageProps> = ({ onStartP
             </div>
           </div>
 
-          {/* 5. CHAOS WHEEL, MYSTERY & TIMERS */}
-          <div className="p-6 sm:p-7 rounded-3xl glass-panel border border-white/10 shadow-lg space-y-5">
-            <span className="text-xs font-black uppercase tracking-wider text-fuchsia-400 flex items-center gap-2">
-              <Disc3 className="w-4 h-4" /> 5. Chaos Wheel, Timers & Scoring
-            </span>
+          {/* 5. CHAOS WHEEL, MYSTERY & TIMERS (COLLAPSIBLE) */}
+          <div className="rounded-3xl glass-panel border border-white/10 shadow-lg overflow-hidden">
+            <button
+              type="button"
+              onClick={() => setShowAdvanced(prev => !prev)}
+              aria-expanded={showAdvanced}
+              className="w-full p-6 sm:p-7 flex items-center justify-between gap-4 text-left hover:bg-white/[0.02] transition-colors cursor-pointer"
+            >
+              <div className="min-w-0">
+                <span className="text-xs font-black uppercase tracking-wider text-fuchsia-400 flex items-center gap-2">
+                  <SlidersHorizontal className="w-4 h-4 shrink-0" /> 5. Chaos Wheel, Timers & Scoring
+                </span>
+                <p className="text-xs text-zinc-400 mt-1 truncate">
+                  {advancedSummary || 'All modifiers off'}
+                </p>
+              </div>
+              <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-white/10 bg-white/[0.03] text-xs font-bold text-zinc-200 shrink-0">
+                {showAdvanced ? 'Hide' : 'Customize'}
+                <ChevronDown className={`w-4 h-4 transition-transform ${showAdvanced ? 'rotate-180' : ''}`} />
+              </span>
+            </button>
+
+            {showAdvanced && (
+            <div className="px-6 sm:px-7 pb-6 sm:pb-7 pt-2 border-t border-white/[0.06] space-y-5">
 
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
               {/* Chaos Wheel Toggle */}
@@ -345,7 +383,8 @@ export const PartyModeSetupPage: React.FC<PartyModeSetupPageProps> = ({ onStartP
                 <button
                   type="button"
                   onClick={() => setEnableChaosWheel(!enableChaosWheel)}
-                  className={`py-2 px-3 rounded-xl text-xs font-bold border flex items-center justify-center gap-2 transition-all ${
+                  aria-pressed={enableChaosWheel}
+                  className={`py-2 px-3 rounded-xl text-xs font-bold border flex items-center justify-center gap-2 transition-all cursor-pointer ${
                     enableChaosWheel
                       ? 'border-purple-500 bg-purple-950/40 text-purple-300 shadow-neon-violet/20'
                       : 'border-white/10 text-zinc-500'
@@ -363,7 +402,8 @@ export const PartyModeSetupPage: React.FC<PartyModeSetupPageProps> = ({ onStartP
                 <button
                   type="button"
                   onClick={() => setEnableMysteryCards(!enableMysteryCards)}
-                  className={`py-2 px-3 rounded-xl text-xs font-bold border flex items-center justify-center gap-2 transition-all ${
+                  aria-pressed={enableMysteryCards}
+                  className={`py-2 px-3 rounded-xl text-xs font-bold border flex items-center justify-center gap-2 transition-all cursor-pointer ${
                     enableMysteryCards
                       ? 'border-amber-500 bg-amber-950/40 text-amber-300 shadow-neon-amber/20'
                       : 'border-white/10 text-zinc-500'
@@ -384,7 +424,8 @@ export const PartyModeSetupPage: React.FC<PartyModeSetupPageProps> = ({ onStartP
                       key={sec}
                       type="button"
                       onClick={() => setTimerSeconds(sec)}
-                      className={`flex-1 py-1.5 rounded-lg text-[11px] font-bold border transition-all ${
+                      aria-pressed={timerSeconds === sec}
+                      className={`flex-1 py-1.5 rounded-lg text-[11px] font-bold border transition-all cursor-pointer ${
                         timerSeconds === sec
                           ? 'border-cyan-500 bg-cyan-950/40 text-cyan-300 shadow-neon-cyan/20'
                           : 'border-white/10 text-zinc-400'
@@ -399,7 +440,7 @@ export const PartyModeSetupPage: React.FC<PartyModeSetupPageProps> = ({ onStartP
 
             {/* Special Cards Event Frequency */}
             <div className="p-4 rounded-2xl bg-white/[0.03] border border-white/10 space-y-3">
-              <div className="flex items-center justify-between">
+              <div className="flex items-center justify-between gap-3">
                 <div>
                   <span className="text-xs font-bold text-white flex items-center gap-2">
                     <Sparkles className="w-4 h-4 text-amber-400" /> Rare & Special Cards
@@ -411,7 +452,8 @@ export const PartyModeSetupPage: React.FC<PartyModeSetupPageProps> = ({ onStartP
                 <button
                   type="button"
                   onClick={() => setEnableSpecialCards(!enableSpecialCards)}
-                  className={`px-4 py-1.5 rounded-xl text-xs font-black border transition-all cursor-pointer ${
+                  aria-pressed={enableSpecialCards}
+                  className={`px-4 py-1.5 rounded-xl text-xs font-black border transition-all cursor-pointer shrink-0 ${
                     enableSpecialCards
                       ? 'border-amber-500 bg-amber-950/40 text-amber-300 shadow-neon-amber/20'
                       : 'border-white/10 text-zinc-500'
@@ -422,14 +464,15 @@ export const PartyModeSetupPage: React.FC<PartyModeSetupPageProps> = ({ onStartP
               </div>
 
               {enableSpecialCards && (
-                <div className="flex items-center gap-2 pt-2 border-t border-white/5">
+                <div className="flex flex-wrap items-center gap-2 pt-2 border-t border-white/5">
                   <span className="text-[11px] font-semibold text-zinc-400">Frequency:</span>
                   {(['low', 'normal', 'high'] as const).map(freq => (
                     <button
                       key={freq}
                       type="button"
                       onClick={() => setSpecialCardFrequency(freq)}
-                      className={`px-3 py-1 rounded-lg text-xs font-bold border transition-all uppercase ${
+                      aria-pressed={specialCardFrequency === freq}
+                      className={`px-3 py-1 rounded-lg text-xs font-bold border transition-all uppercase cursor-pointer ${
                         specialCardFrequency === freq
                           ? 'border-amber-400 bg-amber-500/20 text-amber-200 shadow-sm'
                           : 'border-white/10 text-zinc-400 hover:text-white'
@@ -444,7 +487,7 @@ export const PartyModeSetupPage: React.FC<PartyModeSetupPageProps> = ({ onStartP
 
             {/* Progressive Difficulty */}
             <div className="p-4 rounded-2xl bg-white/[0.03] border border-white/10 space-y-3">
-              <div className="flex items-center justify-between">
+              <div className="flex items-center justify-between gap-3">
                 <div>
                   <span className="text-xs font-bold text-white flex items-center gap-2">
                     <Flame className="w-4 h-4 text-rose-500" /> Progressive Difficulty
@@ -456,7 +499,8 @@ export const PartyModeSetupPage: React.FC<PartyModeSetupPageProps> = ({ onStartP
                 <button
                   type="button"
                   onClick={() => setEnableProgressiveDifficulty(!enableProgressiveDifficulty)}
-                  className={`px-4 py-1.5 rounded-xl text-xs font-black border transition-all cursor-pointer ${
+                  aria-pressed={enableProgressiveDifficulty}
+                  className={`px-4 py-1.5 rounded-xl text-xs font-black border transition-all cursor-pointer shrink-0 ${
                     enableProgressiveDifficulty
                       ? 'border-rose-500 bg-rose-950/40 text-rose-300 shadow-neon-pink/20'
                       : 'border-white/10 text-zinc-500'
@@ -467,14 +511,15 @@ export const PartyModeSetupPage: React.FC<PartyModeSetupPageProps> = ({ onStartP
               </div>
 
               {enableProgressiveDifficulty && (
-                <div className="flex items-center gap-2 pt-2 border-t border-white/5">
+                <div className="flex flex-wrap items-center gap-2 pt-2 border-t border-white/5">
                   <span className="text-[11px] font-semibold text-zinc-400">Rounds per tier:</span>
                   {[3, 5, 8, 10].map(cnt => (
                     <button
                       key={cnt}
                       type="button"
                       onClick={() => setRoundsPerProgressiveLevel(cnt)}
-                      className={`px-3 py-1 rounded-lg text-xs font-bold border transition-all ${
+                      aria-pressed={roundsPerProgressiveLevel === cnt}
+                      className={`px-3 py-1 rounded-lg text-xs font-bold border transition-all cursor-pointer ${
                         roundsPerProgressiveLevel === cnt
                           ? 'border-rose-400 bg-rose-500/20 text-rose-200 shadow-sm'
                           : 'border-white/10 text-zinc-400 hover:text-white'
@@ -488,7 +533,7 @@ export const PartyModeSetupPage: React.FC<PartyModeSetupPageProps> = ({ onStartP
             </div>
 
             {/* Group Scoring */}
-            <div className="flex items-center justify-between pt-3 border-t border-white/[0.08]">
+            <div className="flex items-center justify-between gap-3 pt-3 border-t border-white/[0.08]">
               <div>
                 <span className="text-xs font-bold text-white block">Group Scoring & Leaderboard</span>
                 <span className="text-[11px] text-zinc-400">Award points for daring feats and crown the party MVP</span>
@@ -496,7 +541,8 @@ export const PartyModeSetupPage: React.FC<PartyModeSetupPageProps> = ({ onStartP
               <button
                 type="button"
                 onClick={() => setEnableScoring(!enableScoring)}
-                className={`px-5 py-2 rounded-xl text-xs font-black border transition-all cursor-pointer ${
+                aria-pressed={enableScoring}
+                className={`px-5 py-2 rounded-xl text-xs font-black border transition-all cursor-pointer shrink-0 ${
                   enableScoring
                     ? 'border-emerald-500 bg-emerald-950/40 text-emerald-300 shadow-neon-green/20'
                     : 'border-white/10 text-zinc-500'
@@ -505,6 +551,8 @@ export const PartyModeSetupPage: React.FC<PartyModeSetupPageProps> = ({ onStartP
                 {enableScoring ? 'SCORING ON' : 'OFF'}
               </button>
             </div>
+            </div>
+            )}
           </div>
         </div>
       </div>

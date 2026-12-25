@@ -14,7 +14,7 @@ interface CategorySelectorProps {
 }
 
 export const CategorySelector: React.FC<CategorySelectorProps> = ({
-  applicableCategories = ['easy', 'medium', 'extreme', 'unhinged', 'couples', '18+', 'spicy', 'kids'],
+  applicableCategories = ['easy', 'medium', 'couples', 'spicy', 'extreme'],
   currentCategory,
   onSelectCategory,
   className = '',

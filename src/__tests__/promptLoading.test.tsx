@@ -11,7 +11,7 @@ import { CustomDeck } from '../types/deck';
 vi.mock('../config/firebase', () => ({ db: undefined, auth: undefined }));
 vi.mock('../components/games/GameShell', () => ({
   GameShell: ({ children, onCategoryChange }: any) => <div>
-    <button onClick={() => onCategoryChange('kids')}>Kids category</button>
+    <button onClick={() => onCategoryChange('couples')}>Couples category</button>
     <button onClick={() => onCategoryChange('easy')}>Easy category</button>
     {children}
   </div>,
@@ -64,11 +64,11 @@ describe('Game prompt loading', () => {
 
   it('discards an older category response arriving after the new category', async () => {
     const oldRequest = deferred(), newRequest = deferred();
-    vi.spyOn(adminService, 'getAllPromptsForManager').mockImplementation((_game, category) => category === 'kids' ? newRequest.promise : oldRequest.promise);
+    vi.spyOn(adminService, 'getAllPromptsForManager').mockImplementation((_game, category) => category === 'easy' ? newRequest.promise : oldRequest.promise);
     await mount();
-    await click('Kids category');
+    await click('Easy category');
     expect(container.querySelector('[role="status"]')?.textContent).toContain('Loading');
-    await act(async () => newRequest.resolve([{ id: 'kids-card', gameId: 'truth-or-dare', category: 'kids', type: 'truth', text: 'Which dinosaur would win a dance contest?' }]));
+    await act(async () => newRequest.resolve([{ id: 'kids-card', gameId: 'truth-or-dare', category: 'easy', type: 'truth', text: 'Which dinosaur would win a dance contest?' }]));
     expect(container.textContent).toContain('Which dinosaur would win a dance contest?');
     await act(async () => oldRequest.resolve([{ id: 'old-card', gameId: 'truth-or-dare', category: 'medium', type: 'truth', text: 'What was your most awkward work meeting?' }]));
     expect(container.textContent).toContain('Which dinosaur would win a dance contest?');
@@ -98,7 +98,7 @@ describe('Game prompt loading', () => {
     await mount();
     await click('Add players');
     expect(container.textContent).toContain('Players: Sam, Jo');
-    await click('Kids category');
+    await click('Easy category');
     expect(container.textContent).toContain('Players: Sam, Jo');
   });
 
@@ -110,25 +110,25 @@ describe('Game prompt loading', () => {
       createdAt: 1, updatedAt: 1,
       cards: [
         { id: 'custom-easy', gameId: 'truth-or-dare', category: 'easy', type: 'truth', text: 'What is your favorite webcam background?' },
-        { id: 'custom-kids', gameId: 'truth-or-dare', category: 'kids', type: 'truth', text: 'Which animal would make the funniest video call?' },
-        { id: 'foreign-mode', gameId: 'truth-or-dare', category: 'kids', type: 'truth', playMode: 'in-person', text: 'Which snack would you share at the table?' },
+        { id: 'custom-couples', gameId: 'truth-or-dare', category: 'couples', type: 'truth', text: 'Which movie reminds you most of your partner?' },
+        { id: 'foreign-mode', gameId: 'truth-or-dare', category: 'couples', type: 'truth', playMode: 'in-person', text: 'Which snack would you share at the table?' },
       ],
     };
     await act(async () => root.render(<GameSettingsProvider><GamePage gameId="truth-or-dare" customDeck={deck} onExit={() => {}} /></GameSettingsProvider>));
     expect(container.textContent).toContain('favorite webcam background');
-    expect(container.textContent).not.toContain('funniest video call');
-    await click('Kids category');
-    expect(container.textContent).toContain('funniest video call');
+    expect(container.textContent).not.toContain('movie reminds you');
+    await click('Couples category');
+    expect(container.textContent).toContain('movie reminds you');
     expect(container.textContent).not.toContain('favorite webcam background');
     expect(container.textContent).not.toContain('share at the table');
   });
 
-  it('requires adult confirmation before displaying a saved Unhinged custom deck', async () => {
+  it('requires adult confirmation before displaying a saved Extreme custom deck', async () => {
     const deck: CustomDeck = {
       id: 'adult-custom', shareToken: 'adult-test', title: 'Roast deck', description: '',
-      gameId: 'truth-or-dare', gameMode: 'unhinged', playMode: 'in-person', themeColor: '#FF4DA6',
+      gameId: 'truth-or-dare', gameMode: 'extreme', playMode: 'in-person', themeColor: '#FF4DA6',
       creatorUid: 'test-user', creatorUsername: 'Tester', visibility: 'private', moderationStatus: 'approved', createdAt: 1, updatedAt: 1,
-      cards: [{ id: 'adult-card', gameId: 'truth-or-dare', category: 'unhinged', type: 'truth', text: 'Which player would turn a fake apology into a second scandal?' }],
+      cards: [{ id: 'adult-card', gameId: 'truth-or-dare', category: 'extreme', type: 'truth', text: 'Which player would turn a fake apology into a second scandal?' }],
     };
     await act(async () => root.render(<GameSettingsProvider><GamePage gameId="truth-or-dare" customDeck={deck} onExit={() => {}} /></GameSettingsProvider>));
     expect(document.body.textContent).toContain('Age Verification');

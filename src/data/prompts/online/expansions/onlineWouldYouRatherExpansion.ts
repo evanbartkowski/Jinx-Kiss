@@ -81,7 +81,7 @@ export const ONLINE_WOULD_YOU_RATHER_EXPANSION: PromptItem[] = [
   {
     "id": "on-wyr-extreme-e5",
     "gameId": "would-you-rather",
-    "category": "18+",
+    "category": "spicy",
     "playMode": "online",
     "optionA": "accidentally send a spicy photo to your entire family group chat",
     "optionB": "accidentally send a voice note admitting a dark crime to local authorities",
@@ -234,7 +234,7 @@ export const ONLINE_WOULD_YOU_RATHER_EXPANSION: PromptItem[] = [
   {
     "id": "on-wyr-18+-e12",
     "gameId": "would-you-rather",
-    "category": "18+",
+    "category": "spicy",
     "playMode": "online",
     "optionA": "have a secret friends-with-benefits relationship that nobody in your circle finds out about",
     "optionB": "have a whirlwind romance with a mysterious stranger you meet at an airport lounge",
@@ -243,7 +243,7 @@ export const ONLINE_WOULD_YOU_RATHER_EXPANSION: PromptItem[] = [
   {
     "id": "on-wyr-kids-e12",
     "gameId": "would-you-rather",
-    "category": "kids",
+    "category": "easy",
     "playMode": "online",
     "optionA": "be the captain of a legendary pirate ship sailing across treasure-filled seas",
     "optionB": "be the commander of a high-tech starship exploring uncharted galaxies in deep space",
@@ -252,7 +252,7 @@ export const ONLINE_WOULD_YOU_RATHER_EXPANSION: PromptItem[] = [
   {
     "id": "on-wyr-kids-e13",
     "gameId": "would-you-rather",
-    "category": "kids",
+    "category": "easy",
     "playMode": "online",
     "optionA": "win every single board game and video game match you ever play against your friends",
     "optionB": "be able to do the coolest skateboard tricks, flips, and cartwheels without ever falling",
@@ -261,7 +261,7 @@ export const ONLINE_WOULD_YOU_RATHER_EXPANSION: PromptItem[] = [
   {
     "id": "on-wyr-kids-e14",
     "gameId": "would-you-rather",
-    "category": "kids",
+    "category": "easy",
     "playMode": "online",
     "optionA": "have your school day only last two hours with five hours of fun recess games",
     "optionB": "have your school field trip be to an awesome dinosaur park with friendly dinos",

@@ -8,7 +8,6 @@ const CURRENTS = [
 
 export function AmbientCurrents({ online }: { online: boolean }) {
   const gradientId = useId();
-  const glowId = `${gradientId}-glow`;
   const lightId = `${gradientId}-light`;
   const fadeId = `${gradientId}-fade`;
   return (
@@ -29,9 +28,6 @@ export function AmbientCurrents({ online }: { online: boolean }) {
           <stop offset="0.78" stopColor="#CFFAFE" stopOpacity="0.8" />
           <stop offset="1" stopColor="#FFFFFF" stopOpacity="0" />
         </linearGradient>
-        <filter id={glowId} x="-20%" y="-100%" width="140%" height="300%" colorInterpolationFilters="sRGB">
-          <feGaussianBlur stdDeviation="7" />
-        </filter>
         <radialGradient id={fadeId} cx="50%" cy="45%" r="65%">
           <stop offset="0" stopColor="#FFFFFF" stopOpacity="0.3" />
           <stop offset="0.6" stopColor="#FFFFFF" stopOpacity="0.75" />
@@ -47,11 +43,10 @@ export function AmbientCurrents({ online }: { online: boolean }) {
             <path
               className="ambient-current-halo"
               d={path}
-              strokeWidth="24"
-              opacity="0.45"
-              filter={`url(#${glowId})`}
+              strokeWidth="36"
+              opacity="0.06"
             />
-            <path d={path} strokeWidth="48" opacity="0.045" />
+            <path d={path} strokeWidth="18" opacity="0.08" />
             <path d={path} strokeWidth="9" opacity="0.1" />
             {[-18, -7, 9, 22].map((offset) => (
               <path

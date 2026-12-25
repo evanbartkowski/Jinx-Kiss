@@ -84,7 +84,7 @@ export const WOULD_YOU_RATHER_PROMPTS: PromptItem[] = [
   {
     "id": "wyr-18+-8",
     "gameId": "would-you-rather",
-    "category": "18+",
+    "category": "spicy",
     "text": "Would you rather have handcuffs stuck on your wrists without the key for 12 hours or lose all your clothes at a party?",
     "optionA": "Stuck in handcuffs 12 hrs",
     "optionB": "Lose clothes at party"
@@ -132,7 +132,7 @@ export const WOULD_YOU_RATHER_PROMPTS: PromptItem[] = [
   {
     "id": "wyr-kids-1",
     "gameId": "would-you-rather",
-    "category": "kids",
+    "category": "easy",
     "text": "Would you rather have a pet dinosaur that fits in your backpack or a pet dragon you can ride to school?",
     "optionA": "Pocket mini dinosaur",
     "optionB": "Giant rideable dragon"

@@ -9,14 +9,11 @@ import {
 
 describe('Rare Legendary Cards System', () => {
   const allCategories: GameCategory[] = [
-    'kids',
     'easy',
     'medium',
     'extreme',
-    'unhinged',
     'couples',
     'spicy',
-    '18+',
   ];
 
   it('contains legendary cards for every single category', () => {

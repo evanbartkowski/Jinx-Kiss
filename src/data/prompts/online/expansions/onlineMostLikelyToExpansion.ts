@@ -275,98 +275,98 @@ export const ONLINE_MOST_LIKELY_TO_EXPANSION: PromptItem[] = [
   {
     "id": "on-mlt-18+-e1",
     "gameId": "most-likely-to",
-    "category": "18+",
+    "category": "spicy",
     "playMode": "online",
     "text": "Who in this call is most likely to wake up after a wild party weekend with zero memory of the night?"
   },
   {
     "id": "on-mlt-18+-e2",
     "gameId": "most-likely-to",
-    "category": "18+",
+    "category": "spicy",
     "playMode": "online",
     "text": "Who in this call is most likely to engage in a spontaneous hookup with someone they met on a flight?"
   },
   {
     "id": "on-mlt-18+-e4",
     "gameId": "most-likely-to",
-    "category": "18+",
+    "category": "spicy",
     "playMode": "online",
     "text": "Who in this call is most likely to have an awkward walk of shame in yesterday's clothes on Sunday morning?"
   },
   {
     "id": "on-mlt-18+-e5",
     "gameId": "most-likely-to",
-    "category": "18+",
+    "category": "spicy",
     "playMode": "online",
     "text": "Who in this call is most likely to have an adult fling with someone significantly older or younger?"
   },
   {
     "id": "on-mlt-18+-e6",
     "gameId": "most-likely-to",
-    "category": "18+",
+    "category": "spicy",
     "playMode": "online",
     "text": "Who in this call is most likely to spend $300 on VIP bottle service at a nightclub on pure impulse?"
   },
   {
     "id": "on-mlt-18+-e7",
     "gameId": "most-likely-to",
-    "category": "18+",
+    "category": "spicy",
     "playMode": "online",
     "text": "Who in this call is most likely to have a scandalous secret that would shock everyone in this call?"
   },
   {
     "id": "on-mlt-18+-e8",
     "gameId": "most-likely-to",
-    "category": "18+",
+    "category": "spicy",
     "playMode": "online",
     "text": "Who in this call is most likely to get kicked out of an upscale bar or club for being too wild?"
   },
   {
     "id": "on-mlt-18+-e9",
     "gameId": "most-likely-to",
-    "category": "18+",
+    "category": "spicy",
     "playMode": "online",
     "text": "Who in this call is most likely to have an intimate encounter in a car parked overlooking the city?"
   },
   {
     "id": "on-mlt-18+-e10",
     "gameId": "most-likely-to",
-    "category": "18+",
+    "category": "spicy",
     "playMode": "online",
     "text": "Who in this call is most likely to date someone strictly for their physical chemistry despite red flags?"
   },
   {
     "id": "on-mlt-18+-e11",
     "gameId": "most-likely-to",
-    "category": "18+",
+    "category": "spicy",
     "playMode": "online",
     "text": "Who in this call is most likely to participate in spontaneous skinny dipping in an ocean or pool?"
   },
   {
     "id": "on-mlt-18+-e12",
     "gameId": "most-likely-to",
-    "category": "18+",
+    "category": "spicy",
     "playMode": "online",
     "text": "Who in this call is most likely to have an adult toy or spicy accessory delivered to their doorstep this week?"
   },
   {
     "id": "on-mlt-18+-e13",
     "gameId": "most-likely-to",
-    "category": "18+",
+    "category": "spicy",
     "playMode": "online",
     "text": "Who in this call is most likely to have an emotional affair with someone they met in an online game?"
   },
   {
     "id": "on-mlt-18+-e14",
     "gameId": "most-likely-to",
-    "category": "18+",
+    "category": "spicy",
     "playMode": "online",
     "text": "Who in this call is most likely to flirt with a bartender or server to get free drinks for the table?"
   },
   {
     "id": "on-mlt-18+-e15",
     "gameId": "most-likely-to",
-    "category": "18+",
+    "category": "spicy",
     "playMode": "online",
     "text": "Who in this call is most likely to have kissed more than two different people in a single party weekend?"
   },
@@ -380,84 +380,84 @@ export const ONLINE_MOST_LIKELY_TO_EXPANSION: PromptItem[] = [
   {
     "id": "on-mlt-kids-e1",
     "gameId": "most-likely-to",
-    "category": "kids",
+    "category": "easy",
     "playMode": "online",
     "text": "Who in this call is most likely to build an epic blanket fort that takes over the entire living room?"
   },
   {
     "id": "on-mlt-kids-e2",
     "gameId": "most-likely-to",
-    "category": "kids",
+    "category": "easy",
     "playMode": "online",
     "text": "Who in this call is most likely to eat dessert before finishing their vegetables when nobody is looking?"
   },
   {
     "id": "on-mlt-kids-e3",
     "gameId": "most-likely-to",
-    "category": "kids",
+    "category": "easy",
     "playMode": "online",
     "text": "Who in this call is most likely to make a funny silly face on webcam that makes everyone laugh out loud?"
   },
   {
     "id": "on-mlt-kids-e4",
     "gameId": "most-likely-to",
-    "category": "kids",
+    "category": "easy",
     "playMode": "online",
     "text": "Who in this call is most likely to pretend the floor is hot lava and leap across cushions in the room?"
   },
   {
     "id": "on-mlt-kids-e5",
     "gameId": "most-likely-to",
-    "category": "kids",
+    "category": "easy",
     "playMode": "online",
     "text": "Who in this call is most likely to stay up all night trying to see Santa Claus on Christmas Eve?"
   },
   {
     "id": "on-mlt-kids-e7",
     "gameId": "most-likely-to",
-    "category": "kids",
+    "category": "easy",
     "playMode": "online",
     "text": "Who in this call is most likely to build a giant sandcastle at the beach and defend it from the waves?"
   },
   {
     "id": "on-mlt-kids-e8",
     "gameId": "most-likely-to",
-    "category": "kids",
+    "category": "easy",
     "playMode": "online",
     "text": "Who in this call is most likely to dress up in a superhero cape and zoom around making whoosh noises?"
   },
   {
     "id": "on-mlt-kids-e10",
     "gameId": "most-likely-to",
-    "category": "kids",
+    "category": "easy",
     "playMode": "online",
     "text": "Who in this call is most likely to share their candy or trading cards with someone who has none?"
   },
   {
     "id": "on-mlt-kids-e11",
     "gameId": "most-likely-to",
-    "category": "kids",
+    "category": "easy",
     "playMode": "online",
     "text": "Who in this call is most likely to do the crab walk or silly robot dance across the living room carpet?"
   },
   {
     "id": "on-mlt-kids-e13",
     "gameId": "most-likely-to",
-    "category": "kids",
+    "category": "easy",
     "playMode": "online",
     "text": "Who in this call is most likely to eat ice cream so fast that they get a funny freezing brain freeze?"
   },
   {
     "id": "on-mlt-kids-e14",
     "gameId": "most-likely-to",
-    "category": "kids",
+    "category": "easy",
     "playMode": "online",
     "text": "Who in this call is most likely to jump into the biggest puddle after the rain with a giant splash?"
   },
   {
     "id": "on-mlt-kids-e15",
     "gameId": "most-likely-to",
-    "category": "kids",
+    "category": "easy",
     "playMode": "online",
     "text": "Who in this call is most likely to cheer the loudest for their friends during a fun video game match?"
   }

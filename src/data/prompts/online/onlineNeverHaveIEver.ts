@@ -46,16 +46,16 @@ const BASE_ONLINE_NEVER_HAVE_I_EVER_PROMPTS: PromptItem[] = [
   { id: 'on-nhie-cpl-2', gameId: 'never-have-i-ever', category: 'couples', playMode: 'online', text: "Never have I ever re-read our old text messages from months ago while smiling like an idiot in bed." },
   { id: 'on-nhie-cpl-4', gameId: 'never-have-i-ever', category: 'couples', playMode: 'online', text: "Never have I ever gotten dressed up and put on perfume or cologne just for a late-night video call with you." },
   { id: 'on-nhie-cpl-5', gameId: 'never-have-i-ever', category: 'couples', playMode: 'online', text: "Never have I ever listened to a voice note from you 5 times in a row because I missed your voice." },
-  { id: 'on-nhie-18-2', gameId: 'never-have-i-ever', category: '18+', playMode: 'online', text: "Never have I ever gotten off or masturbated within 5 minutes of ending a voice call with someone in this circle." },
-  { id: 'on-nhie-18-6', gameId: 'never-have-i-ever', category: '18+', playMode: 'online', text: "Never have I ever accidentally sent a spicy photo to the wrong contact or group chat." },
+  { id: 'on-nhie-18-2', gameId: 'never-have-i-ever', category: 'spicy', playMode: 'online', text: "Never have I ever gotten off or masturbated within 5 minutes of ending a voice call with someone in this circle." },
+  { id: 'on-nhie-18-6', gameId: 'never-have-i-ever', category: 'spicy', playMode: 'online', text: "Never have I ever accidentally sent a spicy photo to the wrong contact or group chat." },
 
   // ==========================================
   // KIDS (Wholesome, funny, family-friendly remote moments)
   // ==========================================
-  { id: 'on-nhie-kids-1', gameId: 'never-have-i-ever', category: 'kids', playMode: 'online', text: "Never have I ever made a super silly frog face at the webcam when no one was looking." },
-  { id: 'on-nhie-kids-2', gameId: 'never-have-i-ever', category: 'kids', playMode: 'online', text: "Never have I ever put my face right up against the camera so all you could see was one giant eyeball." },
-  { id: 'on-nhie-kids-4', gameId: 'never-have-i-ever', category: 'kids', playMode: 'online', text: "Never have I ever built a huge blanket fort in my room and played games from inside it." },
-  { id: 'on-nhie-kids-5', gameId: 'never-have-i-ever', category: 'kids', playMode: 'online', text: "Never have I ever played video games in my pajamas until 11 in the morning on a weekend." },
+  { id: 'on-nhie-kids-1', gameId: 'never-have-i-ever', category: 'easy', playMode: 'online', text: "Never have I ever made a super silly frog face at the webcam when no one was looking." },
+  { id: 'on-nhie-kids-2', gameId: 'never-have-i-ever', category: 'easy', playMode: 'online', text: "Never have I ever put my face right up against the camera so all you could see was one giant eyeball." },
+  { id: 'on-nhie-kids-4', gameId: 'never-have-i-ever', category: 'easy', playMode: 'online', text: "Never have I ever built a huge blanket fort in my room and played games from inside it." },
+  { id: 'on-nhie-kids-5', gameId: 'never-have-i-ever', category: 'easy', playMode: 'online', text: "Never have I ever played video games in my pajamas until 11 in the morning on a weekend." },
 
   // ADDITIONAL EXTREME
   { id: 'on-nhie-ext-13', gameId: 'never-have-i-ever', category: 'extreme', playMode: 'online', text: "Never have I ever accidentally shared the wrong screen monitor during a group call and showed something personal." },
@@ -65,7 +65,7 @@ const BASE_ONLINE_NEVER_HAVE_I_EVER_PROMPTS: PromptItem[] = [
   // ADDITIONAL COUPLES
   { id: 'on-nhie-cpl-11', gameId: 'never-have-i-ever', category: 'couples', playMode: 'online', text: "Never have I ever kept a call connected for over 12 hours straight just to be in each other's presence." },
   { id: 'on-nhie-cpl-12', gameId: 'never-have-i-ever', category: 'couples', playMode: 'online', text: "Never have I ever synced up our music or video stream so we could experience the exact same beat together." },
-  { id: 'on-nhie-18-12', gameId: 'never-have-i-ever', category: '18+', playMode: 'online', text: "Never have I ever whispered into the mic to describe what I was imagining doing to someone on this call." }
+  { id: 'on-nhie-18-12', gameId: 'never-have-i-ever', category: 'spicy', playMode: 'online', text: "Never have I ever whispered into the mic to describe what I was imagining doing to someone on this call." }
 ];
 
 export const ONLINE_NEVER_HAVE_I_EVER_PROMPTS: PromptItem[] = [...BASE_ONLINE_NEVER_HAVE_I_EVER_PROMPTS, ...ONLINE_NEVER_HAVE_I_EVER_EXPANSION];

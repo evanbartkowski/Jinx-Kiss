@@ -5,12 +5,21 @@ import {
   getDocs,
   setDoc,
   updateDoc,
-  deleteDoc,
   query,
   orderBy,
   limit,
 } from 'firebase/firestore';
 import { GameCategory, GameId } from '../types/game';
+
+function randomReportId(prefix: string, bytes = 6): string {
+  const buf = new Uint8Array(bytes);
+  if (typeof crypto !== 'undefined' && typeof crypto.getRandomValues === 'function') {
+    crypto.getRandomValues(buf);
+  } else {
+    for (let i = 0; i < bytes; i++) buf[i] = Math.floor(Math.random() * 256);
+  }
+  return `${prefix}_` + Array.from(buf).map((b) => b.toString(16).padStart(2, '0')).join('');
+}
 
 export type ReportReason =
   | 'offensive'
@@ -75,16 +84,16 @@ export const reportService = {
       throw new Error('Too many reports submitted recently. Please try again in a few minutes.');
     }
 
-    const id = 'rep_' + Math.random().toString(36).substring(2, 11);
+    const id = randomReportId('rep', 6);
     const report: CardReport = {
       id,
       cardId,
-      promptText,
+      promptText: promptText.slice(0, 500),
       gameId,
       category,
       reason,
-      details: details?.trim() || undefined,
-      reporterUid: reporterUid || 'guest_' + Math.random().toString(36).substring(2, 7),
+      details: details?.trim().slice(0, 400) || undefined,
+      reporterUid: reporterUid || randomReportId('guest', 4),
       createdAt: Date.now(),
       status: 'pending',
     };
@@ -98,11 +107,14 @@ export const reportService = {
       // ignore
     }
 
-    // Save to Firestore
+    // Save to Firestore (strip undefined fields so SDK never rejects)
     try {
       if (db) {
         const reportRef = doc(db, 'card_reports', id);
-        await setDoc(reportRef, report);
+        const cleanReport = Object.fromEntries(
+          Object.entries(report).filter(([, value]) => value !== undefined)
+        );
+        await setDoc(reportRef, cleanReport);
       }
     } catch (e) {
       console.warn('Firestore report write fallback to local:', e);

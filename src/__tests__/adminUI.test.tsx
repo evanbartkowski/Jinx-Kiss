@@ -70,7 +70,7 @@ describe('Administrator sign-in and card editor controls', () => {
     const close = vi.fn();
     await render(
       <PromptEditor
-        initial={{ gameId: 'would-you-rather', category: 'kids', playMode: 'online' }}
+        initial={{ gameId: 'would-you-rather', category: 'easy', playMode: 'online' }}
         onSave={save}
         onClose={close}
       />
@@ -81,7 +81,7 @@ describe('Administrator sign-in and card editor controls', () => {
     expect(save).toHaveBeenCalledWith(
       expect.objectContaining({
         gameId: 'would-you-rather',
-        category: 'kids',
+        category: 'easy',
         playMode: 'online',
         optionA: 'have a backpack that tells knock-knock jokes',
         optionB: 'have shoes that sing every time you jump',
@@ -121,13 +121,13 @@ describe('Administrator sign-in and card editor controls', () => {
     const save = vi.fn();
     await render(
       <PromptEditor
-        initial={{ gameId: 'hot-seat', category: 'kids', text: 'Which cocktail would you order?' }}
+        initial={{ gameId: 'hot-seat', category: 'easy', text: 'Who here would you have sex with on a dare?' }}
         onSave={save}
         onClose={() => {}}
       />
     );
     await submit();
-    expect(container.querySelector('[role=alert]')?.textContent).toContain('Kids cards');
+    expect(container.querySelector('[role=alert]')?.textContent).toContain('Spicy (18+) or Extreme');
     expect(save).not.toHaveBeenCalled();
   });
 });

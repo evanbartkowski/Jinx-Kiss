@@ -191,28 +191,28 @@ export const ONLINE_POINT_AND_DRINK_EXPANSION: PromptItem[] = [
   {
     "id": "on-pad-spicy-e2",
     "gameId": "point-and-drink",
-    "category": "18+",
+    "category": "spicy",
     "playMode": "online",
     "text": "Who in this call is most likely to take total commanding control in the bedroom with zero hesitation?"
   },
   {
     "id": "on-pad-spicy-e12",
     "gameId": "point-and-drink",
-    "category": "18+",
+    "category": "spicy",
     "playMode": "online",
     "text": "Who in this call is most likely to buy luxury lingerie or seductive outfits just to surprise a lover?"
   },
   {
     "id": "on-pad-spicy-e13",
     "gameId": "point-and-drink",
-    "category": "18+",
+    "category": "spicy",
     "playMode": "online",
     "text": "Who in this call is most likely to give a slow, sensual full-body oil massage that leads to lovemaking?"
   },
   {
     "id": "on-pad-kids-e9",
     "gameId": "point-and-drink",
-    "category": "kids",
+    "category": "easy",
     "playMode": "online",
     "text": "Who in this call is most likely to eat cookie dough right out of the bowl while baking with family?"
   }

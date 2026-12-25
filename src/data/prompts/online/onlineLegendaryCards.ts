@@ -14,7 +14,7 @@ export const ONLINE_LEGENDARY_CARDS: PromptItem[] = [
   {
     id: 'on-leg-kids-1',
     gameId: 'truth-or-dare',
-    category: 'kids',
+    category: 'easy',
     type: 'dare',
     playMode: 'online',
     isLegendary: true,
@@ -25,7 +25,7 @@ export const ONLINE_LEGENDARY_CARDS: PromptItem[] = [
   {
     id: 'on-leg-kids-2',
     gameId: 'would-you-rather',
-    category: 'kids',
+    category: 'easy',
     playMode: 'online',
     isLegendary: true,
     rarity: 'legendary',
@@ -145,7 +145,7 @@ export const ONLINE_LEGENDARY_CARDS: PromptItem[] = [
   {
     id: 'on-leg-18-1',
     gameId: 'truth-or-dare',
-    category: '18+',
+    category: 'spicy',
     type: 'truth',
     playMode: 'online',
     isLegendary: true,
@@ -156,7 +156,7 @@ export const ONLINE_LEGENDARY_CARDS: PromptItem[] = [
   {
     id: 'on-leg-18-2',
     gameId: 'dare-roulette',
-    category: '18+',
+    category: 'spicy',
     playMode: 'online',
     isLegendary: true,
     rarity: 'legendary',
@@ -167,7 +167,7 @@ export const ONLINE_LEGENDARY_CARDS: PromptItem[] = [
   {
     id: 'on-leg-spicy-2',
     gameId: 'truth-or-sip',
-    category: "18+",
+    category: "spicy",
     playMode: 'online',
     isLegendary: true,
     rarity: 'legendary',
@@ -184,6 +184,89 @@ export const ONLINE_LEGENDARY_CARDS: PromptItem[] = [
     id: 'on-leg-editorial-spicy-dare', gameId: 'truth-or-dare', category: 'spicy', type: 'dare', playMode: 'online',
     isLegendary: true, rarity: 'legendary', legendaryTitle: 'LEGENDARY SPACE TRANSMISSION',
     text: 'With a willing player, play two space captains trying to invite each other on a date through a terrible connection. The call supplies one absurd misunderstanding you must make romantic.'
+  },
+  // ==========================================
+  // 8. COVERAGE FOR ALL REMAINING ONLINE GAMES
+  // ==========================================
+  {
+    id: 'on-leg-nhie-1',
+    gameId: 'never-have-i-ever',
+    category: 'medium',
+    playMode: 'online',
+    isLegendary: true,
+    rarity: 'legendary',
+    legendaryTitle: 'LEGENDARY CALL CONFESSION',
+    text: 'Never have I ever dramatically typed out an entire essay in Discord chat, panicked halfway through, and replaced it with a single thumbs-up emoji.'
+  },
+  {
+    id: 'on-leg-nhie-2',
+    gameId: 'never-have-i-ever',
+    category: 'easy',
+    playMode: 'online',
+    isLegendary: true,
+    rarity: 'legendary',
+    legendaryTitle: 'LEGENDARY MIC MOMENT',
+    text: 'Never have I ever kept speaking passionately for a full minute before realizing my headset was physically muted the whole time.'
+  },
+  {
+    id: 'on-leg-rf-1',
+    gameId: 'red-flag-green-flag',
+    category: 'medium',
+    playMode: 'online',
+    isLegendary: true,
+    rarity: 'legendary',
+    legendaryTitle: 'LEGENDARY JUDGMENT CALL',
+    text: 'They keep 97 browser tabs open while screen-sharing and confidently claim every single tab is "load-bearing research."'
+  },
+  {
+    id: 'on-leg-rf-2',
+    gameId: 'red-flag-green-flag',
+    category: 'spicy',
+    playMode: 'online',
+    isLegendary: true,
+    rarity: 'legendary',
+    legendaryTitle: 'LEGENDARY CHEMISTRY CHECK',
+    text: 'They remember an offhand meme you laughed at two weeks ago and drop the sequel right before your workday ends.'
+  },
+  {
+    id: 'on-leg-pad-1',
+    gameId: 'point-and-drink',
+    category: 'medium',
+    playMode: 'online',
+    isLegendary: true,
+    rarity: 'legendary',
+    legendaryTitle: 'LEGENDARY LOBBY CALLOUT',
+    text: 'Who on this call is most likely to swear they are leaving in five minutes and still be arguing about pizza toppings two hours later?'
+  },
+  {
+    id: 'on-leg-mlt-1',
+    gameId: 'most-likely-to',
+    category: 'easy',
+    playMode: 'online',
+    isLegendary: true,
+    rarity: 'legendary',
+    legendaryTitle: 'LEGENDARY GROUP CONSENSUS',
+    text: 'Who on this call is most likely to accidentally share their entire Spotify wrapped playlist mid-presentation?'
+  },
+  {
+    id: 'on-leg-cf-1',
+    gameId: 'confessions',
+    category: 'medium',
+    playMode: 'online',
+    isLegendary: true,
+    rarity: 'legendary',
+    legendaryTitle: 'LEGENDARY VAULT DROP',
+    text: 'Confess the most hilarious text message autocorrect disaster you sent online that completely reversed what you meant to say.'
+  },
+  {
+    id: 'on-leg-hs-1',
+    gameId: 'hot-seat',
+    category: 'medium',
+    playMode: 'online',
+    isLegendary: true,
+    rarity: 'legendary',
+    legendaryTitle: 'LEGENDARY INTERROGATION',
+    text: 'Defend the single most questionable bookmark or pinned chat message sitting in your browser right now in under 30 seconds!'
   }
 ];
 

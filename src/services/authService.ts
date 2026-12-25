@@ -1,12 +1,58 @@
-import { auth, db } from '../config/firebase';
-import { signInWithEmailAndPassword, signOut, onAuthStateChanged, getIdTokenResult, reauthenticateWithCredential, EmailAuthProvider, updatePassword, User } from 'firebase/auth';
+import { app, auth, db } from '../config/firebase';
+import {
+  signInWithEmailAndPassword,
+  signInWithCustomToken,
+  signOut,
+  onAuthStateChanged,
+  getIdTokenResult,
+  reauthenticateWithCredential,
+  EmailAuthProvider,
+  updatePassword,
+  User,
+} from 'firebase/auth';
 import { doc, getDoc, setDoc, deleteDoc } from 'firebase/firestore';
 import { UserProfile } from '../types/user';
 
 const LOCAL_SESSION_KEY = 'jinxkiss_session_v1';
 const LOCAL_USERS_KEY = 'jinxkiss_local_users_v1';
 
-// WebCrypto helper for robust client-side hashing fallback
+function randomHex(bytes = 12): string {
+  const buf = new Uint8Array(bytes);
+  if (typeof crypto !== 'undefined' && typeof crypto.getRandomValues === 'function') {
+    crypto.getRandomValues(buf);
+  } else {
+    for (let i = 0; i < bytes; i++) buf[i] = Math.floor(Math.random() * 256);
+  }
+  return Array.from(buf).map((b) => b.toString(16).padStart(2, '0')).join('');
+}
+
+async function callAuthFunction<TReq, TRes>(name: string, payload: TReq): Promise<TRes | null> {
+  if (!app || (typeof import.meta !== 'undefined' && import.meta.env?.MODE === 'test')) {
+    return null;
+  }
+  try {
+    const { getFunctions, httpsCallable } = await import('firebase/functions');
+    const functions = getFunctions(app);
+    const fn = httpsCallable<TReq, TRes>(functions, name);
+    const res = await fn(payload);
+    return res.data;
+  } catch (err: any) {
+    // Re-throw explicit application errors from the Cloud Function
+    const code = String(err?.code || '');
+    if (
+      code === 'functions/already-exists' ||
+      code === 'functions/invalid-argument' ||
+      code === 'functions/unauthenticated' ||
+      code === 'functions/permission-denied' ||
+      code === 'functions/resource-exhausted'
+    ) {
+      throw new Error(err?.message || 'Authentication error.');
+    }
+    // Network / undeployed function — allow graceful local fallback
+    return null;
+  }
+}
+
 async function hashPasswordWebCrypto(password: string, salt: string): Promise<string> {
   const enc = new TextEncoder();
   const keyMaterial = await crypto.subtle.importKey(
@@ -30,7 +76,7 @@ async function hashPasswordWebCrypto(password: string, salt: string): Promise<st
   );
   const rawKey = await crypto.subtle.exportKey('raw', derivedKey);
   return Array.from(new Uint8Array(rawKey))
-    .map(b => b.toString(16).padStart(2, '0'))
+    .map((b) => b.toString(16).padStart(2, '0'))
     .join('');
 }
 
@@ -40,12 +86,17 @@ export class AuthService {
 
   constructor() {
     this.restoreSession();
-    if (auth) onAuthStateChanged(auth, user => {
-      if (user) void this.restoreFirebaseAdmin(user).catch(() => {
-        if (this.currentUserProfile?.role === 'admin') this.saveSession(null);
+    if (auth) {
+      onAuthStateChanged(auth, (user) => {
+        if (user) {
+          void this.restoreFirebaseAdmin(user).catch(() => {
+            if (this.currentUserProfile?.role === 'admin') this.saveSession(null);
+          });
+        } else if (this.currentUserProfile?.role === 'admin') {
+          this.saveSession(null);
+        }
       });
-      else if (this.currentUserProfile?.role === 'admin') this.saveSession(null);
-    });
+    }
   }
 
   private restoreSession() {
@@ -75,12 +126,12 @@ export class AuthService {
     this.listeners.push(callback);
     callback(this.currentUserProfile);
     return () => {
-      this.listeners = this.listeners.filter(cb => cb !== callback);
+      this.listeners = this.listeners.filter((cb) => cb !== callback);
     };
   }
 
   private notifyListeners() {
-    this.listeners.forEach(cb => cb(this.currentUserProfile));
+    this.listeners.forEach((cb) => cb(this.currentUserProfile));
   }
 
   public getCurrentUser(): UserProfile | null {
@@ -118,9 +169,6 @@ export class AuthService {
     }
   }
 
-  /**
-   * Register with username and password
-   */
   async register(username: string, password: string): Promise<UserProfile> {
     const cleanUsername = username.trim();
     if (cleanUsername.length < 3) {
@@ -129,12 +177,27 @@ export class AuthService {
     if (password.length < 4) {
       throw new Error('Password must be at least 4 characters.');
     }
+    if (password.length > 256) {
+      throw new Error('Password must be 256 characters or fewer.');
+    }
 
     const normalized = cleanUsername.toLowerCase();
     if (normalized === 'admin') throw new Error('This username is reserved for the administrator.');
     if (auth?.currentUser) await signOut(auth);
 
-    // Check if user exists in local storage store
+    // Try server-backed Cloud Function first so accounts persist across devices
+    const cloud = await callAuthFunction<{ username: string; password: string }, { customToken: string; user: UserProfile }>(
+      'registerUser',
+      { username: cleanUsername, password }
+    );
+    if (cloud?.customToken && cloud.user && auth) {
+      await signInWithCustomToken(auth, cloud.customToken);
+      const profile: UserProfile = { ...cloud.user, role: 'user' };
+      this.saveSession(profile);
+      return profile;
+    }
+
+    // Local fallback when offline or Cloud Functions are not deployed
     const localUsers = this.getLocalUsers();
     if (localUsers[normalized]) {
       throw new Error('This username is already taken.');
@@ -142,7 +205,7 @@ export class AuthService {
 
     const salt = crypto.randomUUID();
     const hash = await hashPasswordWebCrypto(password, salt);
-    const uid = 'user_' + Math.random().toString(36).substring(2, 10);
+    const uid = 'user_' + randomHex(12);
 
     const profile: UserProfile = {
       uid,
@@ -157,21 +220,20 @@ export class AuthService {
       },
     };
 
-    // Save in local users store
     localUsers[normalized] = {
       uid,
       username: cleanUsername,
       salt,
       hash,
       role: 'user',
-      createdAt: Date.now(),
+      createdAt: profile.createdAt,
       requiresPasswordChange: false,
     };
     this.saveLocalUsers(localUsers);
 
-    // Also persist profile to Firestore if db is active
+    // Only attempt Firestore profile write when Firebase Auth matches uid
     try {
-      if (db) {
+      if (db && auth?.currentUser?.uid === uid) {
         await setDoc(doc(db, 'users', uid), profile);
       }
     } catch (e) {
@@ -182,10 +244,10 @@ export class AuthService {
     return profile;
   }
 
-  /**
-   * Login with username and password
-   */
   async login(username: string, password: string): Promise<UserProfile> {
+    if (password.length > 256) {
+      throw new Error('Invalid username or password.');
+    }
     const normalized = username.trim().toLowerCase();
     if (normalized === 'admin') {
       try {
@@ -203,8 +265,20 @@ export class AuthService {
         throw error;
       }
     }
-    const localUsers = this.getLocalUsers();
 
+    // Try Cloud Function login first
+    const cloud = await callAuthFunction<{ username: string; password: string }, { customToken: string; user: UserProfile }>(
+      'loginUser',
+      { username: username.trim(), password }
+    );
+    if (cloud?.customToken && cloud.user && auth) {
+      await signInWithCustomToken(auth, cloud.customToken);
+      const profile: UserProfile = { ...cloud.user, role: 'user' };
+      this.saveSession(profile);
+      return profile;
+    }
+
+    const localUsers = this.getLocalUsers();
     const storedUser = localUsers[normalized];
     if (!storedUser) {
       throw new Error('Invalid username or password.');
@@ -234,16 +308,15 @@ export class AuthService {
       },
     };
 
-    // Sync from Firestore if available
     try {
-      if (db) {
+      if (db && auth?.currentUser?.uid === storedUser.uid) {
         const docSnap = await getDoc(doc(db, 'users', storedUser.uid));
         if (docSnap.exists()) {
           const cloudData = docSnap.data() as UserProfile;
           profile.stats = cloudData.stats || profile.stats;
         }
       }
-    } catch (e) {
+    } catch {
       // Offline fallback
     }
 
@@ -251,23 +324,15 @@ export class AuthService {
     return profile;
   }
 
-  /**
-   * Logout
-   */
   async logout(): Promise<void> {
     try {
-      if (auth) {
-        await signOut(auth);
-      }
-    } catch (e) {
+      if (auth) await signOut(auth);
+    } catch {
       // Ignore
     }
     this.saveSession(null);
   }
 
-  /**
-   * Change Password
-   */
   async changePassword(oldPassword: string, newPassword: string): Promise<void> {
     if (!this.currentUserProfile) {
       throw new Error('You must be signed in.');
@@ -282,6 +347,20 @@ export class AuthService {
     }
     if (newPassword.length < 4) {
       throw new Error('New password must be at least 4 characters.');
+    }
+    if (newPassword.length > 256) {
+      throw new Error('Password must be 256 characters or fewer.');
+    }
+
+    if (auth?.currentUser?.uid === this.currentUserProfile.uid) {
+      const cloud = await callAuthFunction<{ oldPassword: string; newPassword: string }, { success: boolean }>(
+        'changePassword',
+        { oldPassword, newPassword }
+      );
+      if (cloud?.success) {
+        this.saveSession({ ...this.currentUserProfile, requiresPasswordChange: false });
+        return;
+      }
     }
 
     const normalized = this.currentUserProfile.username.toLowerCase();
@@ -305,22 +384,25 @@ export class AuthService {
     localUsers[normalized] = storedUser;
     this.saveLocalUsers(localUsers);
 
-    // Update session
-    const updatedProfile: UserProfile = {
-      ...this.currentUserProfile,
-      requiresPasswordChange: false,
-    };
-    this.saveSession(updatedProfile);
+    this.saveSession({ ...this.currentUserProfile, requiresPasswordChange: false });
   }
 
-  /**
-   * Delete Account
-   */
   async deleteAccount(password: string): Promise<void> {
     if (!this.currentUserProfile) {
       throw new Error('You must be signed in.');
     }
     if (this.isAdmin()) throw new Error('The administrator account must be managed in Firebase Authentication.');
+
+    if (auth?.currentUser?.uid === this.currentUserProfile.uid) {
+      const cloud = await callAuthFunction<{ password: string }, { success: boolean }>(
+        'deleteAccount',
+        { password }
+      );
+      if (cloud?.success) {
+        await this.logout();
+        return;
+      }
+    }
 
     const normalized = this.currentUserProfile.username.toLowerCase();
     const localUsers = this.getLocalUsers();
@@ -338,10 +420,10 @@ export class AuthService {
     this.saveLocalUsers(localUsers);
 
     try {
-      if (db) {
+      if (db && auth?.currentUser?.uid === this.currentUserProfile.uid) {
         await deleteDoc(doc(db, 'users', this.currentUserProfile.uid));
       }
-    } catch (e) {
+    } catch {
       // Fallback
     }
 
@@ -367,4 +449,3 @@ export class AuthService {
 }
 
 export const authService = new AuthService();
-

@@ -22,7 +22,7 @@ export const NEVER_HAVE_I_EVER_PROMPTS: PromptItem[] = [
   {
     "id": "nhie-18+-1",
     "gameId": "never-have-i-ever",
-    "category": "18+",
+    "category": "spicy",
     "text": "Never have I ever had a one-night stand with someone whose name I didn't remember the next day."
   },
   {
@@ -40,13 +40,13 @@ export const NEVER_HAVE_I_EVER_PROMPTS: PromptItem[] = [
   {
     "id": "nhie-kids-1",
     "gameId": "never-have-i-ever",
-    "category": "kids",
+    "category": "easy",
     "text": "Never have I ever hidden broccoli or peas under my plate so I wouldn't have to eat them."
   },
   {
     "id": "nhie-kids-10",
     "gameId": "never-have-i-ever",
-    "category": "kids",
+    "category": "easy",
     "text": "Never have I ever stayed inside a blanket fort for an entire Saturday afternoon."
   }
 ];

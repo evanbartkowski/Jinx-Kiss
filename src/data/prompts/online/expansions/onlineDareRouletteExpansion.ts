@@ -156,35 +156,35 @@ export const ONLINE_DARE_ROULETTE_EXPANSION: PromptItem[] = [
   {
     "id": "on-dr-18+-e1",
     "gameId": "dare-roulette",
-    "category": "18+",
+    "category": "spicy",
     "playMode": "online",
     "text": "Take a shot or a big penalty sip of your drink right now while making intense eye contact with the camera."
   },
   {
     "id": "on-dr-18+-e3",
     "gameId": "dare-roulette",
-    "category": "18+",
+    "category": "spicy",
     "playMode": "online",
     "text": "Send a flirtatious reaction emoji to the last person you matched with on a dating app or DM'd."
   },
   {
     "id": "on-dr-18+-e13",
     "gameId": "dare-roulette",
-    "category": "18+",
+    "category": "spicy",
     "playMode": "online",
     "text": "Do your best impression of someone trying way too hard to hit on someone at a nightclub bar."
   },
   {
     "id": "on-dr-18+-e15",
     "gameId": "dare-roulette",
-    "category": "18+",
+    "category": "spicy",
     "playMode": "online",
     "text": "Tell the story of the worst date you have ever been on from start to finish without leaving out the cringe."
   },
   {
     "id": "on-dr-spicy-e4",
     "gameId": "dare-roulette",
-    "category": "18+",
+    "category": "spicy",
     "playMode": "online",
     "text": "Take a slow, sensual sip of your drink on webcam while maintaining unbroken eye contact with the group."
   }

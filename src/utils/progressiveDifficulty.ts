@@ -11,28 +11,23 @@ export interface ProgressiveDifficultyState {
   hasJustLeveledUp: boolean;
 }
 
-// Logical intensity progression ladder across all 8 modes
+// Logical intensity progression ladder across all 5 difficulties
 export const PROGRESSIVE_LADDER: GameCategory[] = [
-  'kids',
   'easy',
   'medium',
   'couples',
   'spicy',
   'extreme',
-  '18+',
-  'unhinged',
 ];
 
 /**
- * Standard party progression ladder (skipping kids/couples for general groups if started on easy)
+ * Standard party progression ladder (skipping couples for general groups)
  */
 export const STANDARD_PARTY_LADDER: GameCategory[] = [
   'easy',
   'medium',
   'spicy',
   'extreme',
-  '18+',
-  'unhinged',
 ];
 
 /**

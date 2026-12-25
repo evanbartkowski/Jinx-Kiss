@@ -3,9 +3,8 @@ import { CustomDeck } from '../types/deck';
 import { GameCategory, GameId, PlayMode, PromptItem } from '../types/game';
 import { UserProfile } from '../types/user';
 import { submissionService } from './submissionService';
-import { ALL_DEFAULT_PROMPTS, ALL_ONLINE_PROMPTS } from '../data/prompts';
 import { getPromptValidationErrors } from '../utils/promptValidation';
-import { db } from '../config/firebase';
+import { app, db } from '../config/firebase';
 import {
   collection,
   doc,
@@ -22,13 +21,31 @@ import {
   DocumentData,
 } from 'firebase/firestore';
 import { authService } from './authService';
-import { SEED_COMMUNITY_DECKS } from '../data/communityDecksSeed';
-import { LEGENDARY_CARDS } from '../data/prompts/legendaryCards';
-import { ONLINE_LEGENDARY_CARDS } from '../data/prompts/online/onlineLegendaryCards';
 import { getCachedPromptOverrides, cachePromptOverrides } from '../utils/promptOverrides';
 import { cachePlayingDeck } from '../utils/playingDeckUpdates';
+import { normalizeCategory } from '../utils/contentPolicy';
 
 const LOCAL_USERS_KEY = 'jinxkiss_local_users_v1';
+const OVERRIDES_TTL_MS = 30000;
+
+async function loadPromptCatalogs() {
+  const [promptsMod, legMod, onlineLegMod] = await Promise.all([
+    import('../data/prompts'),
+    import('../data/prompts/legendaryCards'),
+    import('../data/prompts/online/onlineLegendaryCards'),
+  ]);
+  return {
+    ALL_DEFAULT_PROMPTS: promptsMod.ALL_DEFAULT_PROMPTS,
+    ALL_ONLINE_PROMPTS: promptsMod.ALL_ONLINE_PROMPTS,
+    LEGENDARY_CARDS: legMod.LEGENDARY_CARDS,
+    ONLINE_LEGENDARY_CARDS: onlineLegMod.ONLINE_LEGENDARY_CARDS,
+  };
+}
+
+async function loadSeedDecks(): Promise<CustomDeck[]> {
+  const mod = await import('../data/communityDecksSeed');
+  return mod.SEED_COMMUNITY_DECKS;
+}
 
 export interface AdminStats {
   totalUsers: number;
@@ -40,6 +57,8 @@ export interface AdminStats {
 }
 
 export class AdminService {
+  private lastOverridesFetchAt = 0;
+
   /**
    * Get overview statistics
    */
@@ -142,7 +161,11 @@ export class AdminService {
     playMode: PlayMode = 'in-person',
     includeRare = false
   ): Promise<PromptItem[]> {
-    const overrides = await this.getOfficialOverrides();
+    const [overrides, catalogs] = await Promise.all([
+      this.getOfficialOverrides(),
+      loadPromptCatalogs(),
+    ]);
+    const { ALL_DEFAULT_PROMPTS, ALL_ONLINE_PROMPTS, LEGENDARY_CARDS, ONLINE_LEGENDARY_CARDS } = catalogs;
     const sourceMap = playMode === 'online' ? ALL_ONLINE_PROMPTS : ALL_DEFAULT_PROMPTS;
     // Merge before filtering: a moved card must disappear from its previous game,
     // category, and play mode. Chaos Mix is derived after the merge.
@@ -155,9 +178,10 @@ export class AdminService {
     if (includeRare)
       (playMode === 'online' ? ONLINE_LEGENDARY_CARDS : LEGENDARY_CARDS).forEach((p) => merged.set(p.id, p));
     for (const override of overrides) {
-      if ((override.playMode || 'in-person') === playMode && (includeRare || !override.isLegendary))
-        merged.set(override.id, override);
-      else merged.delete(override.id);
+      const normalized = { ...override, category: normalizeCategory(override.category) };
+      if ((normalized.playMode || 'in-person') === playMode && (includeRare || !normalized.isLegendary))
+        merged.set(normalized.id, normalized);
+      else merged.delete(normalized.id);
     }
     let prompts = Array.from(merged.values());
     if (gameId === 'chaos-mix') {
@@ -198,7 +222,11 @@ export class AdminService {
    */
   async updateOfficialPrompt(promptId: string, updates: Partial<PromptItem>): Promise<void> {
     await authService.requireAdmin();
-    const overrides = await this.getOfficialOverrides(true);
+    const [overrides, catalogs] = await Promise.all([
+      this.getOfficialOverrides(true),
+      loadPromptCatalogs(),
+    ]);
+    const { ALL_DEFAULT_PROMPTS, ALL_ONLINE_PROMPTS, LEGENDARY_CARDS, ONLINE_LEGENDARY_CARDS } = catalogs;
     const found =
       overrides.find((p) => p.id === promptId) ||
       [
@@ -233,7 +261,8 @@ export class AdminService {
    */
   async getAllDecksForModeration(): Promise<CustomDeck[]> {
     await authService.requireAdmin();
-    const merged = new Map(SEED_COMMUNITY_DECKS.map((d) => [d.id, d]));
+    const seedDecks = await loadSeedDecks();
+    const merged = new Map(seedDecks.map((d) => [d.id, d]));
     const local = JSON.parse(localStorage.getItem('jinxkiss_local_decks_v1') || '[]') as CustomDeck[];
     local.forEach((d) => merged.set(d.id, d));
     (await getDocs(collection(db, 'custom_decks'))).docs.forEach((d) =>
@@ -252,8 +281,23 @@ export class AdminService {
     });
   }
 
+  private async findDeckForModeration(deckId: string): Promise<CustomDeck | undefined> {
+    await authService.requireAdmin();
+    try {
+      const snap = await getDoc(doc(db, 'custom_decks', deckId));
+      if (snap.exists()) return { ...snap.data(), id: snap.id } as CustomDeck;
+    } catch {
+      // Fall through to local/seed lookup
+    }
+    const local = JSON.parse(localStorage.getItem('jinxkiss_local_decks_v1') || '[]') as CustomDeck[];
+    const fromLocal = local.find((d) => d.id === deckId);
+    if (fromLocal) return fromLocal;
+    const seedDecks = await loadSeedDecks();
+    return seedDecks.find((d) => d.id === deckId);
+  }
+
   async updateManagedDeck(deckId: string, updates: Partial<CustomDeck>): Promise<CustomDeck> {
-    const target = (await this.getAllDecksForModeration()).find((d) => d.id === deckId);
+    const target = await this.findDeckForModeration(deckId);
     if (!target) throw new Error('Deck not found.');
     const updated = {
       ...target,
@@ -290,14 +334,14 @@ export class AdminService {
   async savePlayingPrompt(prompt: PromptItem, deckId?: string): Promise<void> {
     const source = { ...prompt, gameId: prompt.originGameId || prompt.gameId, originGameId: undefined };
     if (!deckId) { await this.updateOfficialPrompt(source.id, source); return; }
-    const deck = (await this.getAllDecksForModeration()).find(item => item.id === deckId);
+    const deck = await this.findDeckForModeration(deckId);
     if (!deck || !deck.cards.some(card => card.id === source.id)) throw new Error('This card is no longer in the deck.');
     await this.updateManagedDeck(deckId, { cards: deck.cards.map(card => card.id === source.id ? source : card) });
   }
 
   async removePlayingPrompt(prompt: PromptItem, deckId?: string): Promise<void> {
     if (!deckId) { await this.deleteOfficialPrompt(prompt.id); return; }
-    const deck = (await this.getAllDecksForModeration()).find(item => item.id === deckId);
+    const deck = await this.findDeckForModeration(deckId);
     if (!deck) throw new Error('Deck not found.');
     await this.updateManagedDeck(deckId, { cards: deck.cards.filter(card => card.id !== prompt.id) });
   }
@@ -352,10 +396,15 @@ export class AdminService {
   }
 
   private async getOfficialOverrides(strict = false): Promise<PromptItem[]> {
+    const isTest = typeof import.meta !== 'undefined' && import.meta.env?.MODE === 'test';
+    if (!strict && !isTest && Date.now() - this.lastOverridesFetchAt < OVERRIDES_TTL_MS) {
+      return this.getLocalOfficialPrompts();
+    }
     try {
       const snapshot = await getDocs(collection(db, 'official_prompts'));
       // A successful cloud read is authoritative; stale browser edits must not win.
       const overrides = snapshot.docs.map((d) => ({ ...d.data(), id: d.id }) as PromptItem);
+      this.lastOverridesFetchAt = Date.now();
       this.saveLocalOfficialPrompts(overrides);
       return overrides;
     } catch (error) {
@@ -364,10 +413,26 @@ export class AdminService {
     }
   }
 
+  /**
+   * Fetch official prompt overrides once for guests without holding open a live collection listener.
+   */
+  async loadOfficialPromptsOnce(): Promise<void> {
+    if (!db) return;
+    try {
+      const snapshot = await getDocs(collection(db, 'official_prompts'));
+      this.lastOverridesFetchAt = Date.now();
+      this.saveLocalOfficialPrompts(snapshot.docs.map((d) => ({ ...d.data(), id: d.id }) as PromptItem));
+    } catch {
+      /* Retain cached cards when offline. */
+    }
+  }
+
   watchOfficialPrompts(): () => void {
+    if (!db) return () => {};
     return onSnapshot(
       collection(db, 'official_prompts'),
       (snapshot) => {
+        this.lastOverridesFetchAt = Date.now();
         this.saveLocalOfficialPrompts(snapshot.docs.map((d) => ({ ...d.data(), id: d.id }) as PromptItem));
       },
       () => {
@@ -398,9 +463,18 @@ export class AdminService {
   }
 
   /**
-   * Suspend or ban user
+   * Suspend or ban user (syncs via Cloud Function when available)
    */
   async banUser(username: string, reason: string): Promise<void> {
+    if (app && (typeof import.meta === 'undefined' || import.meta.env?.MODE !== 'test')) {
+      try {
+        const { getFunctions, httpsCallable } = await import('firebase/functions');
+        const setBan = httpsCallable(getFunctions(app), 'setUserBanStatus');
+        await setBan({ username, isBanned: true, reason });
+      } catch {
+        // Fallback to local update below when function unavailable
+      }
+    }
     const raw = localStorage.getItem(LOCAL_USERS_KEY);
     if (!raw) return;
     const users = JSON.parse(raw);
@@ -413,9 +487,18 @@ export class AdminService {
   }
 
   /**
-   * Unban user
+   * Unban user (syncs via Cloud Function when available)
    */
   async unbanUser(username: string): Promise<void> {
+    if (app && (typeof import.meta === 'undefined' || import.meta.env?.MODE !== 'test')) {
+      try {
+        const { getFunctions, httpsCallable } = await import('firebase/functions');
+        const setBan = httpsCallable(getFunctions(app), 'setUserBanStatus');
+        await setBan({ username, isBanned: false, reason: '' });
+      } catch {
+        // Fallback to local update below
+      }
+    }
     const raw = localStorage.getItem(LOCAL_USERS_KEY);
     if (!raw) return;
     const users = JSON.parse(raw);

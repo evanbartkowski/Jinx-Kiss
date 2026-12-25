@@ -121,7 +121,7 @@ const BASE_ONLINE_HOT_TAKES_PROMPTS: PromptItem[] = [
   {
     id: 'on-ht-18-1',
     gameId: 'hot-takes',
-    category: '18+',
+    category: 'spicy',
     playMode: 'online',
     text: "Sending unsolicited spicy photos is never okay, but sending dry boring 'hey' texts is an equal waste of time.",
     discussionPrompt: "What is the proper etiquette for escalating flirting online?"
@@ -133,7 +133,7 @@ const BASE_ONLINE_HOT_TAKES_PROMPTS: PromptItem[] = [
   {
     id: 'on-ht-spicy-1',
     gameId: 'hot-takes',
-    category: "18+",
+    category: "spicy",
     playMode: 'online',
     text: "A partner who knows how to talk dirty with confidence over a voice call is more attractive than someone with a 10/10 body.",
     discussionPrompt: "Does verbal dominance and dirty talk outweigh physical aesthetics?"
@@ -201,7 +201,7 @@ const BASE_ONLINE_HOT_TAKES_PROMPTS: PromptItem[] = [
   {
     id: 'on-ht-18-7',
     gameId: 'hot-takes',
-    category: '18+',
+    category: 'spicy',
     playMode: 'online',
     text: "If you wouldn't feel comfortable with your partner reading your incognito search queries, you are hiding something real.",
     discussionPrompt: "Search history transparency: healthy boundary or absolute privacy?"
@@ -209,7 +209,7 @@ const BASE_ONLINE_HOT_TAKES_PROMPTS: PromptItem[] = [
   {
     id: 'on-ht-kids-8',
     gameId: 'hot-takes',
-    category: 'kids',
+    category: 'easy',
     playMode: 'online',
     text: "Video games where you can fly in the sky are always more fun than games where you only walk on the ground.",
     discussionPrompt: "Flying powers vs super speed: which is the coolest superpower?"
@@ -289,7 +289,7 @@ const BASE_ONLINE_HOT_TAKES_PROMPTS: PromptItem[] = [
   {
     id: 'on-ht-18-9',
     gameId: 'hot-takes',
-    category: '18+',
+    category: 'spicy',
     playMode: 'online',
     text: "If someone is incredible at dirty talk over text and call, they are almost guaranteed to be amazing in bed.",
     discussionPrompt: "Does verbal sexual eloquence directly translate to physical bedroom chemistry?"
@@ -297,7 +297,7 @@ const BASE_ONLINE_HOT_TAKES_PROMPTS: PromptItem[] = [
   {
     id: 'on-ht-18-10',
     gameId: 'hot-takes',
-    category: '18+',
+    category: 'spicy',
     playMode: 'online',
     text: "Watching your partner's face through a webcam while they get off is hotter than being in the same room with the lights off.",
     discussionPrompt: "The intimacy of focused webcam facial expressions vs darkness in person: which is hotter?"
@@ -305,7 +305,7 @@ const BASE_ONLINE_HOT_TAKES_PROMPTS: PromptItem[] = [
   {
     id: 'on-ht-18-12',
     gameId: 'hot-takes',
-    category: '18+',
+    category: 'spicy',
     playMode: 'online',
     text: "Sharing a spicy photo or clip that disappears after 1 view creates 10x more sexual tension than permanent photos.",
     discussionPrompt: "Disappearing ephemeral media vs saved galleries: what fuels desire faster?"
@@ -313,7 +313,7 @@ const BASE_ONLINE_HOT_TAKES_PROMPTS: PromptItem[] = [
   {
     id: 'on-ht-spicy-11',
     gameId: 'hot-takes',
-    category: "18+",
+    category: "spicy",
     playMode: 'online',
     text: "Cybering and webcam sessions strip away physical self-consciousness and allow people to be their most sexually authentic selves.",
     discussionPrompt: "Does remote digital intimacy liberate sexual fantasies better than physical dating?"
@@ -321,7 +321,7 @@ const BASE_ONLINE_HOT_TAKES_PROMPTS: PromptItem[] = [
   {
     id: 'on-ht-kids-12',
     gameId: 'hot-takes',
-    category: 'kids',
+    category: 'easy',
     playMode: 'online',
     text: "Building an obstacle course in your hallway out of pillows and yarn is the best rainy day game ever.",
     discussionPrompt: "Hallway spy obstacle courses: the greatest indoor game ever invented?"

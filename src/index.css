@@ -19,7 +19,7 @@
   body {
     background-color: #050505;
     color: #f3f4f6;
-    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    font-family: 'DM Sans', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
     overflow-x: hidden;
     max-width: 100%;
     width: 100%;
@@ -30,6 +30,10 @@
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
     touch-action: manipulation;
+  }
+
+  h1, h2, h3 {
+    font-family: 'Bricolage Grotesque', 'DM Sans', system-ui, sans-serif;
   }
 
   #root {
@@ -49,6 +53,18 @@
     touch-action: manipulation;
   }
 
+  /* Clear, accessible keyboard focus rings everywhere */
+  button:focus-visible,
+  a:focus-visible,
+  input:focus-visible,
+  select:focus-visible,
+  textarea:focus-visible,
+  [role="button"]:focus-visible,
+  [tabindex]:focus-visible {
+    outline: 2px solid #FF4DA6;
+    outline-offset: 2px;
+  }
+
   /* Custom scrollbar */
   ::-webkit-scrollbar {
     width: 6px;
@@ -58,21 +74,29 @@
     background: #09090b;
   }
   ::-webkit-scrollbar-thumb {
-    background: #27272a;
+    background: #3f3f46;
     border-radius: 3px;
   }
   ::-webkit-scrollbar-thumb:hover {
-    background: #3f3f46;
+    background: #52525b;
   }
+}
+
+/* Hide scrollbars cleanly for horizontal pill strips */
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
 }
 
 /* Mobile GPU performance optimizations */
 @media (max-width: 768px) {
-  .glass-panel,
-  .glass-panel-interactive {
+  .glass-panel {
     backdrop-filter: blur(8px);
     -webkit-backdrop-filter: blur(8px);
-    background: rgba(14, 14, 18, 0.92);
+    background: rgba(14, 14, 18, 0.94);
   }
 
   .ambient-blob-1,
@@ -81,99 +105,70 @@
     animation: none !important;
     transform: none !important;
     opacity: 0.05 !important;
-    filter: blur(50px) !important;
+    filter: blur(45px) !important;
   }
 }
 
-/* Glassmorphism card styles */
+/* Surface panel style */
 .glass-panel {
-  background: rgba(18, 18, 23, 0.75);
-  backdrop-filter: blur(16px);
-  -webkit-backdrop-filter: blur(16px);
-  border: 1px solid rgba(255, 255, 255, 0.08);
+  background: rgba(18, 18, 23, 0.8);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border: 1px solid rgba(255, 255, 255, 0.09);
 }
 
-.glass-panel-interactive {
-  background: rgba(18, 18, 23, 0.75);
-  backdrop-filter: blur(16px);
-  -webkit-backdrop-filter: blur(16px);
-  border: 1px solid rgba(255, 255, 255, 0.08);
-  transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
-}
-
-.glass-panel-interactive:hover {
-  background: rgba(24, 24, 34, 0.85);
-  border-color: rgba(255, 255, 255, 0.18);
-  transform: translateY(-2px);
-}
-
-/* Brand text gradient */
+/* Solid brand accent classes */
 .text-brand-gradient {
-  background: linear-gradient(135deg, #FF4DA6 0%, #C084FC 50%, #A855F7 100%);
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
+  color: #FF6BB5;
 }
 
 .text-creator-gradient {
-  background: linear-gradient(135deg, #FF4DA6 0%, #A855F7 35%, #06B6D4 70%, #60A5FA 100%);
-  background-size: 300% 300%;
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
-  animation: gradientShift 6s ease infinite;
-}
-
-@keyframes gradientShift {
-  0% { background-position: 0% 50%; }
-  50% { background-position: 100% 50%; }
-  100% { background-position: 0% 50%; }
+  color: #C084FC;
 }
 
 @keyframes floatAmbient1 {
   0%, 100% {
-    transform: translate(0px, 0px) scale(1);
+    transform: translate3d(0, 0, 0) scale(1);
     opacity: 0.06;
   }
   50% {
-    transform: translate(40px, 30px) scale(1.12);
-    opacity: 0.12;
+    transform: translate3d(32px, 24px, 0) scale(1.08);
+    opacity: 0.11;
   }
 }
 
 @keyframes floatAmbient2 {
   0%, 100% {
-    transform: translate(0px, 0px) scale(1);
+    transform: translate3d(0, 0, 0) scale(1);
     opacity: 0.05;
   }
   50% {
-    transform: translate(-45px, -25px) scale(1.1);
-    opacity: 0.10;
+    transform: translate3d(-36px, -20px, 0) scale(1.07);
+    opacity: 0.09;
   }
 }
 
 @keyframes floatAmbient3 {
   0%, 100% {
-    transform: translate(0px, 0px) scale(1);
+    transform: translate3d(0, 0, 0) scale(1);
     opacity: 0.05;
   }
   50% {
-    transform: translate(35px, -35px) scale(1.14);
-    opacity: 0.09;
+    transform: translate3d(28px, -28px, 0) scale(1.1);
+    opacity: 0.08;
   }
 }
 
 .ambient-blob-1 {
-  animation: floatAmbient1 18s ease-in-out infinite;
-  will-change: transform, opacity;
+  animation: floatAmbient1 20s ease-in-out infinite;
 }
 
 .ambient-blob-2 {
-  animation: floatAmbient2 24s ease-in-out infinite;
-  will-change: transform, opacity;
+  animation: floatAmbient2 26s ease-in-out infinite;
 }
 
 .ambient-blob-3 {
-  animation: floatAmbient3 20s ease-in-out infinite;
-  will-change: transform, opacity;
+  animation: floatAmbient3 22s ease-in-out infinite;
 }
 
 .ambient-currents {
@@ -181,14 +176,13 @@
   inset: -12%;
   width: 124%;
   height: 124%;
-  opacity: 0.95;
+  opacity: 0.9;
   pointer-events: none;
 }
 
 .ambient-current {
   transform-origin: center;
   animation: currentDrift 32s ease-in-out infinite;
-  will-change: transform;
 }
 
 .ambient-current--lower {
@@ -197,7 +191,7 @@
 }
 
 .ambient-current--middle {
-  opacity: 0.28;
+  opacity: 0.25;
   animation-duration: 47s;
   animation-delay: -12s;
 }
@@ -212,12 +206,51 @@
 }
 
 @keyframes currentDrift {
-  0%, 100% { transform: translate3d(-22px, 12px, 0) scaleY(0.96) rotate(-0.7deg); }
-  50% { transform: translate3d(28px, -22px, 0) scaleY(1.06) rotate(0.7deg); }
+  0%, 100% { transform: translate3d(-20px, 10px, 0) scaleY(0.97) rotate(-0.6deg); }
+  50% { transform: translate3d(24px, -18px, 0) scaleY(1.05) rotate(0.6deg); }
 }
 
 @keyframes currentTravel {
   to { stroke-dashoffset: -1800; }
+}
+
+/* Tactile card-deal reveal */
+@keyframes cardDeal {
+  0% { opacity: 0; transform: translate3d(0, 14px, 0) scale(0.985); }
+  100% { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
+}
+
+.card-deal {
+  animation: cardDeal 0.28s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+/* Gentle hover lift for level-up badges */
+@keyframes floatGentle {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-4px); }
+}
+
+.animate-float-gentle {
+  animation: floatGentle 2.4s ease-in-out infinite;
+}
+
+.animate-spin-slow {
+  animation: spin 6s linear infinite;
+}
+
+@keyframes spin {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+@keyframes reactionFloat {
+  0% { opacity: 0; transform: translate3d(0, 12px, 0) scale(0.8); }
+  15% { opacity: 1; transform: translate3d(0, 0, 0) scale(1.1); }
+  100% { opacity: 0; transform: translate3d(0, -110px, 0) scale(0.95); }
+}
+
+.animate-reaction-float {
+  animation: reactionFloat 2.4s cubic-bezier(0.16, 1, 0.3, 1) forwards;
 }
 
 .ambient-scene[data-paused="true"] * {
@@ -225,20 +258,35 @@
 }
 
 @media (max-width: 768px) {
-  .ambient-currents { opacity: 0.8; }
+  .ambient-currents { opacity: 0.7; }
   .ambient-current--middle, .ambient-current-trace, .ambient-current-halo { display: none; }
 }
 
-/* Respect reduced motion */
+/* Respect reduced motion while preserving clear fade/state transitions */
 @media (prefers-reduced-motion: reduce) {
-  .ambient-current, .ambient-current-trace {
+  .ambient-blob-1,
+  .ambient-blob-2,
+  .ambient-blob-3,
+  .ambient-current,
+  .ambient-current-trace,
+  .animate-pulse,
+  .animate-pulse-slow,
+  .animate-float-gentle,
+  .animate-ping,
+  .animate-spin,
+  .animate-spin-slow {
     animation: none !important;
-    will-change: auto;
   }
-  *, ::before, ::after {
-    animation-duration: 0.01ms !important;
-    animation-iteration-count: 1 !important;
-    transition-duration: 0.01ms !important;
+
+  .card-deal,
+  .animate-fade-in,
+  .animate-scale-in {
+    animation: none !important;
+    opacity: 1 !important;
+    transform: none !important;
+  }
+
+  * {
     scroll-behavior: auto !important;
   }
 }

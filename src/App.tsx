@@ -1,10 +1,10 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, Suspense, lazy } from 'react';
 import { GameId, PartyModeConfig } from './types/game';
 import { CustomDeck } from './types/deck';
 import { GAMES_CONFIG } from './data/gamesConfig';
 import { ToastProvider } from './context/ToastContext';
-import { AuthProvider } from './context/AuthContext';
-import { GameSettingsProvider } from './context/GameSettingsContext';
+import { AuthProvider, useAuth } from './context/AuthContext';
+import { GameSettingsProvider, useGameSettings } from './context/GameSettingsContext';
 import { AmbientBackground } from './components/layout/AmbientBackground';
 import { Header } from './components/layout/Header';
 import { Footer } from './components/layout/Footer';
@@ -12,20 +12,21 @@ import { AuthModal } from './components/auth/AuthModal';
 import { AudioSettingsModal } from './components/common/AudioSettingsModal';
 import { SessionHistoryModal } from './components/common/SessionHistoryModal';
 import { GameSession } from './services/sessionService';
-
-// Pages
-import { HomePage } from './pages/HomePage';
-import { GamePage } from './pages/GamePage';
-import { PartyModeSetupPage } from './pages/PartyModeSetupPage';
-import { PartyModeGame } from './components/party/PartyModeGame';
-import { MultiplayerRoomPage } from './pages/MultiplayerRoomPage';
-import { MyDecksPage } from './pages/MyDecksPage';
-import { CreateDeckPage } from './pages/CreateDeckPage';
-import { EditDeckPage } from './pages/EditDeckPage';
-import { ProfilePage } from './pages/ProfilePage';
-import { AdminDashboardPage } from './pages/AdminDashboardPage';
 import { adminService } from './services/adminService';
+import { deckService } from './services/deckService';
 import { updatePageSEO } from './utils/seo';
+
+// Lazy-loaded pages for fast initial load and smaller chunks
+const HomePage = lazy(() => import('./pages/HomePage').then((m) => ({ default: m.HomePage })));
+const GamePage = lazy(() => import('./pages/GamePage').then((m) => ({ default: m.GamePage })));
+const PartyModeSetupPage = lazy(() => import('./pages/PartyModeSetupPage').then((m) => ({ default: m.PartyModeSetupPage })));
+const PartyModeGame = lazy(() => import('./components/party/PartyModeGame').then((m) => ({ default: m.PartyModeGame })));
+const MultiplayerRoomPage = lazy(() => import('./pages/MultiplayerRoomPage').then((m) => ({ default: m.MultiplayerRoomPage })));
+const MyDecksPage = lazy(() => import('./pages/MyDecksPage').then((m) => ({ default: m.MyDecksPage })));
+const CreateDeckPage = lazy(() => import('./pages/CreateDeckPage').then((m) => ({ default: m.CreateDeckPage })));
+const EditDeckPage = lazy(() => import('./pages/EditDeckPage').then((m) => ({ default: m.EditDeckPage })));
+const ProfilePage = lazy(() => import('./pages/ProfilePage').then((m) => ({ default: m.ProfilePage })));
+const AdminDashboardPage = lazy(() => import('./pages/AdminDashboardPage').then((m) => ({ default: m.AdminDashboardPage })));
 
 export type AppView =
   | 'home'
@@ -39,8 +40,23 @@ export type AppView =
   | 'profile'
   | 'admin';
 
+const ViewFallback = () => (
+  <div role="status" className="w-full py-24 flex flex-col items-center justify-center gap-3 text-zinc-300">
+    <div className="w-8 h-8 rounded-full border-2 border-brand-pink border-t-transparent animate-spin" />
+    <span className="text-xs font-semibold">Loading…</span>
+  </div>
+);
+
 function AppContent() {
-  useEffect(() => adminService.watchOfficialPrompts(), []);
+  const { isAdmin, currentUser } = useAuth();
+  const { savedPlayers, playMode } = useGameSettings();
+
+  // Admins keep live updates; guests fetch overrides once to cut Firestore listener cost
+  useEffect(() => {
+    if (isAdmin) return adminService.watchOfficialPrompts();
+    void adminService.loadOfficialPromptsOnce();
+  }, [isAdmin]);
+
   const [currentView, setCurrentView] = useState<AppView>('home');
   const [selectedGameId, setSelectedGameId] = useState<GameId>('truth-or-dare');
   const [activeCustomDeck, setActiveCustomDeck] = useState<CustomDeck | null>(null);
@@ -52,18 +68,37 @@ function AppContent() {
 
   // Sync with browser URL hash / history and direct paths for SEO
   useEffect(() => {
-    const handleHash = () => {
+    const handleRoute = () => {
       const hash = window.location.hash.replace(/^#\/?/, '');
       const path = window.location.pathname.replace(/^\//, '');
       const route = hash || path;
 
       if (route.startsWith('game/')) {
         const id = route.replace('game/', '') as GameId;
-        setSelectedGameId(id);
-        setActiveCustomDeck(null);
-        setCurrentView('game');
+        if (GAMES_CONFIG[id]) {
+          setSelectedGameId(id);
+          setActiveCustomDeck(null);
+          setCurrentView('game');
+        } else {
+          setCurrentView('home');
+        }
+      } else if (route.startsWith('deck/')) {
+        const token = route.replace('deck/', '');
+        if (token) {
+          void deckService.getDeckByIdOrToken(token, currentUser?.uid)
+            .then((deck) => {
+              if (deck) {
+                setSelectedGameId(deck.gameId);
+                setActiveCustomDeck(deck);
+                setCurrentView('game');
+              } else {
+                setCurrentView('home');
+              }
+            })
+            .catch(() => setCurrentView('home'));
+        }
       } else if (route.startsWith('room/')) {
-        const code = route.replace('room/', '');
+        const code = route.replace('room/', '').toUpperCase();
         setActiveRoomCode(code);
         setCurrentView('multiplayer');
       } else if (route === 'multiplayer' || route === 'rooms') {
@@ -74,6 +109,8 @@ function AppContent() {
         setCurrentView('my-decks');
       } else if (route === 'create-deck') {
         setCurrentView('create-deck');
+      } else if (route === 'edit-deck') {
+        setCurrentView((prev) => (prev === 'edit-deck' ? 'edit-deck' : 'my-decks'));
       } else if (route === 'profile') {
         setCurrentView('profile');
       } else if (route === 'admin') {
@@ -83,35 +120,40 @@ function AppContent() {
       }
     };
 
-    window.addEventListener('hashchange', handleHash);
-    window.addEventListener('popstate', handleHash);
-    handleHash();
+    window.addEventListener('hashchange', handleRoute);
+    window.addEventListener('popstate', handleRoute);
+    handleRoute();
     return () => {
-      window.removeEventListener('hashchange', handleHash);
-      window.removeEventListener('popstate', handleHash);
+      window.removeEventListener('hashchange', handleRoute);
+      window.removeEventListener('popstate', handleRoute);
     };
-  }, []);
+  }, [currentUser?.uid]);
 
-  // Dynamically update document title, meta tags, and canonical for SEO
   useEffect(() => {
     updatePageSEO(currentView, selectedGameId);
   }, [currentView, selectedGameId]);
 
+  const scrollTop = () => {
+    if (typeof window !== 'undefined') window.scrollTo({ top: 0, behavior: 'auto' });
+  };
+
   const navigateTo = (view: AppView, param?: string) => {
     setCurrentView(view);
     if (view === 'home') {
-      window.location.hash = '';
-      window.scrollTo(0, 0);
+      // Clear pathname as well as hash so clean-URL visitors aren't trapped on /game/...
+      if (window.location.pathname !== '/' || window.location.hash) {
+        window.history.pushState(null, '', '/');
+      }
     } else if (view === 'game') {
       window.location.hash = `#/game/${param || selectedGameId}`;
-      window.scrollTo(0, 0);
     } else if (view === 'multiplayer') {
-      window.location.hash = param ? `#/room/${param}` : `#/rooms`;
-      window.scrollTo(0, 0);
+      window.location.hash = param ? `#/room/${param}` : '#/rooms';
+    } else if (view === 'party-setup') {
+      window.location.hash = '#/party';
     } else {
       window.location.hash = `#/${view}`;
-      window.scrollTo(0, 0);
     }
+    scrollTop();
   };
 
   const handleSelectGame = (gameId: GameId) => {
@@ -124,8 +166,8 @@ function AppContent() {
     setSelectedGameId(deck.gameId);
     setActiveCustomDeck(deck);
     setCurrentView('game');
-    window.location.hash = `#/deck/${deck.id}`;
-    window.scrollTo(0, 0);
+    window.location.hash = `#/deck/${deck.shareToken || deck.id}`;
+    scrollTop();
   };
 
   const handleEditDeck = (deck: CustomDeck) => {
@@ -136,20 +178,22 @@ function AppContent() {
   const handleStartPartyMode = (config: PartyModeConfig) => {
     setActivePartyConfig(config);
     setCurrentView('party-game');
-    window.scrollTo(0, 0);
+    scrollTop();
   };
 
   const handleQuickPlay = () => {
     const quickConfig: PartyModeConfig = {
-      playerNames: ['Sam', 'Alex', 'Jordan', 'Taylor'],
+      playMode,
+      playerNames: savedPlayers.length > 0 ? savedPlayers : [],
       selectedGames: Object.keys(GAMES_CONFIG) as GameId[],
-      categories: ['medium', 'spicy'],
-      roundCount: 20,
+      categories: ['easy', 'medium'],
+      roundCount: 15,
       enableChaosWheel: true,
       enableMysteryCards: true,
-      enableScoring: true,
+      enableSpecialCards: true,
+      enableScoring: savedPlayers.length > 0,
       timerSeconds: 30,
-      contentBoundary: 'all',
+      contentBoundary: 'clean',
     };
     handleStartPartyMode(quickConfig);
   };
@@ -158,7 +202,7 @@ function AppContent() {
     if (session.mode === 'party' && session.partyConfig) {
       setActivePartyConfig(session.partyConfig);
       setCurrentView('party-game');
-      window.scrollTo(0, 0);
+      scrollTop();
     } else {
       setSelectedGameId(session.gameId);
       setActiveCustomDeck(null);
@@ -178,92 +222,91 @@ function AppContent() {
       />
 
       <main className="flex-1 flex flex-col">
-        {currentView === 'home' && (
-          <HomePage
-            onSelectGame={handleSelectGame}
-            onPlayDeck={handlePlayDeck}
-            onStartPartyMode={() => navigateTo('party-setup')}
-            onOpenMultiplayer={() => navigateTo('multiplayer')}
-            onQuickPlay={handleQuickPlay}
-            onResumeSession={handleResumeSession}
-            onOpenHistory={() => setIsHistoryModalOpen(true)}
-          />
-        )}
+        <Suspense fallback={<ViewFallback />}>
+          {currentView === 'home' && (
+            <HomePage
+              onSelectGame={handleSelectGame}
+              onPlayDeck={handlePlayDeck}
+              onStartPartyMode={() => navigateTo('party-setup')}
+              onOpenMultiplayer={() => navigateTo('multiplayer')}
+              onQuickPlay={handleQuickPlay}
+              onResumeSession={handleResumeSession}
+              onOpenHistory={() => setIsHistoryModalOpen(true)}
+            />
+          )}
 
-        {currentView === 'party-setup' && (
-          <PartyModeSetupPage
-            onStartParty={handleStartPartyMode}
-            onCancel={() => navigateTo('home')}
-          />
-        )}
+          {currentView === 'party-setup' && (
+            <PartyModeSetupPage
+              onStartParty={handleStartPartyMode}
+              onCancel={() => navigateTo('home')}
+            />
+          )}
 
-        {currentView === 'party-game' && activePartyConfig && (
-          <PartyModeGame
-            config={activePartyConfig}
-            onExit={() => navigateTo('home')}
-          />
-        )}
+          {currentView === 'party-game' && activePartyConfig && (
+            <PartyModeGame
+              config={activePartyConfig}
+              onExit={() => navigateTo('home')}
+            />
+          )}
 
-        {currentView === 'multiplayer' && (
-          <MultiplayerRoomPage
-            initialRoomCode={activeRoomCode}
-            onExit={() => navigateTo('home')}
-          />
-        )}
+          {currentView === 'multiplayer' && (
+            <MultiplayerRoomPage
+              initialRoomCode={activeRoomCode}
+              onExit={() => navigateTo('home')}
+            />
+          )}
 
-        {currentView === 'game' && (
-          <GamePage
-            gameId={selectedGameId}
-            customDeck={activeCustomDeck}
-            onExit={() => navigateTo('home')}
-          />
-        )}
+          {currentView === 'game' && (
+            <GamePage
+              gameId={selectedGameId}
+              customDeck={activeCustomDeck}
+              onExit={() => navigateTo('home')}
+            />
+          )}
 
-        {currentView === 'my-decks' && (
-          <MyDecksPage
-            onCreateNew={() => navigateTo('create-deck')}
-            onEditDeck={handleEditDeck}
-            onPlayDeck={handlePlayDeck}
-          />
-        )}
+          {currentView === 'my-decks' && (
+            <MyDecksPage
+              onCreateNew={() => navigateTo('create-deck')}
+              onEditDeck={handleEditDeck}
+              onPlayDeck={handlePlayDeck}
+            />
+          )}
 
-        {currentView === 'create-deck' && (
-          <CreateDeckPage
-            onDeckCreated={(deck) => {
-              setActiveCustomDeck(deck);
-              navigateTo('my-decks');
-            }}
-            onCancel={() => navigateTo('my-decks')}
-          />
-        )}
+          {currentView === 'create-deck' && (
+            <CreateDeckPage
+              onDeckCreated={(deck) => {
+                setActiveCustomDeck(deck);
+                navigateTo('my-decks');
+              }}
+              onCancel={() => navigateTo('my-decks')}
+            />
+          )}
 
-        {currentView === 'edit-deck' && editingDeck && (
-          <EditDeckPage
-            deck={editingDeck}
-            onDeckUpdated={() => navigateTo('my-decks')}
-            onCancel={() => navigateTo('my-decks')}
-          />
-        )}
+          {currentView === 'edit-deck' && editingDeck && (
+            <EditDeckPage
+              deck={editingDeck}
+              onDeckUpdated={() => navigateTo('my-decks')}
+              onCancel={() => navigateTo('my-decks')}
+            />
+          )}
 
-        {currentView === 'profile' && (
-          <ProfilePage onNavigate={(v) => navigateTo(v as AppView)} />
-        )}
+          {currentView === 'profile' && (
+            <ProfilePage onNavigate={(v) => navigateTo(v as AppView)} />
+          )}
 
-        {currentView === 'admin' && (
-          <AdminDashboardPage onNavigate={(v) => navigateTo(v as AppView)} />
-        )}
+          {currentView === 'admin' && (
+            <AdminDashboardPage onNavigate={(v) => navigateTo(v as AppView)} />
+          )}
+        </Suspense>
       </main>
 
-      {/* Auth Modal for Sign In / Sign Up */}
       <AuthModal />
 
-      {/* Audio Settings Modal */}
       <AudioSettingsModal
         isOpen={isAudioModalOpen}
         onClose={() => setIsAudioModalOpen(false)}
       />
 
-      {/* Session History & Resume Modal */}
       <SessionHistoryModal
         isOpen={isHistoryModalOpen}
         onClose={() => setIsHistoryModalOpen(false)}

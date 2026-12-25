@@ -14,7 +14,7 @@ export const LEGENDARY_CARDS: PromptItem[] = [
   {
     id: 'leg-kids-1',
     gameId: 'truth-or-dare',
-    category: 'kids',
+    category: 'easy',
     type: 'dare',
     isLegendary: true,
     rarity: 'legendary',
@@ -24,7 +24,7 @@ export const LEGENDARY_CARDS: PromptItem[] = [
   {
     id: 'leg-kids-2',
     gameId: 'truth-or-dare',
-    category: 'kids',
+    category: 'easy',
     type: 'truth',
     isLegendary: true,
     rarity: 'legendary',
@@ -34,7 +34,7 @@ export const LEGENDARY_CARDS: PromptItem[] = [
   {
     id: 'leg-kids-3',
     gameId: 'would-you-rather',
-    category: 'kids',
+    category: 'easy',
     isLegendary: true,
     rarity: 'legendary',
     legendaryTitle: '★ LEGENDARY SHOWDOWN ★',
@@ -45,7 +45,7 @@ export const LEGENDARY_CARDS: PromptItem[] = [
   {
     id: 'leg-kids-4',
     gameId: 'never-have-i-ever',
-    category: 'kids',
+    category: 'easy',
     isLegendary: true,
     rarity: 'legendary',
     legendaryTitle: '★ LEGENDARY CONFESSION ★',
@@ -54,7 +54,7 @@ export const LEGENDARY_CARDS: PromptItem[] = [
   {
     id: 'leg-kids-5',
     gameId: 'hot-takes',
-    category: 'kids',
+    category: 'easy',
     isLegendary: true,
     rarity: 'legendary',
     legendaryTitle: '★ LEGENDARY HOT TAKE ★',
@@ -64,7 +64,7 @@ export const LEGENDARY_CARDS: PromptItem[] = [
   {
     id: 'leg-kids-6',
     gameId: 'dare-roulette',
-    category: 'kids',
+    category: 'easy',
     isLegendary: true,
     rarity: 'legendary',
     legendaryTitle: '★ LEGENDARY SPINNER ★',
@@ -73,7 +73,7 @@ export const LEGENDARY_CARDS: PromptItem[] = [
   {
     id: 'leg-kids-7',
     gameId: 'red-flag-green-flag',
-    category: 'kids',
+    category: 'easy',
     isLegendary: true,
     rarity: 'legendary',
     legendaryTitle: '★ LEGENDARY JUDGMENT ★',
@@ -82,7 +82,7 @@ export const LEGENDARY_CARDS: PromptItem[] = [
   {
     id: 'leg-kids-8',
     gameId: 'truth-or-sip',
-    category: 'kids',
+    category: 'easy',
     isLegendary: true,
     rarity: 'legendary',
     legendaryTitle: '★ LEGENDARY FORFEIT ★',
@@ -92,7 +92,7 @@ export const LEGENDARY_CARDS: PromptItem[] = [
   {
     id: 'leg-kids-9',
     gameId: 'point-and-drink',
-    category: 'kids',
+    category: 'easy',
     isLegendary: true,
     rarity: 'legendary',
     legendaryTitle: '★ LEGENDARY POINT ★',
@@ -101,7 +101,7 @@ export const LEGENDARY_CARDS: PromptItem[] = [
   {
     id: 'leg-kids-10',
     gameId: 'most-likely-to',
-    category: 'kids',
+    category: 'easy',
     isLegendary: true,
     rarity: 'legendary',
     legendaryTitle: '★ LEGENDARY CONSENSUS ★',
@@ -110,7 +110,7 @@ export const LEGENDARY_CARDS: PromptItem[] = [
   {
     id: 'leg-kids-11',
     gameId: 'confessions',
-    category: 'kids',
+    category: 'easy',
     isLegendary: true,
     rarity: 'legendary',
     legendaryTitle: '★ LEGENDARY CONFESSION ★',
@@ -119,7 +119,7 @@ export const LEGENDARY_CARDS: PromptItem[] = [
   {
     id: 'leg-kids-12',
     gameId: 'hot-seat',
-    category: 'kids',
+    category: 'easy',
     isLegendary: true,
     rarity: 'legendary',
     legendaryTitle: '★ LEGENDARY HOT SEAT ★',
@@ -724,7 +724,7 @@ export const LEGENDARY_CARDS: PromptItem[] = [
   {
     id: 'leg-18p-1',
     gameId: 'truth-or-dare',
-    category: '18+',
+    category: 'spicy',
     type: 'dare',
     isLegendary: true,
     rarity: 'legendary',
@@ -734,7 +734,7 @@ export const LEGENDARY_CARDS: PromptItem[] = [
   {
     id: 'leg-18p-2',
     gameId: 'truth-or-dare',
-    category: '18+',
+    category: 'spicy',
     type: 'truth',
     isLegendary: true,
     rarity: 'legendary',
@@ -744,7 +744,7 @@ export const LEGENDARY_CARDS: PromptItem[] = [
   {
     id: 'leg-18p-3',
     gameId: 'would-you-rather',
-    category: '18+',
+    category: 'spicy',
     isLegendary: true,
     rarity: 'legendary',
     legendaryTitle: '★ LEGENDARY SHOWDOWN ★',
@@ -755,7 +755,7 @@ export const LEGENDARY_CARDS: PromptItem[] = [
   {
     id: 'leg-18p-4',
     gameId: 'never-have-i-ever',
-    category: '18+',
+    category: 'spicy',
     isLegendary: true,
     rarity: 'legendary',
     legendaryTitle: '★ LEGENDARY CONFESSION ★',
@@ -764,7 +764,7 @@ export const LEGENDARY_CARDS: PromptItem[] = [
   {
     id: 'leg-18p-5',
     gameId: 'hot-takes',
-    category: '18+',
+    category: 'spicy',
     isLegendary: true,
     rarity: 'legendary',
     legendaryTitle: '★ LEGENDARY HOT TAKE ★',
@@ -774,7 +774,7 @@ export const LEGENDARY_CARDS: PromptItem[] = [
   {
     id: 'leg-18p-6',
     gameId: 'dare-roulette',
-    category: '18+',
+    category: 'spicy',
     isLegendary: true,
     rarity: 'legendary',
     legendaryTitle: '★ LEGENDARY SPINNER ★',
@@ -783,7 +783,7 @@ export const LEGENDARY_CARDS: PromptItem[] = [
   {
     id: 'leg-18p-7',
     gameId: 'red-flag-green-flag',
-    category: '18+',
+    category: 'spicy',
     isLegendary: true,
     rarity: 'legendary',
     legendaryTitle: '★ LEGENDARY JUDGMENT ★',
@@ -792,7 +792,7 @@ export const LEGENDARY_CARDS: PromptItem[] = [
   {
     id: 'leg-18p-8',
     gameId: 'truth-or-sip',
-    category: '18+',
+    category: 'spicy',
     isLegendary: true,
     rarity: 'legendary',
     legendaryTitle: '★ LEGENDARY TRUTH ★',
@@ -802,7 +802,7 @@ export const LEGENDARY_CARDS: PromptItem[] = [
   {
     id: 'leg-18p-9',
     gameId: 'point-and-drink',
-    category: '18+',
+    category: 'spicy',
     isLegendary: true,
     rarity: 'legendary',
     legendaryTitle: '★ LEGENDARY POINT ★',
@@ -811,7 +811,7 @@ export const LEGENDARY_CARDS: PromptItem[] = [
   {
     id: 'leg-18p-10',
     gameId: 'most-likely-to',
-    category: '18+',
+    category: 'spicy',
     isLegendary: true,
     rarity: 'legendary',
     legendaryTitle: '★ LEGENDARY CONSENSUS ★',
@@ -820,7 +820,7 @@ export const LEGENDARY_CARDS: PromptItem[] = [
   {
     id: 'leg-18p-11',
     gameId: 'confessions',
-    category: '18+',
+    category: 'spicy',
     isLegendary: true,
     rarity: 'legendary',
     legendaryTitle: '★ LEGENDARY CONFESSION ★',
@@ -829,7 +829,7 @@ export const LEGENDARY_CARDS: PromptItem[] = [
   {
     id: 'leg-18p-12',
     gameId: 'hot-seat',
-    category: '18+',
+    category: 'spicy',
     isLegendary: true,
     rarity: 'legendary',
     legendaryTitle: '★ LEGENDARY HOT SEAT ★',

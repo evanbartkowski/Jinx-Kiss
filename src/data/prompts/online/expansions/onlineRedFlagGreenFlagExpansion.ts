@@ -128,7 +128,7 @@ export const ONLINE_RED_FLAG_GREEN_FLAG_EXPANSION: PromptItem[] = [
   {
     "id": "on-rf-spicy-e3",
     "gameId": "red-flag-green-flag",
-    "category": "18+",
+    "category": "spicy",
     "playMode": "online",
     "text": "They take full command in the bedroom, pinning your hands gently and making sure you are taken care of first."
   }

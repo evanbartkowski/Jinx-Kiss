@@ -216,7 +216,7 @@ export const DeckEditor: React.FC<DeckEditorProps> = ({
                 Game Mode / Category
               </label>
               <div className="flex flex-wrap gap-2">
-                {(['easy', 'medium', 'extreme', 'unhinged', 'couples', '18+', 'spicy', 'kids'] as GameCategory[]).map((mode) => {
+                {(['easy', 'medium', 'couples', 'spicy', 'extreme'] as GameCategory[]).map((mode) => {
                   const isSelected = gameMode === mode;
                   return (
                     <button

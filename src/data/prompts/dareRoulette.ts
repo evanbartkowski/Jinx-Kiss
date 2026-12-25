@@ -53,7 +53,7 @@ export const DARE_ROULETTE_PROMPTS: PromptItem[] = [
   {
     "id": "dr-18+-1",
     "gameId": "dare-roulette",
-    "category": "18+",
+    "category": "spicy",
     "text": "Whisper the dirtiest sentence you can come up with into the ear of the player to your left.",
     "forfeit": "Take 3 penalty sips"
   }

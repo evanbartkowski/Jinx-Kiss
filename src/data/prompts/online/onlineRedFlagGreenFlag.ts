@@ -74,7 +74,7 @@ const BASE_ONLINE_RED_FLAG_GREEN_FLAG_PROMPTS: PromptItem[] = [
   {
     id: 'on-rf-spicy-2',
     gameId: 'red-flag-green-flag',
-    category: "18+",
+    category: "spicy",
     playMode: 'online',
     text: "They send a teasing 5-second video showing only what they're wearing under their robe before joining the call.",
     scenario: "Pre-call lingerie tease"
@@ -82,7 +82,7 @@ const BASE_ONLINE_RED_FLAG_GREEN_FLAG_PROMPTS: PromptItem[] = [
   {
     id: 'on-rf-kids-2',
     gameId: 'red-flag-green-flag',
-    category: 'kids',
+    category: 'easy',
     playMode: 'online',
     text: "They pause the movie on video call every 2 minutes to explain the lore of a background character.",
     scenario: "Enthusiastic movie commentary"
@@ -150,7 +150,7 @@ const BASE_ONLINE_RED_FLAG_GREEN_FLAG_PROMPTS: PromptItem[] = [
   {
     id: 'on-rf-18-5',
     gameId: 'red-flag-green-flag',
-    category: '18+',
+    category: 'spicy',
     playMode: 'online',
     text: "They send spicy pictures but immediately delete them if you don't respond with high enthusiasm within 60 seconds.",
     scenario: "Spicy validation urgency"
@@ -158,7 +158,7 @@ const BASE_ONLINE_RED_FLAG_GREEN_FLAG_PROMPTS: PromptItem[] = [
   {
     id: 'on-rf-kids-6',
     gameId: 'red-flag-green-flag',
-    category: 'kids',
+    category: 'easy',
     playMode: 'online',
     text: "They build a giant roller coaster in Roblox and invite everyone in the call to ride it together.",
     scenario: "Roblox roller coaster design"
@@ -210,7 +210,7 @@ const BASE_ONLINE_RED_FLAG_GREEN_FLAG_PROMPTS: PromptItem[] = [
   {
     id: 'on-rf-18-10',
     gameId: 'red-flag-green-flag',
-    category: '18+',
+    category: 'spicy',
     playMode: 'online',
     text: "They whisper teasing comments into their headset during a group voice call that only you understand the secret meaning of.",
     scenario: "Secret code in public call"
@@ -218,7 +218,7 @@ const BASE_ONLINE_RED_FLAG_GREEN_FLAG_PROMPTS: PromptItem[] = [
   {
     id: 'on-rf-18-11',
     gameId: 'red-flag-green-flag',
-    category: '18+',
+    category: 'spicy',
     playMode: 'online',
     text: "They know exactly how to adjust their bedroom lighting to look like an intoxicating renaissance painting on camera.",
     scenario: "Masterclass ambient webcam lighting"
@@ -226,7 +226,7 @@ const BASE_ONLINE_RED_FLAG_GREEN_FLAG_PROMPTS: PromptItem[] = [
   {
     id: 'on-rf-18-12',
     gameId: 'red-flag-green-flag',
-    category: '18+',
+    category: 'spicy',
     playMode: 'online',
     text: "They send voice notes of their morning voice right when they wake up that make your knees weak.",
     scenario: "Deep morning voice notes"
@@ -234,7 +234,7 @@ const BASE_ONLINE_RED_FLAG_GREEN_FLAG_PROMPTS: PromptItem[] = [
   {
     id: 'on-rf-spicy-10',
     gameId: 'red-flag-green-flag',
-    category: "18+",
+    category: "spicy",
     playMode: 'online',
     text: "They place their phone camera propped on their pillows and hold your gaze as they bite their lip in pleasure.",
     scenario: "Unfiltered webcam intimacy"
@@ -242,7 +242,7 @@ const BASE_ONLINE_RED_FLAG_GREEN_FLAG_PROMPTS: PromptItem[] = [
   {
     id: 'on-rf-kids-12',
     gameId: 'red-flag-green-flag',
-    category: 'kids',
+    category: 'easy',
     playMode: 'online',
     text: "They share secret cheat codes or tricks with you so you can both beat the hard game level.",
     scenario: "Secret game guide sharing"

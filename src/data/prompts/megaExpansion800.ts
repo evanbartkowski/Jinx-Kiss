@@ -609,87 +609,87 @@ export const MEGA_EXPANSION_800_PROMPTS: PromptItem[] = [
   {
     "id": "mega-spicy-2",
     "gameId": "truth-or-dare",
-    "category": "18+",
+    "category": "spicy",
     "text": "Whisper the filthiest, most explicit command you have ever whispered in bed into the ear of the player on your left.",
     "type": "dare"
   },
   {
     "id": "mega-spicy-3",
     "gameId": "truth-or-dare",
-    "category": "18+",
+    "category": "spicy",
     "text": "What is a specific kink or fetish you have always fantasized about trying that you haven't admitted out loud?",
     "type": "truth"
   },
   {
     "id": "mega-spicy-11",
     "gameId": "hot-seat",
-    "category": "18+",
+    "category": "spicy",
     "text": "What is the most daring, public, or risky location where you have ever engaged in oral sex or hooked up?"
   },
   {
     "id": "mega-spicy-18",
     "gameId": "truth-or-sip",
-    "category": "18+",
+    "category": "spicy",
     "text": "Have you ever participated in roleplay, light bondage, hair-pulling, or spanking in bed, and how intense did it get?",
     "forfeit": "Take a sip of any drink, or pass."
   },
   {
     "id": "mega-spicy-21",
     "gameId": "truth-or-dare",
-    "category": "18+",
+    "category": "spicy",
     "text": "Whisper an explicit description of the physical sensation that turns you on faster than anything else in the world.",
     "type": "dare"
   },
   {
     "id": "mega-spicy-27",
     "gameId": "truth-or-dare",
-    "category": "18+",
+    "category": "spicy",
     "text": "What is a sexual fantasy involving multiple rooms, furniture, or outdoor settings that you replay in your head?",
     "type": "truth"
   },
   {
     "id": "mega-spicy-40",
     "gameId": "truth-or-sip",
-    "category": "18+",
+    "category": "spicy",
     "text": "What is a taboo or forbidden scenario that secretly arouses you even if you know you shouldn't admit it?",
     "forfeit": "Take a sip of any drink, or pass."
   },
   {
     "id": "mega-spicy-54",
     "gameId": "confessions",
-    "category": "18+",
+    "category": "spicy",
     "text": "What is the most risqué outfit you have ever worn with the explicit intention of driving someone crazy in bed?"
   },
   {
     "id": "mega-spicy-66",
     "gameId": "hot-seat",
-    "category": "18+",
+    "category": "spicy",
     "text": "What is a position that you find physically demanding but the sexual pleasure is so intense it is 100% worth it?"
   },
   {
     "id": "mega-spicy-78",
     "gameId": "truth-or-dare",
-    "category": "18+",
+    "category": "spicy",
     "text": "What is the dirtiest dream you have ever had about an unexpected person that made things awkward the next morning?",
     "type": "truth"
   },
   {
     "id": "mega-spicy-88",
     "gameId": "hot-seat",
-    "category": "18+",
+    "category": "spicy",
     "text": "What is the most daring sexual dare you have ever actually completed at a party or in a relationship?"
   },
   {
     "id": "mega-spicy-100",
     "gameId": "truth-or-dare",
-    "category": "18+",
+    "category": "spicy",
     "text": "End this round by taking a deep, sensual breath against the neck of the player you find most physically alluring.",
     "type": "dare"
   },
   {
     "id": "mega-kids-10",
     "gameId": "would-you-rather",
-    "category": "kids",
+    "category": "easy",
     "text": "Would you rather be able to jump as high as a house or run as fast as a cheetah?",
     "optionA": "be able to jump as high as a house",
     "optionB": "run as fast as a cheetah"
@@ -697,21 +697,21 @@ export const MEGA_EXPANSION_800_PROMPTS: PromptItem[] = [
   {
     "id": "mega-kids-12",
     "gameId": "truth-or-dare",
-    "category": "kids",
+    "category": "easy",
     "text": "If you could turn your bedroom into any theme park ride, what kind of ride would it be?",
     "type": "truth"
   },
   {
     "id": "mega-kids-20",
     "gameId": "truth-or-dare",
-    "category": "kids",
+    "category": "easy",
     "text": "Act like a monkey searching for a banana in the jungle until someone hands you an imaginary fruit.",
     "type": "dare"
   },
   {
     "id": "mega-kids-21",
     "gameId": "would-you-rather",
-    "category": "kids",
+    "category": "easy",
     "text": "Would you rather have shoes that squeak like rubber ducks every step or a backpack that giggles when opened?",
     "optionA": "have shoes that squeak like rubber ducks every step",
     "optionB": "a backpack that giggles when opened"
@@ -719,14 +719,14 @@ export const MEGA_EXPANSION_800_PROMPTS: PromptItem[] = [
   {
     "id": "mega-kids-27",
     "gameId": "truth-or-dare",
-    "category": "kids",
+    "category": "easy",
     "text": "If your pet could go to school with you for one day, what subject would they be the best at?",
     "type": "truth"
   },
   {
     "id": "mega-kids-29",
     "gameId": "would-you-rather",
-    "category": "kids",
+    "category": "easy",
     "text": "Would you rather sleep in a bed made of giant fluffy clouds or swim in a pool filled with warm chocolate pudding?",
     "optionA": "sleep in a bed made of giant fluffy clouds",
     "optionB": "swim in a pool filled with warm chocolate pudding"
@@ -734,14 +734,14 @@ export const MEGA_EXPANSION_800_PROMPTS: PromptItem[] = [
   {
     "id": "mega-kids-34",
     "gameId": "truth-or-dare",
-    "category": "kids",
+    "category": "easy",
     "text": "Pretend to be an alien who landed in a pizza shop and has no idea how to eat a slice.",
     "type": "dare"
   },
   {
     "id": "mega-kids-46",
     "gameId": "would-you-rather",
-    "category": "kids",
+    "category": "easy",
     "text": "Would you rather always have to whisper like a secret spy or always talk like an excited game show host?",
     "optionA": "always have to whisper like a secret spy",
     "optionB": "always talk like an excited game show host"
@@ -749,21 +749,21 @@ export const MEGA_EXPANSION_800_PROMPTS: PromptItem[] = [
   {
     "id": "mega-kids-50",
     "gameId": "truth-or-dare",
-    "category": "kids",
+    "category": "easy",
     "text": "Try to make everyone in the room laugh in under 20 seconds using only funny faces and goofy noises.",
     "type": "dare"
   },
   {
     "id": "mega-kids-58",
     "gameId": "truth-or-dare",
-    "category": "kids",
+    "category": "easy",
     "text": "If you were a wizard, what is the very first silly spell you would learn in magic class?",
     "type": "truth"
   },
   {
     "id": "mega-kids-60",
     "gameId": "would-you-rather",
-    "category": "kids",
+    "category": "easy",
     "text": "Would you rather have a personal robot that cleans your room or a flying carpet that takes you to school?",
     "optionA": "have a personal robot that cleans your room",
     "optionB": "a flying carpet that takes you to school"
@@ -771,7 +771,7 @@ export const MEGA_EXPANSION_800_PROMPTS: PromptItem[] = [
   {
     "id": "mega-kids-66",
     "gameId": "would-you-rather",
-    "category": "kids",
+    "category": "easy",
     "text": "Would you rather have puppy ears that perk up when you hear your name or a bunny nose that twitches when you smell cookies?",
     "optionA": "have puppy ears that perk up when you hear your name",
     "optionB": "a bunny nose that twitches when you smell cookies"
@@ -779,7 +779,7 @@ export const MEGA_EXPANSION_800_PROMPTS: PromptItem[] = [
   {
     "id": "mega-kids-73",
     "gameId": "would-you-rather",
-    "category": "kids",
+    "category": "easy",
     "text": "Would you rather be able to talk to dolphins under the ocean or fly with eagles in the mountains?",
     "optionA": "be able to talk to dolphins under the ocean",
     "optionB": "fly with eagles in the mountains"
@@ -787,14 +787,14 @@ export const MEGA_EXPANSION_800_PROMPTS: PromptItem[] = [
   {
     "id": "mega-kids-74",
     "gameId": "truth-or-dare",
-    "category": "kids",
+    "category": "easy",
     "text": "Do your best impression of an elephant blowing water out of its trunk on a hot sunny day.",
     "type": "dare"
   },
   {
     "id": "mega-kids-80",
     "gameId": "would-you-rather",
-    "category": "kids",
+    "category": "easy",
     "text": "Would you rather have a bed shaped like a pirate ship or a bed shaped like a spaceship?",
     "optionA": "have a bed shaped like a pirate ship",
     "optionB": "a bed shaped like a spaceship"
@@ -802,20 +802,20 @@ export const MEGA_EXPANSION_800_PROMPTS: PromptItem[] = [
   {
     "id": "mega-kids-82",
     "gameId": "dare-roulette",
-    "category": "kids",
+    "category": "easy",
     "text": "Pretend you are a detective examining a mysterious fingerprint on the floor with a magnifying glass."
   },
   {
     "id": "mega-kids-92",
     "gameId": "truth-or-dare",
-    "category": "kids",
+    "category": "easy",
     "text": "If you had a pet alien, what weird food from your kitchen would it love to eat the most?",
     "type": "truth"
   },
   {
     "id": "mega-kids-94",
     "gameId": "would-you-rather",
-    "category": "kids",
+    "category": "easy",
     "text": "Would you rather be able to breathe underwater like a mermaid or climb tall trees like a squirrel?",
     "optionA": "be able to breathe underwater like a mermaid",
     "optionB": "climb tall trees like a squirrel"

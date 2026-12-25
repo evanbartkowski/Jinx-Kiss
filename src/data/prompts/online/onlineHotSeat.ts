@@ -41,7 +41,7 @@ const BASE_ONLINE_HOT_SEAT_PROMPTS: PromptItem[] = [
   { id: 'on-hs-ext-4', gameId: 'hot-seat', category: 'extreme', playMode: 'online', text: "Hot Seat: What is the most scandalous DM currently sitting in your message inbox right now?" },
   { id: 'on-hs-ext-5', gameId: 'hot-seat', category: 'extreme', playMode: 'online', text: "Hot Seat: What is the harshest thing you have ever thought about someone in this call during an argument?" },
   { id: 'on-hs-ext-6', gameId: 'hot-seat', category: 'extreme', playMode: 'online', text: "Hot Seat: What is the single biggest secret about your digital life that would shock your family?" },
-  { id: 'on-hs-ext-7', gameId: 'hot-seat', category: "18+", playMode: 'online', text: "Hot Seat: Have you ever had a secret romantic or sexual situationship with someone in this server circle?" },
+  { id: 'on-hs-ext-7', gameId: 'hot-seat', category: "spicy", playMode: 'online', text: "Hot Seat: Have you ever had a secret romantic or sexual situationship with someone in this server circle?" },
   { id: 'on-hs-ext-8', gameId: 'hot-seat', category: 'extreme', playMode: 'online', text: "Hot Seat: What is a piece of blackmail or incriminating evidence you have saved against someone you know?" },
   { id: 'on-hs-ext-9', gameId: 'hot-seat', category: 'extreme', playMode: 'online', text: "Hot Seat: What is the most deceitful lie you ever told someone over call while staring directly into the camera?" },
   { id: 'on-hs-ext-11', gameId: 'hot-seat', category: 'extreme', playMode: 'online', text: "Hot Seat: What was the real reason behind the most painful falling-out you had with an online friend?" },
@@ -60,20 +60,20 @@ const BASE_ONLINE_HOT_SEAT_PROMPTS: PromptItem[] = [
   // ==========================================
   // 18+ (Adult, uncensored, provocative grilling)
   // ==========================================
-  { id: 'on-hs-18-1', gameId: 'hot-seat', category: '18+', playMode: 'online', text: "Hot Seat: What is the most scandalous photo or video currently saved in your camera roll's hidden folder?" },
-  { id: 'on-hs-18-2', gameId: 'hot-seat', category: '18+', playMode: 'online', text: "Hot Seat: Have you ever been caught doing something sexual while on an active video or voice call?" },
-  { id: 'on-hs-18-4', gameId: 'hot-seat', category: '18+', playMode: 'online', text: "Hot Seat: What is your most intense, taboo sexual fantasy that you've never dared to say out loud?" },
-  { id: 'on-hs-18-6', gameId: 'hot-seat', category: '18+', playMode: 'online', text: "Hot Seat: Have you ever used an adult webcam site or spicy chat service late at night when lonely?" },
-  { id: 'on-hs-18-9', gameId: 'hot-seat', category: '18+', playMode: 'online', text: "Hot Seat: Have you ever had cybersex or spicy phone calls with someone you never met in person?" },
-  { id: 'on-hs-18-13', gameId: 'hot-seat', category: '18+', playMode: 'online', text: "Hot Seat: What is the dirtiest phrase someone could whisper into your headset to make you lose your mind?" },
-  { id: 'on-hs-spicy-6', gameId: 'hot-seat', category: "18+", playMode: 'online', text: "Hot Seat: What is the filthiest thing you have ever done with your hands while looking into a webcam lens?" },
-  { id: 'on-hs-spicy-8', gameId: 'hot-seat', category: "18+", playMode: 'online', text: "Hot Seat: What is an explicit kink you indulge in when you're alone in your bedroom that nobody knows?" },
-  { id: 'on-hs-spicy-9', gameId: 'hot-seat', category: "18+", playMode: 'online', text: "Hot Seat: Have you ever used an adult toy while in a voice call and timed your climax to the end of a round?" },
-  { id: 'on-hs-spicy-13', gameId: 'hot-seat', category: "18+", playMode: 'online', text: "Hot Seat: How many times in a single night have you made yourself reach climax during an intense session?" },
-  { id: 'on-hs-kids-4', gameId: 'hot-seat', category: 'kids', playMode: 'online', text: "Hot Seat: If you could have any wild animal as a trained household pet, what would you choose?" },
-  { id: 'on-hs-kids-6', gameId: 'hot-seat', category: 'kids', playMode: 'online', text: "Hot Seat: If you could build an amusement park ride in your backyard, what kind of ride would it be?" },
-  { id: 'on-hs-kids-7', gameId: 'hot-seat', category: 'kids', playMode: 'online', text: "Hot Seat: What is the funniest joke you know by heart? Tell it to the group right now!" },
-  { id: 'on-hs-kids-8', gameId: 'hot-seat', category: 'kids', playMode: 'online', text: "Hot Seat: If your toys came alive like Toy Story, which toy would be the leader of the room?" }
+  { id: 'on-hs-18-1', gameId: 'hot-seat', category: 'spicy', playMode: 'online', text: "Hot Seat: What is the most scandalous photo or video currently saved in your camera roll's hidden folder?" },
+  { id: 'on-hs-18-2', gameId: 'hot-seat', category: 'spicy', playMode: 'online', text: "Hot Seat: Have you ever been caught doing something sexual while on an active video or voice call?" },
+  { id: 'on-hs-18-4', gameId: 'hot-seat', category: 'spicy', playMode: 'online', text: "Hot Seat: What is your most intense, taboo sexual fantasy that you've never dared to say out loud?" },
+  { id: 'on-hs-18-6', gameId: 'hot-seat', category: 'spicy', playMode: 'online', text: "Hot Seat: Have you ever used an adult webcam site or spicy chat service late at night when lonely?" },
+  { id: 'on-hs-18-9', gameId: 'hot-seat', category: 'spicy', playMode: 'online', text: "Hot Seat: Have you ever had cybersex or spicy phone calls with someone you never met in person?" },
+  { id: 'on-hs-18-13', gameId: 'hot-seat', category: 'spicy', playMode: 'online', text: "Hot Seat: What is the dirtiest phrase someone could whisper into your headset to make you lose your mind?" },
+  { id: 'on-hs-spicy-6', gameId: 'hot-seat', category: "spicy", playMode: 'online', text: "Hot Seat: What is the filthiest thing you have ever done with your hands while looking into a webcam lens?" },
+  { id: 'on-hs-spicy-8', gameId: 'hot-seat', category: "spicy", playMode: 'online', text: "Hot Seat: What is an explicit kink you indulge in when you're alone in your bedroom that nobody knows?" },
+  { id: 'on-hs-spicy-9', gameId: 'hot-seat', category: "spicy", playMode: 'online', text: "Hot Seat: Have you ever used an adult toy while in a voice call and timed your climax to the end of a round?" },
+  { id: 'on-hs-spicy-13', gameId: 'hot-seat', category: "spicy", playMode: 'online', text: "Hot Seat: How many times in a single night have you made yourself reach climax during an intense session?" },
+  { id: 'on-hs-kids-4', gameId: 'hot-seat', category: 'easy', playMode: 'online', text: "Hot Seat: If you could have any wild animal as a trained household pet, what would you choose?" },
+  { id: 'on-hs-kids-6', gameId: 'hot-seat', category: 'easy', playMode: 'online', text: "Hot Seat: If you could build an amusement park ride in your backyard, what kind of ride would it be?" },
+  { id: 'on-hs-kids-7', gameId: 'hot-seat', category: 'easy', playMode: 'online', text: "Hot Seat: What is the funniest joke you know by heart? Tell it to the group right now!" },
+  { id: 'on-hs-kids-8', gameId: 'hot-seat', category: 'easy', playMode: 'online', text: "Hot Seat: If your toys came alive like Toy Story, which toy would be the leader of the room?" }
 ];
 
 

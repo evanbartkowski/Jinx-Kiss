@@ -2,9 +2,10 @@ import { PromptItem, GameCategory, GameId, PlayMode } from '../types/game';
 import { LEGENDARY_CARDS } from '../data/prompts/legendaryCards';
 import { ONLINE_LEGENDARY_CARDS } from '../data/prompts/online/onlineLegendaryCards';
 import { soundEffects } from './audio';
-import confetti from 'canvas-confetti';
+import { fireConfetti } from './confetti';
 import { getPromptValidationErrors } from './promptValidation';
 import { getCachedPromptOverrides, mergePromptOverrides } from './promptOverrides';
+import { normalizeCategory } from './contentPolicy';
 
 // Track used legendary card IDs in session to avoid repeats until exhausted
 const usedLegendaryIds = new Set<string>();
@@ -26,8 +27,10 @@ export function getLegendaryCardForCategory(
   playMode: PlayMode = 'in-person',
   type?: 'truth' | 'dare'
 ): PromptItem | null {
-  const sourceCards = mergePromptOverrides(playMode === 'online' ? ONLINE_LEGENDARY_CARDS : LEGENDARY_CARDS, getCachedPromptOverrides(), playMode, true);
-  let candidates = sourceCards.filter(c => c.isActive !== false && c.category === category && (!type || c.type === type) && getPromptValidationErrors(c).length === 0);
+  const normalizedCategory = normalizeCategory(category);
+  const sourceCards = mergePromptOverrides(playMode === 'online' ? ONLINE_LEGENDARY_CARDS : LEGENDARY_CARDS, getCachedPromptOverrides(), playMode, true)
+    .map(c => ({ ...c, category: normalizeCategory(c.category) }));
+  let candidates = sourceCards.filter(c => c.isActive !== false && c.category === normalizedCategory && (!type || c.type === type) && getPromptValidationErrors(c).length === 0);
   if (gameId && gameId !== 'chaos-mix') {
     candidates = candidates.filter(c => c.gameId === gameId);
   }
@@ -96,8 +99,8 @@ export function triggerLegendaryCardEffects(prompt?: PromptItem | null) {
   // Play epic golden audio fanfare
   soundEffects.playLegendaryCard();
 
-  // Burst glowing gold/yellow confetti sparkles
-  confetti({
+  // Burst glowing gold/yellow confetti sparkles (respects reduced motion)
+  fireConfetti({
     particleCount: 65,
     spread: 80,
     origin: { y: 0.6 },

@@ -2,13 +2,14 @@ import { GameCategory, GameId, PlayMode, PromptItem } from '../types/game';
 import { getPromptQualityIssue } from './promptQuality';
 import { requiresAdultConfirmation } from './contentPolicy';
 
-export const PROMPT_CATEGORIES: GameCategory[] = ['easy', 'medium', 'extreme', 'unhinged', 'couples', '18+', 'spicy', 'kids'];
+export const PROMPT_CATEGORIES: GameCategory[] = ['easy', 'medium', 'extreme', 'couples', 'spicy'];
 const GAME_IDS: GameId[] = ['truth-or-dare', 'never-have-i-ever', 'would-you-rather', 'hot-takes', 'dare-roulette', 'red-flag-green-flag', 'truth-or-sip', 'point-and-drink', 'most-likely-to', 'confessions', 'hot-seat', 'chaos-mix'];
 
 // These are content checks, not a substitute for editorial review of new cards.
 export const EXPLICIT_CONTENT = /\b(?:sex(?:ual(?:ly)?)?|orgasms?|masturbat\w*|nudes?|nudity|naked|porn\w*|kinks?|kinky|fetish\w*|sext(?:ing|ed|s)?|genitals?|erotic|nsfw|threesomes?|climax|oral (?:session|pleasure|sex)|striptease|strip tease|strip poker|stripping|stripped|adult toys?|sex toys?|butt plugs?|bondage|bdsm|hook(?:ed|ing)? up|hookups?|one.night stand|dirty (?:talk|command|sentence|thought|fantas\w*|whisper\w*|innuendo\w*)|dirtiest|filthy|filthiest|bedroom (?:fantas\w*|technique\w*|props|acts?|compatibility|chemistry|volume|turn\w*)|explicit|quickie|pleasure devices?|hickeys?|(?:get|getting|got|feel|feeling) turned on|turned on by|turns? you on|arous\w*|body shots?|handcuffs?|blindfold\w*|lap dance|spicy (?:photos?|videos?))\b/i;
 export const KIDS_MATURE_CONTENT = /\b(?:alcohol\w*|beers?|wines?|vodka|tequila|whisk(?:e)?y|drunk|drinking|hangover|cocktails?|body shots?|dating|dates?|crush(?:es)?|flirt\w*|romantic|kiss(?:ed|ing)?|exes|ex.partner|arrest\w*|illegal|murder|kill|die|death|cigarettes?|vaping|weed|cocaine)\b/i;
 export const ADULT_SPICY_CONTEXT = /\b(?:bedroom|submissive|dominant|intimacy|sensual|foreplay|lingerie|moaning|sexual position|being intimate|quickies?|aftercare|restrain\w*|pinned down|mattress|headboard|touching (?:your|them)sel(?:f|ves)|sexiest|aphrodisiac|breathless|intimate (?:photos?|fantas\w*))\b/i;
+export const UNSAFE_CONTENT = /\b(?:molest\w*|rape[ds]?|rapist|n[\s-]?word|faggot\w*|retard(?:ed|s)?|kill yourself|kys)\b/i;
 const QUESTION = /^(?:what|who|which|when|where|why|how|have you|has your|do you|did you|would you|could you)\b/i;
 
 export function promptContentText(prompt: PromptItem): string {
@@ -38,8 +39,8 @@ export function getPromptValidationErrors(prompt: PromptItem): string[] {
   if (game === 'red-flag-green-flag' && QUESTION.test(text)) errors.push('Describe a behavior players can judge as a red or green flag.');
   if ((game === 'dare-roulette' || (game === 'truth-or-dare' && prompt.type === 'dare')) && QUESTION.test(text)) errors.push('A dare must describe an action to perform.');
   const content = promptContentText(prompt).replace(/opposite sex/gi, 'another gender');
-  if (!requiresAdultConfirmation(prompt.category) && (EXPLICIT_CONTENT.test(content) || (prompt.category === 'spicy' && ADULT_SPICY_CONTEXT.test(content)))) errors.push('Adult content belongs in 18+ or Unhinged.');
-  if (prompt.category === 'kids' && KIDS_MATURE_CONTENT.test(content)) errors.push('Kids cards must avoid adult themes, romance, and drinking.');
+  if (UNSAFE_CONTENT.test(content)) errors.push('Card contains prohibited abusive or hateful content.');
+  if (!requiresAdultConfirmation(prompt.category) && EXPLICIT_CONTENT.test(content)) errors.push('Adult content belongs in Spicy (18+) or Extreme.');
   return errors;
 }
 

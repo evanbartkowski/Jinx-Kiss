@@ -3,12 +3,9 @@ import { GameId, GameMetadata, GameCategory } from '../types/game';
 const ALL_CATEGORIES: GameCategory[] = [
   'easy',
   'medium',
-  'extreme',
-  'unhinged',
   'couples',
-  '18+',
   'spicy',
-  'kids',
+  'extreme',
 ];
 
 export const GAMES_CONFIG: Record<GameId, GameMetadata> = {
@@ -161,7 +158,7 @@ export const GAMES_CONFIG: Record<GameId, GameMetadata> = {
 export const CATEGORY_LABELS: Record<string, { label: string; description: string; badgeColor: string }> = {
   easy: {
     label: 'Easy',
-    description: 'Casual, funny, lighthearted prompts for warming up any group.',
+    description: 'Casual, funny, kid friendly prompts for warming up any group.',
     badgeColor: 'border-emerald-500/40 text-emerald-300 bg-emerald-950/30',
   },
   medium: {
@@ -169,34 +166,19 @@ export const CATEGORY_LABELS: Record<string, { label: string; description: strin
     description: 'More challenging, personal, and embarrassing group prompts.',
     badgeColor: 'border-blue-500/40 text-blue-300 bg-blue-950/30',
   },
-  extreme: {
-    label: 'Extreme',
-    description: 'Bold, daring, and intense challenges not for the faint of heart.',
-    badgeColor: 'border-red-500/40 text-red-300 bg-red-950/30',
-  },
-  unhinged: {
-    label: 'Unhinged',
-    description: 'Adults-only player roasts, dark humor, messy confessions, and brutal choices. Anyone can pass.',
-    badgeColor: 'border-fuchsia-500/40 text-fuchsia-300 bg-fuchsia-950/30',
-  },
   couples: {
     label: 'Couples',
     description: 'Romantic, intimate, and relationship-oriented questions & tests.',
     badgeColor: 'border-pink-500/40 text-pink-300 bg-pink-950/30',
   },
-  '18+': {
-    label: '18+',
-    description: 'Adults-only prompts, uncensored nightlife stories, and bedroom topics.',
-    badgeColor: 'border-purple-500/40 text-purple-300 bg-purple-950/30',
-  },
   spicy: {
     label: 'Spicy',
-    description: 'Flirty, provocative, magnetic, and daring chemistry starters.',
+    description: '18+ adults-only flirty, provocative, and uncensored prompts for chemistry and wild nights.',
     badgeColor: 'border-rose-500/40 text-rose-300 bg-rose-950/30',
   },
-  kids: {
-    label: 'Kids',
-    description: 'Completely family-friendly, wholesome, and funny for all ages.',
-    badgeColor: 'border-amber-500/40 text-amber-300 bg-amber-950/30',
+  extreme: {
+    label: 'Extreme',
+    description: 'Bold dares, adults-only roasts, dark humor, messy confessions, and high-stakes challenges. Anyone can pass.',
+    badgeColor: 'border-red-500/40 text-red-300 bg-red-950/30',
   },
 };

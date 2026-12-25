@@ -1,5 +1,5 @@
 import { db } from '../config/firebase';
-import { doc, getDoc, setDoc, updateDoc, increment, collection, addDoc } from 'firebase/firestore';
+import { doc, getDoc, runTransaction, collection, addDoc } from 'firebase/firestore';
 
 export interface CardRatingData {
   likes: number;
@@ -71,29 +71,33 @@ export const ratingService = {
 
     setLocalUserVote(cardId, voteType);
 
-    // Update in Firestore
+    // Atomic transaction in Firestore prevents concurrent vote races
     try {
       if (db) {
         const ratingRef = doc(db, 'card_ratings', cardId);
-        const snap = await getDoc(ratingRef);
-        if (snap.exists()) {
-          const updates: Record<string, unknown> = {};
-          if (voteType === 'like') {
-            updates.likes = increment(1);
-            if (previousVote === 'dislike') updates.dislikes = increment(-1);
+        await runTransaction(db, async (tx) => {
+          const snap = await tx.get(ratingRef);
+          if (snap.exists()) {
+            const data = snap.data();
+            let likes = Number(data.likes || 0);
+            let dislikes = Number(data.dislikes || 0);
+            if (voteType === 'like') {
+              likes += 1;
+              if (previousVote === 'dislike' && dislikes > 0) dislikes -= 1;
+            } else {
+              dislikes += 1;
+              if (previousVote === 'like' && likes > 0) likes -= 1;
+            }
+            tx.update(ratingRef, { likes, dislikes, updatedAt: Date.now() });
           } else {
-            updates.dislikes = increment(1);
-            if (previousVote === 'like') updates.likes = increment(-1);
+            tx.set(ratingRef, {
+              cardId,
+              likes: voteType === 'like' ? 1 : 0,
+              dislikes: voteType === 'dislike' ? 1 : 0,
+              updatedAt: Date.now(),
+            });
           }
-          await updateDoc(ratingRef, updates);
-        } else {
-          await setDoc(ratingRef, {
-            cardId,
-            likes: voteType === 'like' ? 1 : 0,
-            dislikes: voteType === 'dislike' ? 1 : 0,
-            updatedAt: Date.now(),
-          });
-        }
+        });
       }
     } catch {
       // Local fallback
@@ -124,9 +128,9 @@ export const ratingService = {
       if (db) {
         await addDoc(collection(db, 'reports'), {
           cardId,
-          promptText,
+          promptText: promptText.slice(0, 500),
           gameId,
-          reason,
+          reason: reason.slice(0, 400),
           status: 'pending',
           createdAt: Date.now(),
         });

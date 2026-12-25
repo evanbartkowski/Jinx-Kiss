@@ -18,6 +18,7 @@ import { createPromptCatalog } from '../../../utils/promptCatalog';
 import { ONLINE_EDITORIAL_SPOTLIGHT_PROMPTS } from '../editorialSpotlights';
 import { ONLINE_UNHINGED_PROMPTS } from '../unhinged';
 import { RESEARCHED_ONLINE_PROMPTS } from '../researchedPrompts';
+import { ONLINE_POOL_EXPANSION } from './onlinePoolExpansion';
 
 export {
   ONLINE_TRUTH_OR_DARE_PROMPTS,
@@ -36,6 +37,7 @@ export {
 
 export const ONLINE_STANDALONE_PROMPTS: PromptItem[] = [
   ...RESEARCHED_ONLINE_PROMPTS,
+  ...ONLINE_POOL_EXPANSION,
   ...ONLINE_UNHINGED_PROMPTS,
   ...ONLINE_EDITORIAL_SPOTLIGHT_PROMPTS,
   ...ONLINE_TRUTH_OR_DARE_PROMPTS,

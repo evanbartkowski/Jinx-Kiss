@@ -14,7 +14,7 @@ vi.mock('canvas-confetti', () => ({ default: vi.fn() }));
 vi.mock('../components/common/CardRatingBar', () => ({ CardRatingBar: () => null }));
 vi.mock('../utils/audio', () => ({ soundEffects: { playClick: vi.fn(), playCardFlip: vi.fn(), playGameStart: vi.fn(), playBuzzer: vi.fn(), playTick: vi.fn() } }));
 
-describe('Unhinged age confirmation', () => {
+describe('Adult difficulty age confirmation', () => {
   let root: Root;
   let container: HTMLDivElement;
   const originalWidth = window.innerWidth;
@@ -41,17 +41,17 @@ describe('Unhinged age confirmation', () => {
     await act(async () => root.render(<GameSettingsProvider>{element}</GameSettingsProvider>));
   };
 
-  it('does not switch the category until adult confirmation, and supports cancellation', async () => {
+  it('does not switch to an adult category until confirmation, and supports cancellation', async () => {
     const select = vi.fn();
     await mount(<CategorySelector currentCategory="easy" onSelectCategory={select} />);
-    await click('Unhinged');
+    await click('Spicy');
     expect(select).not.toHaveBeenCalled();
     expect(document.body.textContent).toContain('Age Verification');
     await click('Go Back');
     expect(select).not.toHaveBeenCalled();
-    await click('Unhinged');
+    await click('Spicy');
     await click('I am 18+');
-    expect(select).toHaveBeenCalledWith('unhinged');
+    expect(select).toHaveBeenCalledWith('spicy');
   });
 
   for (const width of [390, 1024]) {
@@ -59,25 +59,25 @@ describe('Unhinged age confirmation', () => {
       Object.defineProperty(window, 'innerWidth', { configurable: true, value: width });
       const launch = vi.fn();
       await mount(<GameModeSelectScreen metadata={GAMES_CONFIG['truth-or-dare']} onSelectCategory={launch} onBack={() => {}} />);
-      await click('Unhinged');
+      await click('Extreme');
       if (width >= 768) {
         await click('START GAME');
       }
       expect(launch).not.toHaveBeenCalled();
       expect(document.body.textContent).toContain('Age Verification');
       await click('I am 18+');
-      expect(launch).toHaveBeenCalledWith('unhinged', false);
+      expect(launch).toHaveBeenCalledWith('extreme', false);
     });
   }
 
-  it('gates resuming an old Unhinged session', async () => {
-    sessionService.saveActiveSession({ gameId: 'truth-or-dare', category: 'unhinged', currentRound: 4 });
+  it('gates resuming a saved Extreme session (including legacy unhinged)', async () => {
+    sessionService.saveActiveSession({ gameId: 'truth-or-dare', category: 'extreme', currentRound: 4 });
     const launch = vi.fn();
     await mount(<GameModeSelectScreen metadata={GAMES_CONFIG['truth-or-dare']} onSelectCategory={launch} onBack={() => {}} />);
     await click('Resume');
     expect(launch).not.toHaveBeenCalled();
     await click('I am 18+');
-    expect(launch).toHaveBeenCalledWith('unhinged', false);
+    expect(launch).toHaveBeenCalledWith('extreme', false);
   });
 
   it('selects a desktop difficulty on the first click and starts it on the second', async () => {
@@ -94,37 +94,37 @@ describe('Unhinged age confirmation', () => {
     const launch = vi.fn();
     await mount(<GameModeSelectScreen metadata={GAMES_CONFIG['truth-or-dare']} onSelectCategory={launch} onBack={() => {}} />);
     await click('Easy');
-    await click('Extreme');
+    await click('Couples');
     expect(launch).not.toHaveBeenCalled();
     await click('Progressive Difficulty:');
-    await click('Extreme');
-    expect(launch).toHaveBeenCalledExactlyOnceWith('extreme', true);
+    await click('Couples');
+    expect(launch).toHaveBeenCalledExactlyOnceWith('couples', true);
   });
 
   it('keeps the adult gate on a second difficulty click and allows cancellation', async () => {
     const launch = vi.fn();
     await mount(<GameModeSelectScreen metadata={GAMES_CONFIG['truth-or-dare']} onSelectCategory={launch} onBack={() => {}} />);
-    await click('Unhinged');
+    await click('Extreme');
     expect(document.body.textContent).not.toContain('Age Verification');
-    await click('Unhinged');
+    await click('Extreme');
     expect(launch).not.toHaveBeenCalled();
     expect(document.body.textContent).toContain('Age Verification');
     await click('Go Back');
     expect(launch).not.toHaveBeenCalled();
-    await click('Unhinged');
+    await click('Extreme');
     await click('I am 18+');
-    expect(launch).toHaveBeenCalledExactlyOnceWith('unhinged', false);
+    expect(launch).toHaveBeenCalledExactlyOnceWith('extreme', false);
   });
 
   it('does not draw a party card or start a saved round before confirmation', async () => {
-    const config: PartyModeConfig = { playerNames: ['Sam', 'Jo'], selectedGames: ['truth-or-dare'], categories: ['unhinged'], roundCount: 10, enableChaosWheel: false, enableMysteryCards: false, enableSpecialCards: false, enableScoring: false, timerSeconds: 30, contentBoundary: 'all' };
+    const config: PartyModeConfig = { playerNames: ['Sam', 'Jo'], selectedGames: ['truth-or-dare'], categories: ['extreme'], roundCount: 10, enableChaosWheel: false, enableMysteryCards: false, enableSpecialCards: false, enableScoring: false, timerSeconds: 30, contentBoundary: 'all' };
     vi.spyOn(Math, 'random').mockReturnValue(0.5);
     await mount(<PartyModeGame config={config} onExit={() => {}} />);
     expect(document.body.textContent).toContain('Age Verification');
     expect(sessionService.getActiveSession()).toBeNull();
     await click('I am 18+');
     expect(document.body.textContent).not.toContain('Age Verification');
-    expect(sessionService.getActiveSession()?.category).toBe('unhinged');
+    expect(sessionService.getActiveSession()?.category).toBe('extreme');
     expect(container.textContent).toContain('Round 1');
   });
 });

@@ -101,7 +101,7 @@ const BASE_ONLINE_DARE_ROULETTE_PROMPTS: PromptItem[] = [
   {
     id: 'on-dr-kids-1',
     gameId: 'dare-roulette',
-    category: 'kids',
+    category: 'easy',
     playMode: 'online',
     text: "Balance a book or a clean sock on your head on camera while spinning in your chair 3 times.",
     forfeit: "Do 5 jumping jacks on camera"
@@ -197,7 +197,7 @@ const BASE_ONLINE_DARE_ROULETTE_PROMPTS: PromptItem[] = [
   {
     id: 'on-dr-18-5',
     gameId: 'dare-roulette',
-    category: '18+',
+    category: 'spicy',
     playMode: 'online',
     text: "Unmute and whisper the exact details of what you like someone to whisper in your ear when things get heated.",
     forfeit: "Take 2 penalty drinks"
@@ -205,7 +205,7 @@ const BASE_ONLINE_DARE_ROULETTE_PROMPTS: PromptItem[] = [
   {
     id: 'on-dr-kids-8',
     gameId: 'dare-roulette',
-    category: 'kids',
+    category: 'easy',
     playMode: 'online',
     text: "Draw a funny doodle on a piece of paper in 15 seconds and show it to the camera!",
     forfeit: "Give a big double thumbs-up to the camera"
@@ -289,7 +289,7 @@ const BASE_ONLINE_DARE_ROULETTE_PROMPTS: PromptItem[] = [
   {
     id: 'on-dr-18-10',
     gameId: 'dare-roulette',
-    category: '18+',
+    category: 'spicy',
     playMode: 'online',
     text: "Send a private DM to the person you find most attractive on this call with an eggplant or peach emoji and no explanation.",
     forfeit: "Take 3 penalty drinks"
@@ -297,7 +297,7 @@ const BASE_ONLINE_DARE_ROULETTE_PROMPTS: PromptItem[] = [
   {
     id: 'on-dr-18-12',
     gameId: 'dare-roulette',
-    category: '18+',
+    category: 'spicy',
     playMode: 'online',
     text: "Let the group hear 3 seconds of a heavy breath into your microphone with the lights dimmed in your room.",
     forfeit: "Take 3 penalty drinks"
@@ -305,7 +305,7 @@ const BASE_ONLINE_DARE_ROULETTE_PROMPTS: PromptItem[] = [
   {
     id: 'on-dr-kids-12',
     gameId: 'dare-roulette',
-    category: 'kids',
+    category: 'easy',
     playMode: 'online',
     text: "Balance a clean sock or pillow on your foot while lifting it in front of the camera for 10 seconds!",
     forfeit: "Spin around twice in your chair"

@@ -65,7 +65,7 @@ export const ONLINE_HOT_TAKES_EXPANSION: PromptItem[] = [
   {
     "id": "on-ht-18+-e2",
     "gameId": "hot-takes",
-    "category": "18+",
+    "category": "spicy",
     "playMode": "online",
     "text": "Having a wild, experimental party phase in your 20s makes you a more grounded adult later in life.",
     "discussionPrompt": "Did your wild party experiences teach you valuable life lessons?"
@@ -73,7 +73,7 @@ export const ONLINE_HOT_TAKES_EXPANSION: PromptItem[] = [
   {
     "id": "on-ht-18+-e5",
     "gameId": "hot-takes",
-    "category": "18+",
+    "category": "spicy",
     "playMode": "online",
     "text": "It is impossible for two people who used to be passionately intimate to ever be truly platonic friends.",
     "discussionPrompt": "Can you be genuinely platonic with someone you used to sleep with?"
@@ -81,7 +81,7 @@ export const ONLINE_HOT_TAKES_EXPANSION: PromptItem[] = [
   {
     "id": "on-ht-18+-e15",
     "gameId": "hot-takes",
-    "category": "18+",
+    "category": "spicy",
     "playMode": "online",
     "text": "True chemistry cannot be faked or developed over time; it is either there on day one or it never will be.",
     "discussionPrompt": "Can physical attraction grow if it wasn't there at the start?"
@@ -89,7 +89,7 @@ export const ONLINE_HOT_TAKES_EXPANSION: PromptItem[] = [
   {
     "id": "on-ht-kids-e1",
     "gameId": "hot-takes",
-    "category": "kids",
+    "category": "easy",
     "playMode": "online",
     "text": "Building a blanket fort in the living room is ten times cooler than having your own bedroom.",
     "discussionPrompt": "What was the biggest blanket fort you ever created?"
@@ -97,7 +97,7 @@ export const ONLINE_HOT_TAKES_EXPANSION: PromptItem[] = [
   {
     "id": "on-ht-kids-e10",
     "gameId": "hot-takes",
-    "category": "kids",
+    "category": "easy",
     "playMode": "online",
     "text": "Ice cream in a waffle cone is always superior to eating ice cream out of a boring paper bowl.",
     "discussionPrompt": "What is your dream three-scoop ice cream cone combination?"
@@ -105,7 +105,7 @@ export const ONLINE_HOT_TAKES_EXPANSION: PromptItem[] = [
   {
     "id": "on-ht-kids-e11",
     "gameId": "hot-takes",
-    "category": "kids",
+    "category": "easy",
     "playMode": "online",
     "text": "Dogs are better companions than cats because they get super excited every time you walk into the room.",
     "discussionPrompt": "Are you more of a dog person or a cat person?"

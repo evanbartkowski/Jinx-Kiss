@@ -1,9 +1,10 @@
 import React, { useState } from 'react';
-import { PlayerScore, Achievement } from '../../types/game';
+import { Achievement } from '../../types/game';
 import { soundEffects } from '../../utils/audio';
+import { fireConfetti } from '../../utils/confetti';
 import { useToast } from '../../context/ToastContext';
-import { Trophy, Medal, Sparkles, Copy, Check, ArrowRight, RotateCcw } from 'lucide-react';
-import confetti from 'canvas-confetti';
+import { SITE_URL } from '../../config/site';
+import { Trophy, Medal, Sparkles, Copy, Check, RotateCcw } from 'lucide-react';
 
 interface PartyRecapProps {
   totalRounds: number;
@@ -26,7 +27,7 @@ export const PartyRecap: React.FC<PartyRecapProps> = ({
   // Trigger fanfare on mount
   React.useEffect(() => {
     soundEffects.playSuccess();
-    confetti({
+    fireConfetti({
       particleCount: 80,
       spread: 100,
       origin: { y: 0.5 },
@@ -49,7 +50,7 @@ export const PartyRecap: React.FC<PartyRecapProps> = ({
       const medal = idx === 0 ? '🥇' : idx === 1 ? '🥈' : idx === 2 ? '🥉' : '▪️';
       text += `${medal} ${name}: ${score} pts\n`;
     });
-    text += `\nPlay Jinx Kiss: https://jinxkiss.web.app`;
+    text += `\nPlay JinxKiss: ${SITE_URL}`;
 
     navigator.clipboard.writeText(text).then(() => {
       setCopied(true);

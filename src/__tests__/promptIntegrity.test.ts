@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { beforeEach, describe, expect, it } from 'vitest';
 import { resetAdminBackend, seedPromptOverrides } from './mocks/adminBackend';
 import { ALL_DEFAULT_PROMPTS, ALL_ONLINE_PROMPTS, getPromptsForGame } from '../data/prompts';
 import { LEGENDARY_CARDS } from '../data/prompts/legendaryCards';
@@ -15,7 +15,6 @@ import { EDITORIAL_SPOTLIGHT_PROMPTS, ONLINE_EDITORIAL_SPOTLIGHT_PROMPTS } from 
 
 const gameIds = Object.keys(GAMES_CONFIG) as GameId[];
 const modes: PlayMode[] = ['in-person', 'online'];
-const overrideKey = 'jinxkiss_official_prompts_override_v1';
 
 describe('Official prompt content audit', () => {
   for (const mode of modes) {
@@ -54,7 +53,7 @@ describe('Official prompt content audit', () => {
   it('keeps original challenges and choice cards in their proper games', () => {
     expect(ALL_DEFAULT_PROMPTS['truth-or-dare'].find(p => p.id === 'spotlight-in-person-truth-or-dare-easy-2')).toMatchObject({ type: 'dare', category: 'easy' });
     expect(ALL_DEFAULT_PROMPTS['would-you-rather'].some(p => p.type === 'dare')).toBe(false);
-    const choice = ALL_DEFAULT_PROMPTS['would-you-rather'].find(p => p.id === 'spotlight-in-person-would-you-rather-kids-1');
+    const choice = ALL_DEFAULT_PROMPTS['would-you-rather'].find(p => p.id === 'spotlight-in-person-would-you-rather-easy-1');
     expect(choice?.optionA).toBeTruthy();
     expect(choice?.optionB).toBeTruthy();
   });
@@ -75,7 +74,7 @@ describe('Official prompt content audit', () => {
 
   it('provides original spotlight cards with game and category coverage in both formats', () => {
     for (const prompts of [EDITORIAL_SPOTLIGHT_PROMPTS, ONLINE_EDITORIAL_SPOTLIGHT_PROMPTS]) {
-      for (const game of gameIds.filter(id => id !== 'chaos-mix')) for (const category of PROMPT_CATEGORIES.filter(cat => cat !== 'unhinged')) {
+      for (const game of gameIds.filter(id => id !== 'chaos-mix')) for (const category of PROMPT_CATEGORIES) {
         expect(prompts.some(p => p.gameId === game && p.category === category)).toBe(true);
       }
     }
@@ -96,7 +95,7 @@ describe('Official prompt content audit', () => {
       expect(rolled.category).toBe(category);
       if (original.type) expect(rolled.type).toBe(original.type);
     }
-    expect(getLegendaryCardForCategory('kids', 'hot-seat', 'online')).toBeNull();
+    expect(getLegendaryCardForCategory('easy', 'hot-seat', 'online')).toBeNull();
   });
 });
 
@@ -125,24 +124,24 @@ describe('Admin prompt isolation and moderation', () => {
   });
 
   it('keeps disabled categories empty and applies disabled overrides to Chaos Mix', async () => {
-    const pool = getPromptsForGame('point-and-drink', 'kids');
+    const pool = getPromptsForGame('point-and-drink', 'easy');
     seedPromptOverrides(pool.map(p => ({ ...p, isActive: false })));
-    const managed = await admin.getAllPromptsForManager('point-and-drink', 'kids');
-    expect(filterPromptsForScope(managed, 'point-and-drink', 'kids')).toEqual([]);
-    const chaos = filterPromptsForScope(await admin.getAllPromptsForManager('chaos-mix', 'kids'), 'chaos-mix', 'kids');
+    const managed = await admin.getAllPromptsForManager('point-and-drink', 'easy');
+    expect(filterPromptsForScope(managed, 'point-and-drink', 'easy')).toEqual([]);
+    const chaos = filterPromptsForScope(await admin.getAllPromptsForManager('chaos-mix', 'easy'), 'chaos-mix', 'easy');
     expect(chaos.some(p => pool.some(disabled => disabled.id === p.id))).toBe(false);
   });
 
   it('can disable an online default card', async () => {
-    const prompt = getPromptsForGame('hot-takes', 'kids', 'online')[0];
+    const prompt = getPromptsForGame('hot-takes', 'easy', 'online')[0];
     await admin.deleteOfficialPrompt(prompt.id);
-    expect((await admin.getAllPromptsForManager('hot-takes', 'kids', 'online')).find(p => p.id === prompt.id)?.isActive).toBe(false);
+    expect((await admin.getAllPromptsForManager('hot-takes', 'easy', 'online')).find(p => p.id === prompt.id)?.isActive).toBe(false);
   });
 
   it('rejects malformed and miscategorized new cards before publishing', async () => {
     await expect(admin.addOfficialPrompt({ id: 'invalid-choice', gameId: 'would-you-rather', category: 'easy', text: 'Balance a spoon on your nose.' })).rejects.toThrow('two different');
     await expect(admin.addOfficialPrompt({ id: 'invalid-statement', gameId: 'never-have-i-ever', category: 'easy', text: 'What is your favorite snack?' })).rejects.toThrow('Never have I ever');
-    await expect(admin.addOfficialPrompt({ id: 'invalid-kids', gameId: 'hot-seat', category: 'kids', text: 'What is your favorite cocktail?' })).rejects.toThrow('Kids');
+    await expect(admin.addOfficialPrompt({ id: 'invalid-explicit', gameId: 'hot-seat', category: 'easy', text: 'Who here would you have sex with on a dare?' })).rejects.toThrow('Spicy (18+) or Extreme');
     expect(admin.getLocalOfficialPrompts()).toEqual([]);
   });
 
@@ -156,7 +155,7 @@ describe('Admin prompt isolation and moderation', () => {
   });
 
   it('does not label ordinary dirty socks or bedroom toys as adult content', () => {
-    expect(getPromptValidationErrors({ id: 'safe-kids', gameId: 'hot-seat', category: 'kids', text: 'Which toy in your bedroom would help a superhero find a missing dirty sock?' })).toEqual([]);
+    expect(getPromptValidationErrors({ id: 'safe-easy', gameId: 'hot-seat', category: 'easy', text: 'Which toy in your bedroom would help a superhero find a missing dirty sock?' })).toEqual([]);
   });
 });
 
@@ -171,8 +170,8 @@ describe('Party and multiplayer category boundaries', () => {
   });
   it('keeps Kids and Adults Only boundaries even when a different category is requested', () => {
     for (const playMode of modes) for (const gameId of gameIds) {
-      expect(getPartyPromptPool(gameId, { ...config, playMode, contentBoundary: 'kids-only' }, '18+').every(p => p.category === 'kids')).toBe(true);
-      expect(getPartyPromptPool(gameId, { ...config, playMode, contentBoundary: 'adults-only' }, 'kids').every(p => p.category === '18+')).toBe(true);
+      expect(getPartyPromptPool(gameId, { ...config, playMode, contentBoundary: 'kids-only' }, 'spicy').every(p => p.category === 'easy')).toBe(true);
+      expect(getPartyPromptPool(gameId, { ...config, playMode, contentBoundary: 'adults-only' }, 'easy').every(p => p.category === 'spicy' || p.category === 'extreme')).toBe(true);
     }
   });
 });

@@ -8,21 +8,21 @@ export const PREMIUM_EXPANSION_PROMPTS: PromptItem[] = [
   {
     id: "pe-tod-6",
     gameId: "truth-or-dare",
-    category: "18+",
+    category: "spicy",
     type: "truth",
     text: "What is the most scandalous piece of clothing you own that has never seen the light of day outside your bedroom?"
   },
   {
     id: "pe-tod-7",
     gameId: "truth-or-dare",
-    category: "18+",
+    category: "spicy",
     type: "dare",
     text: "Whisper your most forbidden bedroom scenario into the ear of the player who looks the most innocent tonight."
   },
   {
     id: "pe-tod-8",
     gameId: "truth-or-dare",
-    category: "18+",
+    category: "spicy",
     type: "truth",
     text: "What is an unexpected kink or physical sensation you tried once as a joke and realized you genuinely enjoyed?"
   },
@@ -43,14 +43,14 @@ export const PREMIUM_EXPANSION_PROMPTS: PromptItem[] = [
   {
     id: "pe-tod-13",
     gameId: "truth-or-dare",
-    category: "kids",
+    category: "easy",
     type: "truth",
     text: "If you could replace your hands with any two kitchen utensils, which ones would you choose and why?"
   },
   {
     id: "pe-tod-14",
     gameId: "truth-or-dare",
-    category: "kids",
+    category: "easy",
     type: "dare",
     text: "Pretend you are a robotic penguin walking across an iceberg for 20 seconds."
   },
@@ -69,13 +69,13 @@ export const PREMIUM_EXPANSION_PROMPTS: PromptItem[] = [
   {
     id: "pe-nhie-6",
     gameId: "never-have-i-ever",
-    category: "18+",
+    category: "spicy",
     text: "Never have I ever hooked up with someone specifically because they had a luxury apartment with a skyline view."
   },
   {
     id: "pe-nhie-8",
     gameId: "never-have-i-ever",
-    category: "18+",
+    category: "spicy",
     text: "Never have I ever made a video or taken explicit photos that I panicked about deleting within 10 minutes."
   },
   {
@@ -107,7 +107,7 @@ export const PREMIUM_EXPANSION_PROMPTS: PromptItem[] = [
   {
     id: "pe-wyr-4",
     gameId: "would-you-rather",
-    category: "18+",
+    category: "spicy",
     text: "Would you rather Have incredible physical chemistry with someone who has zero personality or Have your emotional soulmate have completely awkward, lukewarm bedroom chemistry?",
     optionA: "Have incredible physical chemistry with someone who has zero personality",
     optionB: "Have your emotional soulmate have completely awkward, lukewarm bedroom chemistry"
@@ -115,7 +115,7 @@ export const PREMIUM_EXPANSION_PROMPTS: PromptItem[] = [
   {
     id: "pe-wyr-5",
     gameId: "would-you-rather",
-    category: "18+",
+    category: "spicy",
     text: "Would you rather Accidentally send an explicit bedroom voice note to your landlord or Get caught in a compromising position by your partner's overbearing parents?",
     optionA: "Accidentally send an explicit bedroom voice note to your landlord",
     optionB: "Get caught in a compromising position by your partner's overbearing parents"
@@ -139,7 +139,7 @@ export const PREMIUM_EXPANSION_PROMPTS: PromptItem[] = [
   {
     id: "pe-wyr-8",
     gameId: "would-you-rather",
-    category: "kids",
+    category: "easy",
     text: "Would you rather Have a pet baby dinosaur the size of a kitten or Have a flying carpet that can only go as fast as a bicycle?",
     optionA: "Have a pet baby dinosaur the size of a kitten",
     optionB: "Have a flying carpet that can only go as fast as a bicycle"
@@ -165,13 +165,13 @@ export const PREMIUM_EXPANSION_PROMPTS: PromptItem[] = [
   {
     id: "pe-ht-6",
     gameId: "hot-takes",
-    category: "18+",
+    category: "spicy",
     text: "Bedroom compatibility is at least 65% of long-term relationship success, and pretending otherwise leads to bitter divorces."
   },
   {
     id: "pe-ht-8",
     gameId: "hot-takes",
-    category: "kids",
+    category: "easy",
     text: "Waffles are mathematically and structurally superior to pancakes because of the built-in syrup pockets."
   },
   {
@@ -201,7 +201,7 @@ export const PREMIUM_EXPANSION_PROMPTS: PromptItem[] = [
   {
     id: "pe-rf-5",
     gameId: "red-flag-green-flag",
-    category: "18+",
+    category: "spicy",
     text: "They have a locked drawer next to their bed containing custom accessories and a notebook of previous partner reviews."
   },
   {
@@ -213,7 +213,7 @@ export const PREMIUM_EXPANSION_PROMPTS: PromptItem[] = [
   {
     id: "pe-rf-7",
     gameId: "red-flag-green-flag",
-    category: "kids",
+    category: "easy",
     text: "They eat the marshmallows out of the Lucky Charms cereal box first and leave the grain pieces for everyone else."
   },
   {
@@ -233,7 +233,7 @@ export const PREMIUM_EXPANSION_PROMPTS: PromptItem[] = [
   {
     id: "pe-tos-5",
     gameId: "truth-or-sip",
-    category: "18+",
+    category: "spicy",
     text: "What is the most scandalous place you have ever engaged in bedroom activities where you risked getting walked in on?",
     "forfeit": "Take a sip of any drink, or pass."
   },
@@ -247,7 +247,7 @@ export const PREMIUM_EXPANSION_PROMPTS: PromptItem[] = [
   {
     id: "pe-tos-7",
     gameId: "truth-or-sip",
-    category: "kids",
+    category: "easy",
     text: "What is the silliest excuse you gave a teacher for not finishing your homework on time?",
     "forfeit": "Do your funniest animal impression."
   },
@@ -266,7 +266,7 @@ export const PREMIUM_EXPANSION_PROMPTS: PromptItem[] = [
   {
     id: "pe-pad-5",
     gameId: "point-and-drink",
-    category: "18+",
+    category: "spicy",
     text: "Point at the person who is secretly the wildest behind closed doors despite having an innocent public persona."
   },
   {
@@ -278,7 +278,7 @@ export const PREMIUM_EXPANSION_PROMPTS: PromptItem[] = [
   {
     id: "pe-pad-7",
     gameId: "point-and-drink",
-    category: "kids",
+    category: "easy",
     text: "Point at the person who would survive the longest on a deserted island with only a spoon and a flashlight."
   },
   {
@@ -302,7 +302,7 @@ export const PREMIUM_EXPANSION_PROMPTS: PromptItem[] = [
   {
     id: "pe-mlt-7",
     gameId: "most-likely-to",
-    category: "kids",
+    category: "easy",
     text: "Most likely to eat a cupcake by licking all the frosting off first and throwing the bread part away."
   },
   {
@@ -314,13 +314,13 @@ export const PREMIUM_EXPANSION_PROMPTS: PromptItem[] = [
   {
     id: "pe-conf-4",
     gameId: "confessions",
-    category: "18+",
+    category: "spicy",
     text: "What is a sensual confession or secret longing you have had about a friend's acquaintance that you never spoke aloud?"
   },
   {
     id: "pe-conf-5",
     gameId: "confessions",
-    category: "18+",
+    category: "spicy",
     text: "What is the wildest thing you have ever done in the heat of the moment that you still get goosebumps thinking about?"
   },
   {
@@ -332,7 +332,7 @@ export const PREMIUM_EXPANSION_PROMPTS: PromptItem[] = [
   {
     id: "pe-conf-7",
     gameId: "confessions",
-    category: "kids",
+    category: "easy",
     text: "What toy or stuffed animal did you secretly hide under your pillow past the age you were supposed to?"
   },
   {
@@ -362,7 +362,7 @@ export const PREMIUM_EXPANSION_PROMPTS: PromptItem[] = [
   {
     id: "pe-hs-7",
     gameId: "hot-seat",
-    category: "kids",
+    category: "easy",
     text: "You are on the Hot Seat: If you had to eat only one breakfast cereal for every meal for 3 months, what would it be?"
   }
 ];

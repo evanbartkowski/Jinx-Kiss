@@ -1,5 +1,7 @@
-import { describe, it, expect, beforeEach } from 'vitest';
+import { describe, it, expect, beforeEach, vi } from 'vitest';
 import { DeckService } from '../services/deckService';
+
+vi.mock('../config/firebase', () => ({ app: undefined, auth: undefined, db: undefined }));
 
 describe('Custom Decks & Visibility Controls', () => {
   let deckService: DeckService;

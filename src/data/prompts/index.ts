@@ -21,10 +21,12 @@ import { createPromptCatalog } from '../../utils/promptCatalog';
 import { EDITORIAL_SPOTLIGHT_PROMPTS } from './editorialSpotlights';
 import { UNHINGED_PROMPTS } from './unhinged';
 import { RESEARCHED_IN_PERSON_PROMPTS } from './researchedPrompts';
+import { IN_PERSON_POOL_EXPANSION } from './poolExpansion';
 import { getCachedGamePrompts } from '../../utils/promptOverrides';
 
 export const ALL_DEFAULT_PROMPTS = createPromptCatalog([
   ...RESEARCHED_IN_PERSON_PROMPTS,
+  ...IN_PERSON_POOL_EXPANSION,
   ...UNHINGED_PROMPTS,
   ...EDITORIAL_SPOTLIGHT_PROMPTS,
   ...TRUTH_OR_DARE_PROMPTS,

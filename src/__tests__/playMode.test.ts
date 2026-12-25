@@ -1,6 +1,6 @@
 import { describe, it, expect, beforeEach } from 'vitest';
 import { resetAdminBackend } from './mocks/adminBackend';
-import { getPromptsForGame, ALL_DEFAULT_PROMPTS, ALL_ONLINE_PROMPTS, ONLINE_STANDALONE_PROMPTS } from '../data/prompts';
+import { getPromptsForGame, ONLINE_STANDALONE_PROMPTS } from '../data/prompts';
 import { getLegendaryCardForCategory, rollForLegendaryCard } from '../utils/legendaryCards';
 import { deckService } from '../services/deckService';
 import { adminService } from '../services/adminService';
@@ -45,7 +45,7 @@ describe('PlayMode (In-Person vs Online) Architecture', () => {
   });
 
   it('keeps a distinct, playable selection in every game and online category', () => {
-    const categories: GameCategory[] = ['easy', 'medium', 'extreme', 'unhinged', 'couples', '18+', 'spicy', 'kids'];
+    const categories: GameCategory[] = ['easy', 'medium', 'couples', 'spicy', 'extreme'];
     for (const gameId of coreGames) for (const category of categories) {
       const prompts = getPromptsForGame(gameId, category, 'online');
       expect(prompts.length, `${gameId}: ${category}`).toBeGreaterThanOrEqual(3);
@@ -91,7 +91,7 @@ describe('PlayMode (In-Person vs Online) Architecture', () => {
   });
 
   it('filters online prompts accurately across categories', () => {
-    const categories: GameCategory[] = ['easy', 'medium', 'extreme', 'unhinged', 'couples', '18+', 'spicy', 'kids'];
+    const categories: GameCategory[] = ['easy', 'medium', 'couples', 'spicy', 'extreme'];
     categories.forEach(cat => {
       const prompts = getPromptsForGame('truth-or-dare', cat, 'online');
       expect(prompts.length).toBeGreaterThan(0);
@@ -116,13 +116,13 @@ describe('PlayMode (In-Person vs Online) Architecture', () => {
     const fallbackPrompt = {
       id: 'test-remote-prompt',
       gameId: 'dare-roulette' as GameId,
-      category: 'unhinged' as GameCategory,
+      category: 'extreme' as GameCategory,
       playMode: 'online' as PlayMode,
       text: 'Test remote prompt text',
     };
 
     // 100% chance upgrade
-    const rolled = rollForLegendaryCard(fallbackPrompt, 'unhinged', 'dare-roulette', 1.0, 'online');
+    const rolled = rollForLegendaryCard(fallbackPrompt, 'extreme', 'dare-roulette', 1.0, 'online');
     expect(rolled.isLegendary).toBe(true);
     expect(rolled.playMode).toBe('online');
   });

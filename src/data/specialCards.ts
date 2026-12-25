@@ -1,4 +1,4 @@
-import { SpecialCard, SpecialCardType, SpecialCardFrequency } from '../types/specialCard';
+import { SpecialCard, SpecialCardFrequency } from '../types/specialCard';
 
 export const SPECIAL_CARDS: SpecialCard[] = [
   {

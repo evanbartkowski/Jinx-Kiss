@@ -15,21 +15,21 @@ export const INTERNET_VIRAL_PROMPTS: PromptItem[] = [
   {
     id: 'iv-tod-k1',
     gameId: 'truth-or-dare',
-    category: 'kids',
+    category: 'easy',
     type: 'truth',
     text: 'If you had to replace your hands with two inanimate kitchen objects, what would you choose and how would you eat pizza?',
   },
   {
     id: 'iv-tod-k2',
     gameId: 'truth-or-dare',
-    category: 'kids',
+    category: 'easy',
     type: 'dare',
     text: 'Pretend you are a secret agent whose cover is blown while trying to order chicken nuggets. Act it out for 30 seconds.',
   },
   {
     id: 'iv-tod-k6',
     gameId: 'truth-or-dare',
-    category: 'kids',
+    category: 'easy',
     type: 'dare',
     text: 'Speak in an exaggerated robot voice with mechanical arm movements until your next turn arrives.',
   },
@@ -128,21 +128,21 @@ export const INTERNET_VIRAL_PROMPTS: PromptItem[] = [
   {
     id: 'iv-tod-s1',
     gameId: 'truth-or-dare',
-    category: "18+",
+    category: "spicy",
     type: 'truth',
     text: 'What is a specific kink, position, or dirty scenario you have searched for in incognito mode that would leave this room blushing?',
   },
   {
     id: 'iv-tod-s4',
     gameId: 'truth-or-dare',
-    category: "18+",
+    category: "spicy",
     type: 'dare',
     text: 'Give the person you find most attractive in this room a slow, sensual 30-second neck massage with both hands.',
   },
   {
     id: 'iv-tod-s6',
     gameId: 'truth-or-dare',
-    category: "18+",
+    category: "spicy",
     type: 'dare',
     text: 'Take an ice cube, run it gently along your neck and collarbone, and describe how the sensation feels in a husky, breathless whisper.',
   },
@@ -151,35 +151,35 @@ export const INTERNET_VIRAL_PROMPTS: PromptItem[] = [
   {
     id: 'iv-tod-n1',
     gameId: 'truth-or-dare',
-    category: '18+',
+    category: 'spicy',
     type: 'truth',
     text: 'Describe the single most mind-blowing orgasm of your life: who gave it to you, what exact act caused it, and what made it unforgettable?',
   },
   {
     id: 'iv-tod-n3',
     gameId: 'truth-or-dare',
-    category: '18+',
+    category: 'spicy',
     type: 'truth',
     text: 'What is your absolute dirtiest bedroom fantasy involving handcuffs, roleplay, or multiple partners that you have never confessed out loud?',
   },
   {
     id: 'iv-tod-n4',
     gameId: 'truth-or-dare',
-    category: '18+',
+    category: 'spicy',
     type: 'dare',
     text: 'Send a seductive, explicit text message to the person you are currently sleeping with or want in bed, and show the group the sent bubble.',
   },
   {
     id: 'iv-tod-n5',
     gameId: 'truth-or-dare',
-    category: '18+',
+    category: 'spicy',
     type: 'truth',
     text: 'What sexual act or kink were you once totally hesitant or nervous to try, but ended up becoming one of your biggest bedroom turn-ons?',
   },
   {
     id: 'iv-tod-n6',
     gameId: 'truth-or-dare',
-    category: '18+',
+    category: 'spicy',
     type: 'dare',
     text: 'Sit on the lap of the person in this room you find hottest, look them dead in the eye, and trace your fingers along their jawline for 20 seconds.',
   },
@@ -192,7 +192,7 @@ export const INTERNET_VIRAL_PROMPTS: PromptItem[] = [
   {
     id: 'iv-wyr-k2',
     gameId: 'would-you-rather',
-    category: 'kids',
+    category: 'easy',
     text: 'Would you rather have infinite free pizza for life or be able to fly anywhere in the world at bicycle speed?',
     optionA: 'Infinite gourmet pizza forever',
     optionB: 'Fly anywhere at 15 mph',
@@ -246,7 +246,7 @@ export const INTERNET_VIRAL_PROMPTS: PromptItem[] = [
   {
     id: 'iv-wyr-u1',
     gameId: 'would-you-rather',
-    category: "18+",
+    category: "spicy",
     text: 'Would you rather have the song "All Star" by Smash Mouth play at full volume every time you reach climax, or have a climax happen every time the song plays in public?',
     optionA: 'Smash Mouth plays on climax',
     optionB: 'Climax whenever Smash Mouth plays in public',
@@ -274,7 +274,7 @@ export const INTERNET_VIRAL_PROMPTS: PromptItem[] = [
   {
     id: 'iv-wyr-s1',
     gameId: 'would-you-rather',
-    category: "18+",
+    category: "spicy",
     text: 'Would you rather be tied up blindfolded and completely at your partner’s mercy for an hour, or have total dominant control over them with zero restrictions?',
     optionA: 'Blindfolded and tied up at their mercy',
     optionB: 'Complete dominant control with zero restrictions',
@@ -282,7 +282,7 @@ export const INTERNET_VIRAL_PROMPTS: PromptItem[] = [
   {
     id: 'iv-wyr-s2',
     gameId: 'would-you-rather',
-    category: "18+",
+    category: "spicy",
     text: 'Would you rather hook up in a dimly lit public bathroom stall at an exclusive club, or on a private balcony overlooking a busy city street at night?',
     optionA: 'Risky nightclub bathroom stall',
     optionB: 'High-rise city balcony under the stars',
@@ -292,7 +292,7 @@ export const INTERNET_VIRAL_PROMPTS: PromptItem[] = [
   {
     id: 'iv-wyr-n1',
     gameId: 'would-you-rather',
-    category: '18+',
+    category: 'spicy',
     text: 'Would you rather have incredible, mind-blowing rough sex every day for the rest of your life but never cuddle after, or have sweet sensual sex once a month with endless passionate cuddling?',
     optionA: 'Daily wild rough sex with zero cuddling',
     optionB: 'Monthly sensual intimacy with endless cuddles',
@@ -300,7 +300,7 @@ export const INTERNET_VIRAL_PROMPTS: PromptItem[] = [
   {
     id: 'iv-nhe-k2',
     gameId: 'never-have-i-ever',
-    category: 'kids',
+    category: 'easy',
     text: 'Never have I ever pretended to be completely asleep in the car just so someone would carry me inside.',
   },
 
@@ -356,7 +356,7 @@ export const INTERNET_VIRAL_PROMPTS: PromptItem[] = [
   {
     id: 'iv-nhe-n2',
     gameId: 'never-have-i-ever',
-    category: '18+',
+    category: 'spicy',
     text: 'Never have I ever called out the completely wrong person’s name while in bed during climax.',
   },
 
@@ -368,7 +368,7 @@ export const INTERNET_VIRAL_PROMPTS: PromptItem[] = [
   {
     id: 'iv-ht-k1',
     gameId: 'hot-takes',
-    category: 'kids',
+    category: 'easy',
     text: 'Pizza crust is the best part of the slice and anyone who leaves it on the plate is making a huge mistake.',
     discussionPrompt: 'Do you dip your crust in sauce or toss it in the trash?',
   },
@@ -430,14 +430,14 @@ export const INTERNET_VIRAL_PROMPTS: PromptItem[] = [
   {
     id: 'iv-ht-s2',
     gameId: 'hot-takes',
-    category: "18+",
+    category: "spicy",
     text: 'Being "vanilla" in bed is a completely valid choice and people force weird kinks just to feel modern or edgy.',
     discussionPrompt: 'Are people faking kinks for clout, or is exploration always better?',
   },
   {
     id: 'iv-ht-n2',
     gameId: 'hot-takes',
-    category: '18+',
+    category: 'spicy',
     text: 'Most people are secretly terrible at giving oral sex and their partners are too polite to give direct instructions.',
     discussionPrompt: 'Have you ever had to fake enthusiasm during terrible oral, and did you speak up?',
   },
@@ -450,7 +450,7 @@ export const INTERNET_VIRAL_PROMPTS: PromptItem[] = [
   {
     id: 'iv-rf-k1',
     gameId: 'red-flag-green-flag',
-    category: 'kids',
+    category: 'easy',
     text: 'Someone who offers you the larger half of their peanut butter sandwich without being asked.',
   },
 
@@ -486,13 +486,13 @@ export const INTERNET_VIRAL_PROMPTS: PromptItem[] = [
   {
     id: 'iv-rf-s2',
     gameId: 'red-flag-green-flag',
-    category: "18+",
+    category: "spicy",
     text: 'They have a dedicated bedside drawer with premium lube, handcuffs, and sanitized toys ready before you even visit.',
   },
   {
     id: 'iv-rf-n2',
     gameId: 'red-flag-green-flag',
-    category: '18+',
+    category: 'spicy',
     text: 'They refuse to give oral sex under any circumstances but expect you to perform it enthusiastically every time.',
   },
 
@@ -504,7 +504,7 @@ export const INTERNET_VIRAL_PROMPTS: PromptItem[] = [
   {
     id: 'iv-mlt-k1',
     gameId: 'most-likely-to',
-    category: 'kids',
+    category: 'easy',
     text: 'Most likely to accidentally wear their shirt inside out to school all day without noticing.',
   },
 
@@ -538,7 +538,7 @@ export const INTERNET_VIRAL_PROMPTS: PromptItem[] = [
   {
     id: 'iv-mlt-s2',
     gameId: 'most-likely-to',
-    category: "18+",
+    category: "spicy",
     text: 'Most likely to hook up with someone at an event and pretend nothing happened 10 minutes later.',
   },
 
@@ -591,7 +591,7 @@ export const INTERNET_VIRAL_PROMPTS: PromptItem[] = [
   {
     id: 'iv-cf-s1',
     gameId: 'confessions',
-    category: "18+",
+    category: "spicy",
     text: 'Who is the most taboo or inappropriate person you have ever had an intensely dirty sexual fantasy about?',
     confessionStarter: 'I once had an intense dirty dream about...',
   },
@@ -600,7 +600,7 @@ export const INTERNET_VIRAL_PROMPTS: PromptItem[] = [
   {
     id: 'iv-cf-n1',
     gameId: 'confessions',
-    category: '18+',
+    category: 'spicy',
     text: 'What is the most shameful, dirty, or explicit thing you have ever done in someone else’s bed or home while they were away?',
     confessionStarter: 'My filthiest secret is that I...',
   },
@@ -637,7 +637,7 @@ export const INTERNET_VIRAL_PROMPTS: PromptItem[] = [
   {
     id: 'iv-hs-n1',
     gameId: 'hot-seat',
-    category: '18+',
+    category: 'spicy',
     text: 'Rapid answer without hesitation: what is your absolute most taboo sexual kink that you would never tell your parents about?',
   },
 
@@ -649,7 +649,7 @@ export const INTERNET_VIRAL_PROMPTS: PromptItem[] = [
   {
     id: 'iv-dr-k2',
     gameId: 'dare-roulette',
-    category: 'kids',
+    category: 'easy',
     text: 'Do your best penguin waddle around the room while balancing a sofa pillow on your head.',
   },
 
@@ -683,7 +683,7 @@ export const INTERNET_VIRAL_PROMPTS: PromptItem[] = [
   {
     id: 'iv-dr-n2',
     gameId: 'dare-roulette',
-    category: '18+',
+    category: 'spicy',
     text: 'Give your partner a slow, passionate French kiss right in front of the group for at least 15 uninterrupted seconds.',
   },
 
@@ -695,14 +695,14 @@ export const INTERNET_VIRAL_PROMPTS: PromptItem[] = [
   {
     id: 'iv-tos-k1',
     gameId: 'truth-or-sip',
-    category: 'kids',
+    category: 'easy',
     text: 'Have you ever secretly fed vegetables from your dinner plate to the family dog? (Penalty: eat a sour treat).',
     forfeit: 'Eat a sour candy or take a sip of milk',
   },
   {
     id: 'iv-tos-k2',
     gameId: 'truth-or-sip',
-    category: 'kids',
+    category: 'easy',
     text: 'Have you ever blamed a broken toy or household mess on an imaginary friend? (Penalty: do 5 silly hops).',
     forfeit: 'Do 5 silly bunny hops',
   },
@@ -718,7 +718,7 @@ export const INTERNET_VIRAL_PROMPTS: PromptItem[] = [
   {
     id: 'iv-tos-m1',
     gameId: 'truth-or-sip',
-    category: "18+",
+    category: "spicy",
     text: 'Have you ever hooked up with or kissed someone you found genuinely annoying just because you were lonely?',
     forfeit: 'Take 2 sips',
   },
@@ -759,7 +759,7 @@ export const INTERNET_VIRAL_PROMPTS: PromptItem[] = [
   {
     id: 'iv-tos-s1',
     gameId: 'truth-or-sip',
-    category: "18+",
+    category: "spicy",
     text: 'What is a sexual fantasy or kink you are deeply curious about trying but haven’t felt brave enough to propose yet?',
     forfeit: 'Take 2 sips',
   },
@@ -768,14 +768,14 @@ export const INTERNET_VIRAL_PROMPTS: PromptItem[] = [
   {
     id: 'iv-tos-n1',
     gameId: 'truth-or-sip',
-    category: '18+',
+    category: 'spicy',
     text: 'Have you ever faked an orgasm with your current or previous partner because you just wanted the session to be over?',
     forfeit: 'Finish your drink or take 3 huge sips',
   },
   {
     id: 'iv-pad-k2',
     gameId: 'point-and-drink',
-    category: 'kids',
+    category: 'easy',
     text: 'Who in the room would be most likely to eat pizza for breakfast, lunch, and dinner every single day?',
   },
 

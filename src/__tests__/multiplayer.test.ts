@@ -1,5 +1,7 @@
-import { describe, it, expect } from 'vitest';
+import { describe, it, expect, vi } from 'vitest';
 import { multiplayerService } from '../services/multiplayerService';
+
+vi.mock('../config/firebase', () => ({ app: undefined, auth: undefined, db: undefined }));
 import { PartyModeConfig } from '../types/game';
 
 describe('Realtime Multiplayer Party Rooms', () => {
@@ -53,7 +55,7 @@ describe('Realtime Multiplayer Party Rooms', () => {
   });
 
   it('records votes, allows host reveal, and advances round while resetting votes', async () => {
-    const { roomCode, playerId: hostId } = await multiplayerService.createRoom('HostAlex', dummyConfig);
+    const { roomCode } = await multiplayerService.createRoom('HostAlex', dummyConfig);
     const { playerId: guestId } = await multiplayerService.joinRoom(roomCode, 'GuestSam');
 
     // Start game

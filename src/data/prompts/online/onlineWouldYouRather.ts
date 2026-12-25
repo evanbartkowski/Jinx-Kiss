@@ -160,7 +160,7 @@ const BASE_ONLINE_WOULD_YOU_RATHER_PROMPTS: PromptItem[] = [
   {
     id: 'on-wyr-18-1',
     gameId: 'would-you-rather',
-    category: '18+',
+    category: 'spicy',
     playMode: 'online',
     text: "Would you rather have someone discover your hidden NSFW photo stash or have them discover your most degenerate Reddit / forum search queries?",
     optionA: "NSFW photo stash",
@@ -169,7 +169,7 @@ const BASE_ONLINE_WOULD_YOU_RATHER_PROMPTS: PromptItem[] = [
   {
     id: 'on-wyr-18-2',
     gameId: 'would-you-rather',
-    category: '18+',
+    category: 'spicy',
     playMode: 'online',
     text: "Would you rather have a private video call with someone while slightly tipsy or receive an unprompted spicy video while sitting in a public coffee shop?",
     optionA: "Tipsy video call",
@@ -178,7 +178,7 @@ const BASE_ONLINE_WOULD_YOU_RATHER_PROMPTS: PromptItem[] = [
   {
     id: 'on-wyr-18-3',
     gameId: 'would-you-rather',
-    category: '18+',
+    category: 'spicy',
     playMode: 'online',
     text: "Would you rather confess your most unhinged romantic or sexual obsession to this call or take 3 consecutive penalty drinks right now?",
     optionA: "Confess unhinged obsession",
@@ -187,7 +187,7 @@ const BASE_ONLINE_WOULD_YOU_RATHER_PROMPTS: PromptItem[] = [
   {
     id: 'on-wyr-18-4',
     gameId: 'would-you-rather',
-    category: '18+',
+    category: 'spicy',
     playMode: 'online',
     text: "Would you rather accidentally send an explicit voice note to a family group chat or have a spicy DM displayed on a conference screen during a work presentation?",
     optionA: "Spicy voice note to family",
@@ -200,7 +200,7 @@ const BASE_ONLINE_WOULD_YOU_RATHER_PROMPTS: PromptItem[] = [
   {
     id: 'on-wyr-kids-1',
     gameId: 'would-you-rather',
-    category: 'kids',
+    category: 'easy',
     playMode: 'online',
     text: "Would you rather play a game where your character is a flying penguin or a surfing dinosaur?",
     optionA: "Flying penguin",
@@ -209,7 +209,7 @@ const BASE_ONLINE_WOULD_YOU_RATHER_PROMPTS: PromptItem[] = [
   {
     id: 'on-wyr-kids-2',
     gameId: 'would-you-rather',
-    category: 'kids',
+    category: 'easy',
     playMode: 'online',
     text: "Would you rather have cartoon sound effects follow you around in real life or be able to talk to your pets on video calls?",
     optionA: "Cartoon sound effects",
@@ -218,7 +218,7 @@ const BASE_ONLINE_WOULD_YOU_RATHER_PROMPTS: PromptItem[] = [
   {
     id: 'on-wyr-kids-4',
     gameId: 'would-you-rather',
-    category: 'kids',
+    category: 'easy',
     playMode: 'online',
     text: "Would you rather have to wear a giant superhero cape every time you join a video call or wear wacky sunglasses?",
     optionA: "Giant superhero cape",
@@ -316,7 +316,7 @@ const BASE_ONLINE_WOULD_YOU_RATHER_PROMPTS: PromptItem[] = [
   {
     id: 'on-wyr-18-5',
     gameId: 'would-you-rather',
-    category: '18+',
+    category: 'spicy',
     playMode: 'online',
     text: "Would you rather have someone on this call discover your secret spicy burner account or hear your most unhinged romantic late-night confession?",
     optionA: "Spicy burner account exposed",
@@ -325,7 +325,7 @@ const BASE_ONLINE_WOULD_YOU_RATHER_PROMPTS: PromptItem[] = [
   {
     id: 'on-wyr-18-6',
     gameId: 'would-you-rather',
-    category: '18+',
+    category: 'spicy',
     playMode: 'online',
     text: "Would you rather confess the most embarrassing kink you secretly find hot or take 2 consecutive penalty sips on camera right now?",
     optionA: "Confess secret kink",
@@ -334,7 +334,7 @@ const BASE_ONLINE_WOULD_YOU_RATHER_PROMPTS: PromptItem[] = [
   {
     id: 'on-wyr-18-7',
     gameId: 'would-you-rather',
-    category: '18+',
+    category: 'spicy',
     playMode: 'online',
     text: "Would you rather let someone in this call ask you ANY unfiltered adult question with zero skips allowed or show the last NSFW photo you saved?",
     optionA: "1 unfiltered adult question",
@@ -343,7 +343,7 @@ const BASE_ONLINE_WOULD_YOU_RATHER_PROMPTS: PromptItem[] = [
   {
     id: 'on-wyr-18-8',
     gameId: 'would-you-rather',
-    category: '18+',
+    category: 'spicy',
     playMode: 'online',
     text: "Would you rather trade a risqué webcam screenshot with someone here or confess what you were wearing the last time you thought about them?",
     optionA: "Trade risqué cam screenshot",
@@ -356,7 +356,7 @@ const BASE_ONLINE_WOULD_YOU_RATHER_PROMPTS: PromptItem[] = [
   {
     id: 'on-wyr-kids-6',
     gameId: 'would-you-rather',
-    category: 'kids',
+    category: 'easy',
     playMode: 'online',
     text: "Would you rather be able to jump as high as a two-story building or run as fast as a cheetah while making racecar noises?",
     optionA: "Jump 2 stories high",
@@ -365,7 +365,7 @@ const BASE_ONLINE_WOULD_YOU_RATHER_PROMPTS: PromptItem[] = [
   {
     id: 'on-wyr-kids-7',
     gameId: 'would-you-rather',
-    category: 'kids',
+    category: 'easy',
     playMode: 'online',
     text: "Would you rather only eat waffles with chocolate syrup for a week or build the world's biggest pillow castle in your living room?",
     optionA: "Chocolate waffles week",
@@ -489,7 +489,7 @@ const BASE_ONLINE_WOULD_YOU_RATHER_PROMPTS: PromptItem[] = [
   {
     id: 'on-wyr-18-9',
     gameId: 'would-you-rather',
-    category: '18+',
+    category: 'spicy',
     playMode: 'online',
     text: "Would you rather have a private steamy FaceTime session with someone in this circle or receive a set of explicit photos from them right now?",
     optionA: "Steamy FaceTime session",
@@ -498,7 +498,7 @@ const BASE_ONLINE_WOULD_YOU_RATHER_PROMPTS: PromptItem[] = [
   {
     id: 'on-wyr-18-10',
     gameId: 'would-you-rather',
-    category: '18+',
+    category: 'spicy',
     playMode: 'online',
     text: "Would you rather confess your most intense bedroom fantasy out loud on call or roleplay a seductive scenario over microphone for 60 seconds?",
     optionA: "Confess bedroom fantasy",
@@ -507,7 +507,7 @@ const BASE_ONLINE_WOULD_YOU_RATHER_PROMPTS: PromptItem[] = [
   {
     id: 'on-wyr-18-11',
     gameId: 'would-you-rather',
-    category: '18+',
+    category: 'spicy',
     playMode: 'online',
     text: "Would you rather give someone here complete control over your remote-controlled adult toy or give them complete command over what you wear to bed on camera?",
     optionA: "Toy app control",
@@ -516,7 +516,7 @@ const BASE_ONLINE_WOULD_YOU_RATHER_PROMPTS: PromptItem[] = [
   {
     id: 'on-wyr-18-12',
     gameId: 'would-you-rather',
-    category: '18+',
+    category: 'spicy',
     playMode: 'online',
     text: "Would you rather have a partner who is completely uninhibited in voice calls or one who sends mind-blowing erotic messages all day long?",
     optionA: "Uninhibited in voice calls",
@@ -525,7 +525,7 @@ const BASE_ONLINE_WOULD_YOU_RATHER_PROMPTS: PromptItem[] = [
   {
     id: 'on-wyr-spicy-10',
     gameId: 'would-you-rather',
-    category: "18+",
+    category: "spicy",
     playMode: 'online',
     text: "Would you rather have your partner watch you reach climax on webcam without them touching themselves or climax together simultaneously on call?",
     optionA: "Watch solo climax on cam",
@@ -534,7 +534,7 @@ const BASE_ONLINE_WOULD_YOU_RATHER_PROMPTS: PromptItem[] = [
   {
     id: 'on-wyr-kids-10',
     gameId: 'would-you-rather',
-    category: 'kids',
+    category: 'easy',
     playMode: 'online',
     text: "Would you rather have shoes that let you bounce 50 feet into the sky like a kangaroo or a backpack that shoots unlimited bubbles?",
     optionA: "50-foot kangaroo bounce shoes",
@@ -543,7 +543,7 @@ const BASE_ONLINE_WOULD_YOU_RATHER_PROMPTS: PromptItem[] = [
   {
     id: 'on-wyr-kids-11',
     gameId: 'would-you-rather',
-    category: 'kids',
+    category: 'easy',
     playMode: 'online',
     text: "Would you rather have a bedroom made entirely out of trampolines or a slide from your bed directly into your kitchen?",
     optionA: "Trampoline bedroom",
@@ -552,7 +552,7 @@ const BASE_ONLINE_WOULD_YOU_RATHER_PROMPTS: PromptItem[] = [
   {
     id: 'on-wyr-kids-12',
     gameId: 'would-you-rather',
-    category: 'kids',
+    category: 'easy',
     playMode: 'online',
     text: "Would you rather be able to speak fluent dog and cat or be able to fly like an eagle whenever you wear a red cape?",
     optionA: "Speak fluent dog and cat",

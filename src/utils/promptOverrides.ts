@@ -1,5 +1,6 @@
 import { GameCategory, GameId, PlayMode, PromptItem } from '../types/game';
 import { filterPromptsForScope } from './promptValidation';
+import { normalizeCategory } from './contentPolicy';
 
 const CACHE_KEY = 'jinxkiss_official_prompts_override_v1';
 const listeners = new Set<() => void>();
@@ -43,7 +44,9 @@ export function getCachedPromptOverrides(): PromptItem[] {
     }
     const parsed = JSON.parse(raw);
     memoryOverrides = Array.isArray(parsed)
-      ? parsed.filter((p) => p && typeof p.id === 'string' && typeof p.text === 'string')
+      ? parsed
+          .filter((p) => p && typeof p.id === 'string' && typeof p.text === 'string')
+          .map((p) => ({ ...p, category: normalizeCategory(p.category) }))
       : [];
     return memoryOverrides;
   } catch {

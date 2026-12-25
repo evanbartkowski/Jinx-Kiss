@@ -58,13 +58,13 @@ export const MOST_LIKELY_TO_PROMPTS: PromptItem[] = [
   {
     "id": "mlt-18+-2",
     "gameId": "most-likely-to",
-    "category": "18+",
+    "category": "spicy",
     "text": "Who is most likely to accidentally send a spicy photo to the wrong group chat?"
   },
   {
     "id": "mlt-18+-4",
     "gameId": "most-likely-to",
-    "category": "18+",
+    "category": "spicy",
     "text": "Who is most likely to do a shameless walk of shame in last night's party clothes at 10 AM?"
   },
   {

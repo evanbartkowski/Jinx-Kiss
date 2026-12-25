@@ -1,4 +1,5 @@
 import { GameCategory, GameId, PartyModeConfig, PlayMode } from '../types/game';
+import { normalizeCategory } from '../utils/contentPolicy';
 import { db } from '../config/firebase';
 import {
   collection,
@@ -117,7 +118,7 @@ export const sessionService = {
       if (!raw) return null;
       const parsed: GameSession = JSON.parse(raw);
       if (parsed && !parsed.isArchived && parsed.currentRound > 0) {
-        return parsed;
+        return { ...parsed, category: normalizeCategory(parsed.category) };
       }
       return null;
     } catch {

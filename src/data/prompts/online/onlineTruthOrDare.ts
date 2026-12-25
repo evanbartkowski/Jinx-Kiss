@@ -27,24 +27,24 @@ const BASE_ONLINE_TRUTH_OR_DARE_PROMPTS: PromptItem[] = [
   // ==========================================
   // 18+ (Adult, uncensored, risky remote confessions)
   // ==========================================
-  { id: 'on-tod-18-t-1', gameId: 'truth-or-dare', category: '18+', type: 'truth', playMode: 'online', text: "Have you ever had phone sex, voice call intimacy, or cybered with someone in this server or circle?" },
-  { id: 'on-tod-18-t-2', gameId: 'truth-or-dare', category: '18+', type: 'truth', playMode: 'online', text: "What is the filthiest text or DM you have ever sent that you would die if your parents read?" },
-  { id: 'on-tod-18-d-4', gameId: 'truth-or-dare', category: '18+', type: 'dare', playMode: 'online', text: "Remove your jacket or outer shirt on webcam and keep it off for the rest of the game." },
-  { id: 'on-tod-spicy-d-2', gameId: 'truth-or-dare', category: "18+", type: 'dare', playMode: 'online', text: "Make a soft sensual moan directly into your mic and look dead into your webcam while doing it." },
+  { id: 'on-tod-18-t-1', gameId: 'truth-or-dare', category: 'spicy', type: 'truth', playMode: 'online', text: "Have you ever had phone sex, voice call intimacy, or cybered with someone in this server or circle?" },
+  { id: 'on-tod-18-t-2', gameId: 'truth-or-dare', category: 'spicy', type: 'truth', playMode: 'online', text: "What is the filthiest text or DM you have ever sent that you would die if your parents read?" },
+  { id: 'on-tod-18-d-4', gameId: 'truth-or-dare', category: 'spicy', type: 'dare', playMode: 'online', text: "Remove your jacket or outer shirt on webcam and keep it off for the rest of the game." },
+  { id: 'on-tod-spicy-d-2', gameId: 'truth-or-dare', category: "spicy", type: 'dare', playMode: 'online', text: "Make a soft sensual moan directly into your mic and look dead into your webcam while doing it." },
 
   // ==========================================
   // KIDS (Wholesome, silly animal noises, webcam faces)
   // ==========================================
-  { id: 'on-tod-kids-t-1', gameId: 'truth-or-dare', category: 'kids', type: 'truth', playMode: 'online', text: "If you could turn into any animal right now on this video call, what animal would you be?" },
+  { id: 'on-tod-kids-t-1', gameId: 'truth-or-dare', category: 'easy', type: 'truth', playMode: 'online', text: "If you could turn into any animal right now on this video call, what animal would you be?" },
   { id: 'on-tod-ext-t-7', gameId: 'truth-or-dare', category: 'extreme', type: 'truth', playMode: 'online', text: "What is a message you sent that you instantly regretted so much you considered faking your own death?" },
   { id: 'on-tod-ext-d-7', gameId: 'truth-or-dare', category: 'extreme', type: 'dare', playMode: 'online', text: "Open your camera roll on screen share and let the group pick one photo that you must post as your profile banner." },
   { id: 'on-tod-ext-d-8', gameId: 'truth-or-dare', category: 'extreme', type: 'dare', playMode: 'online', text: "Call your most recent ex or former crush on speakerphone and ask them 'Did you ever genuinely love me or was it all in my head?'" },
   { id: 'on-tod-cpl-d-6', gameId: 'truth-or-dare', category: 'couples', type: 'dare', playMode: 'online', text: "Look straight into the lens, describe the exact moment you first knew you wanted to kiss me, and don't look away." },
 
   // 18+ ADDITIONS
-  { id: 'on-tod-18-t-5', gameId: 'truth-or-dare', category: '18+', type: 'truth', playMode: 'online', text: "Have you ever taken a spicy photo or video specifically while sitting at the exact desk you're at right now?" },
-  { id: 'on-tod-18-t-6', gameId: 'truth-or-dare', category: '18+', type: 'truth', playMode: 'online', text: "What is the most dangerous or risky place you have ever been intimate or engaged in sexual activity?" },
-  { id: 'on-tod-18-d-6', gameId: 'truth-or-dare', category: '18+', type: 'dare', playMode: 'online', text: "Slowly trace your neck down to your collarbone with an ice cube or cold glass while looking into the camera." }
+  { id: 'on-tod-18-t-5', gameId: 'truth-or-dare', category: 'spicy', type: 'truth', playMode: 'online', text: "Have you ever taken a spicy photo or video specifically while sitting at the exact desk you're at right now?" },
+  { id: 'on-tod-18-t-6', gameId: 'truth-or-dare', category: 'spicy', type: 'truth', playMode: 'online', text: "What is the most dangerous or risky place you have ever been intimate or engaged in sexual activity?" },
+  { id: 'on-tod-18-d-6', gameId: 'truth-or-dare', category: 'spicy', type: 'dare', playMode: 'online', text: "Slowly trace your neck down to your collarbone with an ice cube or cold glass while looking into the camera." }
 ];
 
 export const ONLINE_TRUTH_OR_DARE_PROMPTS: PromptItem[] = [...BASE_ONLINE_TRUTH_OR_DARE_PROMPTS, ...ONLINE_TRUTH_OR_DARE_EXPANSION];

@@ -18,56 +18,56 @@ export const MASTER_COLLECTION_PROMPTS: PromptItem[] = [
   {
     "id": "mk-kids-d-3",
     "gameId": "truth-or-dare",
-    "category": "kids",
+    "category": "easy",
     "type": "dare",
     "text": "Do your best impression of a dinosaur hatching out of an egg and seeing the world for the first time."
   },
   {
     "id": "mk-kids-nhie-3",
     "gameId": "never-have-i-ever",
-    "category": "kids",
+    "category": "easy",
     "text": "Never have I ever tried to balance a light switch directly in the middle between on and off."
   },
   {
     "id": "mk-kids-nhie-5",
     "gameId": "never-have-i-ever",
-    "category": "kids",
+    "category": "easy",
     "text": "Never have I ever eaten a whole tube of raw cookie dough or cake frosting with a spoon."
   },
   {
     "id": "mk-kids-nhie-6",
     "gameId": "never-have-i-ever",
-    "category": "kids",
+    "category": "easy",
     "text": "Never have I ever tried to test if I had secret telekinetic powers by staring hard at a pencil."
   },
   {
     "id": "mk-kids-nhie-7",
     "gameId": "never-have-i-ever",
-    "category": "kids",
+    "category": "easy",
     "text": "Never have I ever tried to dig a hole all the way to China in my backyard or at the beach."
   },
   {
     "id": "mk-kids-nhie-8",
     "gameId": "never-have-i-ever",
-    "category": "kids",
+    "category": "easy",
     "text": "Never have I ever talked to an automatic sliding door like I was opening it with Jedi mind tricks."
   },
   {
     "id": "mk-kids-nhie-11",
     "gameId": "never-have-i-ever",
-    "category": "kids",
+    "category": "easy",
     "text": "Never have I ever named a household object like a spoon, blanket, or vacuum cleaner."
   },
   {
     "id": "mk-kids-nhie-12",
     "gameId": "never-have-i-ever",
-    "category": "kids",
+    "category": "easy",
     "text": "Never have I ever built a blanket fort so massive it took over the entire living room."
   },
   {
     "id": "mk-kids-conf-2",
     "gameId": "confessions",
-    "category": "kids",
+    "category": "easy",
     "type": "truth",
     "text": "I have stayed awake past bedtime reading a book or playing games under the blanket with a flashlight."
   },
@@ -882,37 +882,37 @@ export const MASTER_COLLECTION_PROMPTS: PromptItem[] = [
   {
     "id": "mk-spicy-nhie-2",
     "gameId": "never-have-i-ever",
-    "category": "18+",
+    "category": "spicy",
     "text": "Never have I ever had sex in a semi-public place where we were at serious risk of being caught."
   },
   {
     "id": "mk-spicy-nhie-3",
     "gameId": "never-have-i-ever",
-    "category": "18+",
+    "category": "spicy",
     "text": "Never have I ever hooked up with someone within 2 hours of meeting them for the first time."
   },
   {
     "id": "mk-spicy-nhie-7",
     "gameId": "never-have-i-ever",
-    "category": "18+",
+    "category": "spicy",
     "text": "Never have I ever had someone bite, leave a hickey, or scratch marks down my back during passion."
   },
   {
     "id": "mk-spicy-nhie-9",
     "gameId": "never-have-i-ever",
-    "category": "18+",
+    "category": "spicy",
     "text": "Never have I ever been caught completely naked or in the middle of sex by roommates, family, or friends."
   },
   {
     "id": "mk-spicy-nhie-10",
     "gameId": "never-have-i-ever",
-    "category": "18+",
+    "category": "spicy",
     "text": "Never have I ever sent an explicit, scandalous photo to someone while at work or in a public venue."
   },
   {
     "id": "mk-spicy-wyr-7",
     "gameId": "would-you-rather",
-    "category": "18+",
+    "category": "spicy",
     "text": "Would you rather have a secret bedroom dungeon filled with luxury kink furniture or an endless collection of high-end lingerie and toys?",
     "optionA": "have a secret bedroom dungeon filled with luxury kink furniture",
     "optionB": "an endless collection of high-end lingerie and toys"
@@ -920,70 +920,70 @@ export const MASTER_COLLECTION_PROMPTS: PromptItem[] = [
   {
     "id": "mk-spicy-ht-1",
     "gameId": "hot-takes",
-    "category": "18+",
+    "category": "spicy",
     "text": "Vanilla sex is boring; every healthy sexual relationship requires at least some degree of kink, power play, or teasing."
   },
   {
     "id": "mk-spicy-ht-2",
     "gameId": "hot-takes",
-    "category": "18+",
+    "category": "spicy",
     "text": "Dirty talk is a crucial skill in bed, and people who stay dead silent during sex are missing 70% of the experience."
   },
   {
     "id": "mk-spicy-dr-3",
     "gameId": "dare-roulette",
-    "category": "18+",
+    "category": "spicy",
     "type": "dare",
     "text": "Describe what you would do to the player of your choice if you two were trapped in a dark bedroom right now."
   },
   {
     "id": "mk-spicy-conf-4",
     "gameId": "confessions",
-    "category": "18+",
+    "category": "spicy",
     "type": "truth",
     "text": "I once hooked up with someone strictly because their reputation in bed was legendary, and it lived up to the hype."
   },
   {
     "id": "mk-spicy-hs-1",
     "gameId": "hot-seat",
-    "category": "18+",
+    "category": "spicy",
     "text": "Hot Seat: Rank three players in the room by who gives off the most dominant, commanding energy in bed!"
   },
   {
     "id": "mk-spicy-hs-2",
     "gameId": "hot-seat",
-    "category": "18+",
+    "category": "spicy",
     "text": "Hot Seat: You have 15 seconds to name your top 3 sexual kinks or take two full shots!"
   },
   {
     "id": "mk-18p-t-6",
     "gameId": "truth-or-dare",
-    "category": "18+",
+    "category": "spicy",
     "type": "truth",
     "text": "What is the weirdest or most unexpected thing that has ever made you instantly wet or rock hard during sex?"
   },
   {
     "id": "mk-18p-nhie-2",
     "gameId": "never-have-i-ever",
-    "category": "18+",
+    "category": "spicy",
     "text": "Never have I ever had a one-night stand where neither of us even knew each other's last names."
   },
   {
     "id": "mk-18p-nhie-3",
     "gameId": "never-have-i-ever",
-    "category": "18+",
+    "category": "spicy",
     "text": "Never have I ever had sex in the ocean, a public swimming pool, or a hotel hot tub."
   },
   {
     "id": "mk-18p-nhie-12",
     "gameId": "never-have-i-ever",
-    "category": "18+",
+    "category": "spicy",
     "text": "Never have I ever engaged in outdoor sex in a park, hiking trail, or secluded beach in broad daylight."
   },
   {
     "id": "mk-18p-wyr-1",
     "gameId": "would-you-rather",
-    "category": "18+",
+    "category": "spicy",
     "text": "Would you rather have raw, passionate, sweaty sex for 2 hours straight or have oral sex so intense you can't walk for 30 minutes?",
     "optionA": "have raw, passionate, sweaty sex for 2 hours straight",
     "optionB": "have oral sex so intense you can't walk for 30 minutes"
@@ -991,7 +991,7 @@ export const MASTER_COLLECTION_PROMPTS: PromptItem[] = [
   {
     "id": "mk-18p-wyr-2",
     "gameId": "would-you-rather",
-    "category": "18+",
+    "category": "spicy",
     "text": "Would you rather be dominated, handcuffed, and blindfolded by a partner or have total physical submission and obedience from them?",
     "optionA": "be dominated, handcuffed, and blindfolded by a partner",
     "optionB": "have total physical submission and obedience from them"
@@ -999,7 +999,7 @@ export const MASTER_COLLECTION_PROMPTS: PromptItem[] = [
   {
     "id": "mk-18p-wyr-3",
     "gameId": "would-you-rather",
-    "category": "18+",
+    "category": "spicy",
     "text": "Would you rather have your partner record an explicit, private adult film of you together or hook up in front of a floor-to-ceiling mirror?",
     "optionA": "have your partner record an explicit, private adult film of you together",
     "optionB": "hook up in front of a floor-to-ceiling mirror"
@@ -1007,7 +1007,7 @@ export const MASTER_COLLECTION_PROMPTS: PromptItem[] = [
   {
     "id": "mk-18p-wyr-5",
     "gameId": "would-you-rather",
-    "category": "18+",
+    "category": "spicy",
     "text": "Would you rather have a partner who is vocal and screams your name during climax or one who bites your shoulder to muffle their moans?",
     "optionA": "have a partner who is vocal and screams your name during climax",
     "optionB": "one who bites your shoulder to muffle their moans"
@@ -1015,7 +1015,7 @@ export const MASTER_COLLECTION_PROMPTS: PromptItem[] = [
   {
     "id": "mk-18p-wyr-10",
     "gameId": "would-you-rather",
-    "category": "18+",
+    "category": "spicy",
     "text": "Would you rather try erotic roleplay where your partner pretends not to know you or a strict master/submissive dynamic?",
     "optionA": "try erotic roleplay where your partner pretends not to know you",
     "optionB": "a strict master/submissive dynamic"
@@ -1023,7 +1023,7 @@ export const MASTER_COLLECTION_PROMPTS: PromptItem[] = [
   {
     "id": "mk-18p-wyr-11",
     "gameId": "would-you-rather",
-    "category": "18+",
+    "category": "spicy",
     "text": "Would you rather have sex in the back of an Uber/taxi with a partition or in an office conference room after hours?",
     "optionA": "have sex in the back of an Uber/taxi with a partition",
     "optionB": "in an office conference room after hours"
@@ -1031,7 +1031,7 @@ export const MASTER_COLLECTION_PROMPTS: PromptItem[] = [
   {
     "id": "mk-18p-wyr-12",
     "gameId": "would-you-rather",
-    "category": "18+",
+    "category": "spicy",
     "text": "Would you rather have the best orgasm of your life right now in front of everyone or keep your bedroom secrets completely private forever?",
     "optionA": "have the best orgasm of your life right now in front of everyone",
     "optionB": "keep your bedroom secrets completely private forever"
@@ -1039,135 +1039,135 @@ export const MASTER_COLLECTION_PROMPTS: PromptItem[] = [
   {
     "id": "mk-18p-ht-1",
     "gameId": "hot-takes",
-    "category": "18+",
+    "category": "spicy",
     "text": "Sexual compatibility is 80% of a romantic relationship, and without electric bedroom chemistry, a long-term bond will inevitably fail."
   },
   {
     "id": "mk-18p-ht-2",
     "gameId": "hot-takes",
-    "category": "18+",
+    "category": "spicy",
     "text": "Oral sex should never be treated as a transaction or reward; it is an essential part of generous, passionate intimacy."
   },
   {
     "id": "mk-18p-ht-4",
     "gameId": "hot-takes",
-    "category": "18+",
+    "category": "spicy",
     "text": "People who refuse to talk openly and explicitly about what turns them on in bed are terrible sexual partners."
   },
   {
     "id": "mk-18p-ht-6",
     "gameId": "hot-takes",
-    "category": "18+",
+    "category": "spicy",
     "text": "A little bit of consensual pain (biting, scratching, light slapping, hair pulling) elevates sex to an ethereal level."
   },
   {
     "id": "mk-18p-ht-7",
     "gameId": "hot-takes",
-    "category": "18+",
+    "category": "spicy",
     "text": "Sex after an intense argument (makeup sex) has an unmatched primal intensity that normal sweet sex cannot replicate."
   },
   {
     "id": "mk-18p-ht-8",
     "gameId": "hot-takes",
-    "category": "18+",
+    "category": "spicy",
     "text": "Most people would be significantly happier and less stressed if they had wild, uninhibited sex at least 3 times a week."
   },
   {
     "id": "mk-18p-ht-9",
     "gameId": "hot-takes",
-    "category": "18+",
+    "category": "spicy",
     "text": "Having an explicit safe word allows couples to go 10x deeper into dark, intense, filthy roleplay without fear."
   },
   {
     "id": "mk-18p-mlt-1",
     "gameId": "most-likely-to",
-    "category": "18+",
+    "category": "spicy",
     "text": "Most likely to have an extensive private collection of explicit videos and spicy photos on an encrypted drive."
   },
   {
     "id": "mk-18p-rf-1",
     "gameId": "red-flag-green-flag",
-    "category": "18+",
+    "category": "spicy",
     "text": "They focus entirely on making sure you climax first and multiple times before even worrying about their own."
   },
   {
     "id": "mk-18p-rf-2",
     "gameId": "red-flag-green-flag",
-    "category": "18+",
+    "category": "spicy",
     "text": "They refuse to ever give oral sex while expecting you to perform it on them every single time."
   },
   {
     "id": "mk-18p-rf-8",
     "gameId": "red-flag-green-flag",
-    "category": "18+",
+    "category": "spicy",
     "text": "They boast about having a high body count like it's a trophy while being lazy and selfish in bed."
   },
   {
     "id": "mk-18p-dr-1",
     "gameId": "dare-roulette",
-    "category": "18+",
+    "category": "spicy",
     "type": "dare",
     "text": "Slide your hand slowly up the inner thigh of your partner or chosen player and whisper what you want to do to them tonight."
   },
   {
     "id": "mk-18p-dr-6",
     "gameId": "dare-roulette",
-    "category": "18+",
+    "category": "spicy",
     "type": "dare",
     "text": "Whisper your most explicit, filthy bedroom fantasy into the ear of the person you find sexiest in the room."
   },
   {
     "id": "mk-18p-dr-7",
     "gameId": "dare-roulette",
-    "category": "18+",
+    "category": "spicy",
     "type": "dare",
     "text": "Give a slow, sensual, deep French kiss to the player of your choice for a full 20 seconds."
   },
   {
     "id": "mk-18p-dr-8",
     "gameId": "dare-roulette",
-    "category": "18+",
+    "category": "spicy",
     "type": "dare",
     "text": "Let your partner or chosen player pull your hair from behind and tilt your head back while kissing your throat."
   },
   {
     "id": "mk-18p-conf-1",
     "gameId": "confessions",
-    "category": "18+",
+    "category": "spicy",
     "type": "truth",
     "text": "I have had an intensely dirty sexual dream about someone in this room that felt so real it took me hours to shake it."
   },
   {
     "id": "mk-18p-conf-2",
     "gameId": "confessions",
-    "category": "18+",
+    "category": "spicy",
     "type": "truth",
     "text": "I have had sex in a setting where we could hear other people talking in the next room and the fear of getting caught made it 10x hotter."
   },
   {
     "id": "mk-18p-conf-3",
     "gameId": "confessions",
-    "category": "18+",
+    "category": "spicy",
     "type": "truth",
     "text": "I secretly want to be tied up, pinned down, or dominated much more aggressively than I usually admit."
   },
   {
     "id": "mk-18p-conf-4",
     "gameId": "confessions",
-    "category": "18+",
+    "category": "spicy",
     "type": "truth",
     "text": "I have masturbated multiple times in a single day strictly because of an erotic text message someone sent me."
   },
   {
     "id": "mk-18p-hs-1",
     "gameId": "hot-seat",
-    "category": "18+",
+    "category": "spicy",
     "text": "Hot Seat: Rank three players in the room by who you think has the wildest, most adventurous bedroom life!"
   },
   {
     "id": "mk-18p-hs-2",
     "gameId": "hot-seat",
-    "category": "18+",
+    "category": "spicy",
     "text": "Hot Seat: You have 15 seconds to confess your most taboo bedroom desire or take two full shots!"
   }
 ];

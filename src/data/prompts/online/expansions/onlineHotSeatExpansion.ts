@@ -170,28 +170,28 @@ export const ONLINE_HOT_SEAT_EXPANSION: PromptItem[] = [
   {
     "id": "on-hs-18+-e6",
     "gameId": "hot-seat",
-    "category": "18+",
+    "category": "spicy",
     "playMode": "online",
     "text": "Have you ever snuck out of someone's house at 5 AM before they woke up to avoid small talk?"
   },
   {
     "id": "on-hs-18+-e14",
     "gameId": "hot-seat",
-    "category": "18+",
+    "category": "spicy",
     "playMode": "online",
     "text": "Have you ever had feelings for two people at the exact same time and played both sides in DMs?"
   },
   {
     "id": "on-hs-spicy-e2",
     "gameId": "hot-seat",
-    "category": "18+",
+    "category": "spicy",
     "playMode": "online",
     "text": "What is a kink, fantasy, or desire you have had for a long time that you rarely confess?"
   },
   {
     "id": "on-hs-kids-e15",
     "gameId": "hot-seat",
-    "category": "kids",
+    "category": "easy",
     "playMode": "online",
     "text": "If you were the principal of your school for one day, what fun new rule would you make?"
   }

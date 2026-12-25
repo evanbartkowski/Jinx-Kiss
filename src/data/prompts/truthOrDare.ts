@@ -168,7 +168,7 @@ export const TRUTH_OR_DARE_PROMPTS: PromptItem[] = [
   {
     id: 'tod-curated-t-21',
     gameId: 'truth-or-dare',
-    category: '18+',
+    category: 'spicy',
     type: 'truth',
     text: "What is the most embarrassing thing sitting in your bedroom or search history right now?"
   },
@@ -471,7 +471,7 @@ export const TRUTH_OR_DARE_PROMPTS: PromptItem[] = [
   {
     id: 'tod-curated-d-65',
     gameId: 'truth-or-dare',
-    category: '18+',
+    category: 'spicy',
     type: 'dare',
     text: "Put on a blindfold and guess three mystery kitchen items fed to you by the group."
   },
@@ -516,56 +516,56 @@ export const TRUTH_OR_DARE_PROMPTS: PromptItem[] = [
   {
     id: 'tod-exp-kids-t-01',
     gameId: 'truth-or-dare',
-    category: 'kids',
+    category: 'easy',
     type: 'truth',
     text: "What is the weirdest food combination you secretly think tastes amazing when nobody is watching?"
   },
   {
     id: 'tod-exp-kids-t-02',
     gameId: 'truth-or-dare',
-    category: 'kids',
+    category: 'easy',
     type: 'truth',
     text: "If you had to trade bedrooms with someone in your house for an entire month, who would you pick and why?"
   },
   {
     id: 'tod-exp-kids-t-03',
     gameId: 'truth-or-dare',
-    category: 'kids',
+    category: 'easy',
     type: 'truth',
     text: "What is the funniest thing you ever got caught doing in class when the teacher suddenly turned around?"
   },
   {
     id: 'tod-exp-kids-t-04',
     gameId: 'truth-or-dare',
-    category: 'kids',
+    category: 'easy',
     type: 'truth',
     text: "If you could replace your school principal or teacher with any cartoon character, who would cause the most chaos?"
   },
   {
     id: 'tod-exp-kids-d-01',
     gameId: 'truth-or-dare',
-    category: 'kids',
+    category: 'easy',
     type: 'dare',
     text: "Speak only in an over-the-top cartoon pirate accent for the next two rounds without breaking character."
   },
   {
     id: 'tod-exp-kids-d-02',
     gameId: 'truth-or-dare',
-    category: 'kids',
+    category: 'easy',
     type: 'dare',
     text: "Balance a clean spoon on the tip of your nose while singing the ABCs backward."
   },
   {
     id: 'tod-exp-kids-d-03',
     gameId: 'truth-or-dare',
-    category: 'kids',
+    category: 'easy',
     type: 'dare',
     text: "Pretend the floor is slippery ice and slide around the room delivering imaginary pizza to everyone."
   },
   {
     id: 'tod-exp-kids-d-04',
     gameId: 'truth-or-dare',
-    category: 'kids',
+    category: 'easy',
     type: 'dare',
     text: "Show everyone your best slow-motion victory celebration as if you just won an Olympic gold medal."
   },
@@ -862,56 +862,56 @@ export const TRUTH_OR_DARE_PROMPTS: PromptItem[] = [
   {
     id: 'tod-exp-18-t-01',
     gameId: 'truth-or-dare',
-    category: '18+',
+    category: 'spicy',
     type: 'truth',
     text: "What was the most disastrous or wildly awkward walk of shame you ever had to endure the next morning?"
   },
   {
     id: 'tod-exp-18-t-02',
     gameId: 'truth-or-dare',
-    category: '18+',
+    category: 'spicy',
     type: 'truth',
     text: "Have you ever blamed a terrible romantic encounter on being tired when you actually just wanted to escape?"
   },
   {
     id: 'tod-exp-18-t-03',
     gameId: 'truth-or-dare',
-    category: '18+',
+    category: 'spicy',
     type: 'truth',
     text: "What is the most risqué search query you hurriedly wiped from your browser history before someone else touched your phone?"
   },
   {
     id: 'tod-exp-18-t-04',
     gameId: 'truth-or-dare',
-    category: '18+',
+    category: 'spicy',
     type: 'truth',
     text: "What is the wildest thing you’ve ever done at an adult party or club that you could never tell your coworkers?"
   },
   {
     id: 'tod-exp-18-d-01',
     gameId: 'truth-or-dare',
-    category: '18+',
+    category: 'spicy',
     type: 'dare',
     text: "Send a flirty, mysterious text saying 'You won't believe what I just dreamed about you' to someone you used to talk to."
   },
   {
     id: 'tod-exp-18-d-02',
     gameId: 'truth-or-dare',
-    category: '18+',
+    category: 'spicy',
     type: 'dare',
     text: "Give your best dramatic late-night voice reading of the ingredients on a random household food package."
   },
   {
     id: 'tod-exp-18-d-03',
     gameId: 'truth-or-dare',
-    category: '18+',
+    category: 'spicy',
     type: 'dare',
     text: "Let the group inspect your dating app profile (or most recent DM exchange) and critique your opening lines for 60 seconds."
   },
   {
     id: 'tod-exp-18-d-04',
     gameId: 'truth-or-dare',
-    category: '18+',
+    category: 'spicy',
     type: 'dare',
     text: "Take a sip of your drink while holding intense, seductive eye contact with the person across from you without laughing."
   },
@@ -972,5 +972,334 @@ export const TRUTH_OR_DARE_PROMPTS: PromptItem[] = [
     category: 'spicy',
     type: 'dare',
     text: "Feed the person sitting to your left a small bite of fruit or a snack using only your fingers with total confidence."
+  },
+
+  // New User-Requested Truth or Dare Prompts (Categorized across medium, spicy, extreme, 18+)
+  // Note: 4 exact duplicates already in this file (tod-curated-d-32, d-40, d-44, d-50) were skipped.
+  // 4 unhinged prompts were appended to src/data/prompts/unhinged.ts so they stay in the age-gated Unhinged catalog.
+  // Truths (9)
+  {
+    id: 'tod-new-t-01',
+    gameId: 'truth-or-dare',
+    category: 'spicy',
+    type: 'truth',
+    text: "Rate everyone in the room from 1 to 10 on looks."
+  },
+  {
+    id: 'tod-new-t-02',
+    gameId: 'truth-or-dare',
+    category: 'medium',
+    type: 'truth',
+    text: "Rate everyone in the room from 1 to 10 on how funny they are."
+  },
+  {
+    id: 'tod-new-t-03',
+    gameId: 'truth-or-dare',
+    category: 'spicy',
+    type: 'truth',
+    text: "Rate everyone in the room from 1 to 10 on how much rizz they have."
+  },
+  {
+    id: 'tod-new-t-04',
+    gameId: 'truth-or-dare',
+    category: 'spicy',
+    type: 'truth',
+    text: "Rate every person in this room on how likely you are to sleep with them if there were zero consequences tomorrow."
+  },
+  {
+    id: 'tod-new-t-05',
+    gameId: 'truth-or-dare',
+    category: 'spicy',
+    type: 'truth',
+    text: "Who do you regret having sex with the most?"
+  },
+  {
+    id: 'tod-new-t-06',
+    gameId: 'truth-or-dare',
+    category: 'spicy',
+    type: 'truth',
+    text: "Who in this room would you most want to have a drunken one-night stand with, and who would you never touch even if you were the last two people alive?"
+  },
+  {
+    id: 'tod-new-t-07',
+    gameId: 'truth-or-dare',
+    category: 'spicy',
+    type: 'truth',
+    text: "Have you had a sexual dream or fantasy about anyone in this room?"
+  },
+  {
+    id: 'tod-new-t-08',
+    gameId: 'truth-or-dare',
+    category: 'spicy',
+    type: 'truth',
+    text: "What’s the worst dick pic, nude, or sext you’ve ever sent?"
+  },
+  {
+    id: 'tod-new-t-09',
+    gameId: 'truth-or-dare',
+    category: 'spicy',
+    type: 'truth',
+    text: "What’s the most humiliating thing a partner has ever said to you during or right after sex?"
+  },
+
+  // Dares (37)
+  {
+    id: 'tod-new-d-01',
+    gameId: 'truth-or-dare',
+    category: 'extreme',
+    type: 'dare',
+    text: "Open your Venmo, Cash App, or bank transaction history and let the person across from you inspect your last 5 purchases."
+  },
+  {
+    id: 'tod-new-d-02',
+    gameId: 'truth-or-dare',
+    category: 'spicy',
+    type: 'dare',
+    text: "Text your most recent hookup or situationship: “I can’t stop thinking about [the dirtiest specific thing you two did]. When can we do it again?” Show the group first."
+  },
+  {
+    id: 'tod-new-d-03',
+    gameId: 'truth-or-dare',
+    category: 'spicy',
+    type: 'dare',
+    text: "Call a random contact on speaker, open with “Hey, quick question, be honest, was I good in bed or just okay?” and stay on the line for at least 20 seconds."
+  },
+  {
+    id: 'tod-new-d-04',
+    gameId: 'truth-or-dare',
+    category: 'extreme',
+    type: 'dare',
+    text: "Let the group mix three random condiments or kitchen items into a spoon and eat the whole thing in one go."
+  },
+  {
+    id: 'tod-new-d-05',
+    gameId: 'truth-or-dare',
+    category: 'extreme',
+    type: 'dare',
+    text: "Eat a raw clove of garlic or a thick slice of raw onion with zero water for 60 seconds."
+  },
+  {
+    id: 'tod-new-d-06',
+    gameId: 'truth-or-dare',
+    category: 'extreme',
+    type: 'dare',
+    text: "Take a spoonful of hot sauce (or the hottest thing available) and swallow it with zero chaser for 30 seconds."
+  },
+  {
+    id: 'tod-new-d-07',
+    gameId: 'truth-or-dare',
+    category: 'extreme',
+    type: 'dare',
+    text: "Hold a plank for 60 seconds with someone sitting on you while the group rapid-fires Truth questions you must answer before dropping."
+  },
+  {
+    id: 'tod-new-d-08',
+    gameId: 'truth-or-dare',
+    category: 'medium',
+    type: 'dare',
+    text: "Do 25 pushups."
+  },
+  {
+    id: 'tod-new-d-09',
+    gameId: 'truth-or-dare',
+    category: 'extreme',
+    type: 'dare',
+    text: "Do 50 pushups."
+  },
+  {
+    id: 'tod-new-d-10',
+    gameId: 'truth-or-dare',
+    category: 'spicy',
+    type: 'dare',
+    text: "Do pushups for the amount of people you have slept with."
+  },
+  {
+    id: 'tod-new-d-11',
+    gameId: 'truth-or-dare',
+    category: 'extreme',
+    type: 'dare',
+    text: "Scream whatever the person to your left wants you to at the top of your lungs outside."
+  },
+  {
+    id: 'tod-new-d-12',
+    gameId: 'truth-or-dare',
+    category: 'extreme',
+    type: 'dare',
+    text: "Look directly at the player you’d least want to date in this room and explain why while holding a wall sit for 45 seconds."
+  },
+  {
+    id: 'tod-new-d-13',
+    gameId: 'truth-or-dare',
+    category: 'extreme',
+    type: 'dare',
+    text: "The group votes on one earlier dare you have to do from the game."
+  },
+  {
+    id: 'tod-new-d-14',
+    gameId: 'truth-or-dare',
+    category: 'extreme',
+    type: 'dare',
+    text: "Kiss the seat the person to your left was just sitting on."
+  },
+  {
+    id: 'tod-new-d-15',
+    gameId: 'truth-or-dare',
+    category: 'spicy',
+    type: 'dare',
+    text: "Smack the person to your right’s ass as hard as you’re willing to, then let them rate it."
+  },
+  {
+    id: 'tod-new-d-16',
+    gameId: 'truth-or-dare',
+    category: 'extreme',
+    type: 'dare',
+    text: "Wrestle the person to your right for 30 seconds. Loser has to take a drink (or do a penalty shot)."
+  },
+  {
+    id: 'tod-new-d-17',
+    gameId: 'truth-or-dare',
+    category: 'spicy',
+    type: 'dare',
+    text: "Let the person to your left sit on your lap and grind or dance on you for 20 seconds while the group counts."
+  },
+  {
+    id: 'tod-new-d-18',
+    gameId: 'truth-or-dare',
+    category: 'spicy',
+    type: 'dare',
+    text: "Give the person to your right a 10-second lap dance. No half-assing it."
+  },
+  {
+    id: 'tod-new-d-19',
+    gameId: 'truth-or-dare',
+    category: 'extreme',
+    type: 'dare',
+    text: "Let someone in the group pick a photo from your camera roll and you have to post it to your Instagram story with zero caption for 5 minutes."
+  },
+  {
+    id: 'tod-new-d-20',
+    gameId: 'truth-or-dare',
+    category: 'spicy',
+    type: 'dare',
+    text: "Text your most recent hookup or situationship a voice note saying “I miss the way you fuck” and play it for the group first."
+  },
+  {
+    id: 'tod-new-d-21',
+    gameId: 'truth-or-dare',
+    category: 'spicy',
+    type: 'dare',
+    text: "Let the person across from you go through your recent texts and read the thirstiest or most embarrassing one out loud."
+  },
+  {
+    id: 'tod-new-d-22',
+    gameId: 'truth-or-dare',
+    category: 'extreme',
+    type: 'dare',
+    text: "Do 15 push-ups while the person of your choice sits on your back."
+  },
+  {
+    id: 'tod-new-d-23',
+    gameId: 'truth-or-dare',
+    category: 'spicy',
+    type: 'dare',
+    text: "Let the group pick two people. You have to rate both of them out loud on kissing, body, and how good you think they’d be in bed."
+  },
+  {
+    id: 'tod-new-d-24',
+    gameId: 'truth-or-dare',
+    category: 'spicy',
+    type: 'dare',
+    text: "Take a shot off the person to your left’s stomach or lower back."
+  },
+  {
+    id: 'tod-new-d-25',
+    gameId: 'truth-or-dare',
+    category: 'spicy',
+    type: 'dare',
+    text: "Let someone record a 15-second video of you doing your best “thirst trap” face/pose and you have to post it to your close friends story."
+  },
+  {
+    id: 'tod-new-d-26',
+    gameId: 'truth-or-dare',
+    category: 'medium',
+    type: 'dare',
+    text: "Arm wrestle the person to your right. Winner gets to assign the loser a drinking penalty or a mini dare."
+  },
+  {
+    id: 'tod-new-d-27',
+    gameId: 'truth-or-dare',
+    category: 'extreme',
+    type: 'dare',
+    text: "Let the person to your left go through your phone for 60 seconds and send one text from your account (you have to approve it)."
+  },
+  {
+    id: 'tod-new-d-28',
+    gameId: 'truth-or-dare',
+    category: 'spicy',
+    type: 'dare',
+    text: "French kiss the person to your right for 5 seconds or take three drinks."
+  },
+  {
+    id: 'tod-new-d-29',
+    gameId: 'truth-or-dare',
+    category: 'spicy',
+    type: 'dare',
+    text: "Let the group write a fake, horny Tinder bio for you and you have to read it out loud in character."
+  },
+  {
+    id: 'tod-new-d-30',
+    gameId: 'truth-or-dare',
+    category: 'spicy',
+    type: 'dare',
+    text: "Do a dramatic reenactment of your worst hookup using two people in the room as the other participants."
+  },
+  {
+    id: 'tod-new-d-31',
+    gameId: 'truth-or-dare',
+    category: 'spicy',
+    type: 'dare',
+    text: "Let someone in the room slap your ass three times while you try not to react."
+  },
+  {
+    id: 'tod-new-d-32',
+    gameId: 'truth-or-dare',
+    category: 'spicy',
+    type: 'dare',
+    text: "Let the person across from you choose a song and you have to give them a 20-second lap dance to it."
+  },
+  {
+    id: 'tod-new-d-33',
+    gameId: 'truth-or-dare',
+    category: 'extreme',
+    type: 'dare',
+    text: "Wrestle or play-fight the person to your left until one of you taps out. Loser drinks."
+  },
+  {
+    id: 'tod-new-d-34',
+    gameId: 'truth-or-dare',
+    category: 'spicy',
+    type: 'dare',
+    text: "Let the group pick a contact in your phone. You have to call them and say “I just wanted to hear your voice” then hang up."
+  },
+  {
+    id: 'tod-new-d-35',
+    gameId: 'truth-or-dare',
+    category: 'spicy',
+    type: 'dare',
+    text: "Take a body shot off the person of your choice (neck, stomach, or lower back)."
+  },
+  {
+    id: 'tod-new-d-36',
+    gameId: 'truth-or-dare',
+    category: 'spicy',
+    type: 'dare',
+    text: "Let two people in the room each give you one light smack on the ass, then you have to rank which one was better."
+  },
+  {
+    id: 'tod-new-d-37',
+    gameId: 'truth-or-dare',
+    category: 'spicy',
+    type: 'dare',
+    text: "Post a photo of the person across from you on your Instagram story with no context zoomed in."
   }
 ];

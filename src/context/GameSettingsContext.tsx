@@ -1,5 +1,6 @@
 import React, { createContext, useContext, useState, useEffect } from 'react';
 import { GameCategory, PlayMode } from '../types/game';
+import { normalizeCategory } from '../utils/contentPolicy';
 
 const CATEGORY_STORAGE_KEY = 'jinxkiss_selected_category_v1';
 const PLAY_MODE_STORAGE_KEY = 'jinxkiss_selected_play_mode_v1';
@@ -32,10 +33,10 @@ export const GameSettingsProvider: React.FC<{ children: React.ReactNode }> = ({ 
   const [isNonAlcoholic, setIsNonAlcoholicState] = useState<boolean>(false);
 
   useEffect(() => {
-    // Restore selected category
-    const storedCat = localStorage.getItem(CATEGORY_STORAGE_KEY) as GameCategory | null;
+    // Restore selected category (maps removed legacy IDs like kids/18+/unhinged)
+    const storedCat = localStorage.getItem(CATEGORY_STORAGE_KEY);
     if (storedCat) {
-      setSelectedCategoryState(storedCat);
+      setSelectedCategoryState(normalizeCategory(storedCat));
     }
 
     // Restore selected play mode (defaults to in-person)
@@ -44,13 +45,17 @@ export const GameSettingsProvider: React.FC<{ children: React.ReactNode }> = ({ 
       setPlayModeState(storedPlayMode);
     }
 
-    // Do NOT persist players across sessions; clear any legacy storage so players are re-inputted
+    // Restore players saved for the active session
     try {
+      const storedPlayers = sessionStorage.getItem(PLAYERS_STORAGE_KEY);
+      if (storedPlayers) {
+        const parsed = JSON.parse(storedPlayers);
+        if (Array.isArray(parsed)) setSavedPlayersState(parsed);
+      }
       localStorage.removeItem(PLAYERS_STORAGE_KEY);
-    } catch (e) {
+    } catch {
       // Ignore
     }
-    setSavedPlayersState([]);
 
     // Restore age confirmation
     const storedAge = localStorage.getItem(AGE_CONFIRMATION_KEY);
@@ -66,8 +71,9 @@ export const GameSettingsProvider: React.FC<{ children: React.ReactNode }> = ({ 
   }, []);
 
   const setSelectedCategory = (category: GameCategory) => {
-    setSelectedCategoryState(category);
-    localStorage.setItem(CATEGORY_STORAGE_KEY, category);
+    const normalized = normalizeCategory(category);
+    setSelectedCategoryState(normalized);
+    localStorage.setItem(CATEGORY_STORAGE_KEY, normalized);
   };
 
   const setPlayMode = (mode: PlayMode) => {
@@ -75,7 +81,14 @@ export const GameSettingsProvider: React.FC<{ children: React.ReactNode }> = ({ 
     localStorage.setItem(PLAY_MODE_STORAGE_KEY, mode);
   };
 
-  const setSavedPlayers = setSavedPlayersState;
+  const setSavedPlayers = (players: string[]) => {
+    setSavedPlayersState(players);
+    try {
+      sessionStorage.setItem(PLAYERS_STORAGE_KEY, JSON.stringify(players));
+    } catch {
+      // Ignore
+    }
+  };
 
   const addSavedPlayer = (name: string) => {
     const clean = name.trim();

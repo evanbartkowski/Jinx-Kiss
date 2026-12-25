@@ -3,7 +3,7 @@ import { AuthService } from '../services/authService';
 import { auth } from '../config/firebase';
 import { getIdTokenResult, signInWithEmailAndPassword, updatePassword } from 'firebase/auth';
 
-vi.mock('../config/firebase', () => ({ auth: { currentUser: null }, db: {} }));
+vi.mock('../config/firebase', () => ({ app: undefined, auth: { currentUser: null }, db: {} }));
 vi.mock('firebase/firestore', () => ({ doc: vi.fn(), getDoc: vi.fn(async () => ({ exists: () => false, data: () => undefined })), setDoc: vi.fn(), deleteDoc: vi.fn() }));
 vi.mock('firebase/auth', () => ({
   onAuthStateChanged: vi.fn(() => () => {}),

@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef, useMemo } from 'react';
+import React, { useState, useEffect } from 'react';
 import { GameId, GameCategory, PartyModeConfig, PromptItem, MysteryCard, SecretMission, Achievement } from '../../types/game';
 import { GAMES_CONFIG } from '../../data/gamesConfig';
 import { getPartyCategories, getPartyPromptPool, getPartyProgressionLadder } from '../../utils/partyPrompts';
@@ -20,7 +20,9 @@ import { ChaosWheel } from './ChaosWheel';
 import { MysteryCardModal } from './MysteryCardModal';
 import { PartyRecap } from './PartyRecap';
 import { CardRatingBar } from '../common/CardRatingBar';
+import { Modal } from '../common/Modal';
 import { soundEffects } from '../../utils/audio';
+import { fireConfetti } from '../../utils/confetti';
 import { achievementsService } from '../../services/achievementsService';
 import { isPromptLegendary, rollForLegendaryCard, triggerLegendaryCardEffects } from '../../utils/legendaryCards';
 import { LegendaryCardBadge } from '../common/LegendaryCardBadge';
@@ -30,17 +32,17 @@ import {
   Clock,
   Trophy,
   ArrowRight,
-  RotateCcw,
   Pause,
   Play,
   SkipForward,
   Eye,
-  EyeOff,
-  Flame,
   Check,
   TrendingUp,
+  ThumbsUp,
+  ThumbsDown,
+  Flag,
+  HelpCircle,
 } from 'lucide-react';
-import confetti from 'canvas-confetti';
 import { useLivePromptState } from '../../hooks/useLivePrompt';
 
 interface PartyModeGameProps {
@@ -51,13 +53,11 @@ interface PartyModeGameProps {
 export const PartyModeGame: React.FC<PartyModeGameProps> = ({ config, onExit }) => {
   const { isAgeConfirmed, confirmAge } = useGameSettings();
   const awaitingAdultConfirmation = partyRequiresAdultConfirmation(config) && !isAgeConfirmed;
-  const [currentRound, setCurrentRound] = useState(1);
-  const [activeGameId, setActiveGameId] = useState<GameId>(config.selectedGames[0] || 'truth-or-dare');
-  const [activePlayerIndex, setActivePlayerIndex] = useState(0);
-  const [currentPrompt, setCurrentPrompt] = useLivePromptState<PromptItem | null>(null);
 
-  // Progressive Difficulty State
-  const [progressiveState, setProgressiveState] = useState<ProgressiveDifficultyState>(() => ({
+  const players = config.playerNames;
+  const playMode = config.playMode || 'in-person';
+
+  const makeInitialProgressiveState = (): ProgressiveDifficultyState => ({
     enabled: !!config.enableProgressiveDifficulty,
     currentCategory: getPartyCategories(config)[0],
     initialCategory: getPartyCategories(config)[0],
@@ -66,71 +66,76 @@ export const PartyModeGame: React.FC<PartyModeGameProps> = ({ config, onExit }) 
     totalProgressiveRounds: 0,
     isPaused: false,
     hasJustLeveledUp: false,
-  }));
+  });
+
+  const [currentRound, setCurrentRound] = useState(1);
+  const [activeGameId, setActiveGameId] = useState<GameId>(config.selectedGames[0] || 'truth-or-dare');
+  const [activePlayerIndex, setActivePlayerIndex] = useState(0);
+  const [currentPrompt, setCurrentPrompt] = useLivePromptState<PromptItem | null>(null);
+  const [selectedChoice, setSelectedChoice] = useState<string | null>(null);
+
+  const [progressiveState, setProgressiveState] = useState<ProgressiveDifficultyState>(makeInitialProgressiveState);
   const [showLevelUpModal, setShowLevelUpModal] = useState(false);
   const [levelUpInfo, setLevelUpInfo] = useState<{ newCat: GameCategory; prevCat: GameCategory } | null>(null);
 
-  // Special Card State
   const [activeSpecialCard, setActiveSpecialCard] = useState<SpecialCard | null>(null);
 
-  // Scoring
   const [scores, setScores] = useState<Record<string, number>>(() => {
     const initial: Record<string, number> = {};
-    config.playerNames.forEach(p => { initial[p] = 0; });
+    config.playerNames.forEach((p) => { initial[p] = 0; });
     return initial;
   });
 
-  // Timer
   const [timerLeft, setTimerLeft] = useState<number>(config.timerSeconds);
   const [isTimerPaused, setIsTimerPaused] = useState(false);
 
-  // Modifiers and Overlays
   const [multiplier, setMultiplier] = useState(1);
   const [showChaosWheel, setShowChaosWheel] = useState(false);
   const [activeMysteryCard, setActiveMysteryCard] = useState<MysteryCard | null>(null);
   const [assignedMissions, setAssignedMissions] = useState<Record<string, SecretMission>>({});
+  const [completedMissions, setCompletedMissions] = useState<Set<string>>(new Set());
   const [isSecretMissionPeeking, setIsSecretMissionPeeking] = useState(false);
   const [showPartyRecap, setShowPartyRecap] = useState(false);
+  const [showEndConfirm, setShowEndConfirm] = useState(false);
   const [unlockedAchievements, setUnlockedAchievements] = useState<Achievement[]>([]);
 
-  const players = config.playerNames;
-  const activePlayer = players[activePlayerIndex] || players[0];
-  const playMode = config.playMode || 'in-person';
+  const activePlayer = players.length > 0 ? players[activePlayerIndex % players.length] : null;
 
-  // Helper to pick next prompt with balanced variety & guaranteed deduplication
   const pickPromptForGame = (gameId: GameId, categoryOverride?: GameCategory): PromptItem | null => {
     const categories = getPartyCategories(config, categoryOverride || (progressiveState.enabled ? progressiveState.currentCategory : undefined));
     const cat = categories[Math.floor(Math.random() * categories.length)];
     const pool = getPartyPromptPool(gameId, config, cat);
-    
-    // Deduplication filter: exclude previously seen cards for this deck & mode
     const historyKey = `${playMode}_${gameId}_${cat}`;
     const unseenPool = sessionService.filterUnseenCards(historyKey, pool);
-
     if (unseenPool.length > 0) {
       const chosen = unseenPool[Math.floor(Math.random() * unseenPool.length)];
       const rolled = rollForLegendaryCard(chosen, cat, gameId, 0.02, playMode);
       sessionService.markCardSeen(historyKey, rolled.id);
       return rolled;
     }
-
     return null;
   };
 
-  // Trigger legendary effects when active party prompt is legendary
+  const assignShuffledMissions = () => {
+    const shuffled = [...SECRET_MISSIONS].sort(() => Math.random() - 0.5);
+    const map: Record<string, SecretMission> = {};
+    players.forEach((p, idx) => {
+      map[p] = shuffled[idx % shuffled.length];
+    });
+    setAssignedMissions(map);
+    setCompletedMissions(new Set());
+  };
+
   useEffect(() => {
     if (currentPrompt && isPromptLegendary(currentPrompt)) {
       triggerLegendaryCardEffects(currentPrompt);
     }
   }, [currentPrompt?.id, currentPrompt?.isLegendary]);
 
-  // Initialize first prompt & auto-save session
   useEffect(() => {
     if (awaitingAdultConfirmation) return;
     const initialPrompt = pickPromptForGame(activeGameId);
     setCurrentPrompt(initialPrompt);
-
-    // Save initial session
     sessionService.saveActiveSession({
       mode: 'party',
       playMode,
@@ -141,68 +146,59 @@ export const PartyModeGame: React.FC<PartyModeGameProps> = ({ config, onExit }) 
       scores,
       partyConfig: config,
     });
-
-    // Assign secret missions to players
-    const missionsMap: Record<string, SecretMission> = {};
-    players.forEach((p, idx) => {
-      missionsMap[p] = SECRET_MISSIONS[idx % SECRET_MISSIONS.length];
-    });
-    setAssignedMissions(missionsMap);
+    assignShuffledMissions();
   }, [awaitingAdultConfirmation]);
 
-  // Timer countdown hook
   useEffect(() => {
-    if (awaitingAdultConfirmation || config.timerSeconds === 0 || isTimerPaused || showChaosWheel || activeMysteryCard || showPartyRecap) return;
+    if (awaitingAdultConfirmation || config.timerSeconds === 0 || isTimerPaused || showChaosWheel || activeMysteryCard || showPartyRecap || showEndConfirm) return;
+    if (timerLeft <= 0) return;
 
-    if (timerLeft <= 0) {
-      soundEffects.playBuzzer();
-      return;
-    }
-
-    const interval = setInterval(() => {
-      setTimerLeft(prev => {
+    const interval = window.setInterval(() => {
+      setTimerLeft((prev) => {
         if (prev <= 1) {
           soundEffects.playBuzzer();
           return 0;
         }
-        if (prev <= 5) {
-          soundEffects.playTick();
-        }
+        if (prev <= 5) soundEffects.playTick();
         return prev - 1;
       });
     }, 1000);
+    return () => window.clearInterval(interval);
+  }, [timerLeft, isTimerPaused, showChaosWheel, activeMysteryCard, showPartyRecap, showEndConfirm, config.timerSeconds, awaitingAdultConfirmation]);
 
-    return () => clearInterval(interval);
-  }, [timerLeft, isTimerPaused, showChaosWheel, activeMysteryCard, showPartyRecap, config.timerSeconds, awaitingAdultConfirmation]);
+  const handleCompleteSecretMission = () => {
+    if (!activePlayer) return;
+    const mission = assignedMissions[activePlayer];
+    if (!mission || completedMissions.has(activePlayer)) return;
+    setCompletedMissions((prev) => new Set(prev).add(activePlayer));
+    setScores((prev) => ({
+      ...prev,
+      [activePlayer]: (prev[activePlayer] || 0) + mission.rewardPoints,
+    }));
+    soundEffects.playSuccess();
+    fireConfetti({ particleCount: 40, spread: 65, origin: { y: 0.6 }, colors: ['#14B8A6', '#10B981', '#FACC15'] });
+    const ach = achievementsService.unlock('undercover-agent');
+    if (ach) setUnlockedAchievements((prev) => [...prev, ach]);
+    setIsSecretMissionPeeking(false);
+  };
 
-  // Turn rotation & game advancement
   const handleNextRound = (awardCurrentPlayerPoints = false) => {
     soundEffects.playCardFlip();
+    setSelectedChoice(null);
 
     let updatedScores = { ...scores };
-    if (awardCurrentPlayerPoints) {
+    if (awardCurrentPlayerPoints && activePlayer) {
       const addedPoints = 10 * multiplier;
-      updatedScores = {
-        ...scores,
-        [activePlayer]: (scores[activePlayer] || 0) + addedPoints,
-      };
+      updatedScores = { ...scores, [activePlayer]: (scores[activePlayer] || 0) + addedPoints };
       setScores(updatedScores);
       soundEffects.playSuccess();
-      confetti({
-        particleCount: 25,
-        spread: 50,
-        origin: { y: 0.7 },
-        colors: ['#FF4DA6', '#10B981'],
-      });
     }
 
-    // Check achievement for rounds
     if (currentRound >= 20) {
       const ach = achievementsService.unlock('party-animal');
-      if (ach) setUnlockedAchievements(prev => [...prev, ach]);
+      if (ach) setUnlockedAchievements((prev) => [...prev, ach]);
     }
 
-    // Check end condition
     if (config.roundCount !== 'endless' && currentRound >= config.roundCount) {
       setShowPartyRecap(true);
       sessionService.clearActiveSession();
@@ -212,11 +208,11 @@ export const PartyModeGame: React.FC<PartyModeGameProps> = ({ config, onExit }) 
     const nextRoundNumber = currentRound + 1;
     setCurrentRound(nextRoundNumber);
 
-    // Rotate player
-    const nextPlayerIdx = (activePlayerIndex + 1) % players.length;
-    setActivePlayerIndex(nextPlayerIdx);
+    // Safe turn rotation (never NaN when players.length === 0)
+    if (players.length > 0) {
+      setActivePlayerIndex((prev) => (prev + 1) % players.length);
+    }
 
-    // Advance progressive difficulty
     let activeCat = progressiveState.currentCategory;
     if (progressiveState.enabled) {
       const { newState, didLevelUp, newCategory } = advanceProgressiveRound(progressiveState, getPartyProgressionLadder(config));
@@ -228,17 +224,13 @@ export const PartyModeGame: React.FC<PartyModeGameProps> = ({ config, onExit }) 
       }
     }
 
-    // Pick next game (weighted to ensure variety)
-    const otherGames = config.selectedGames.filter(g => g !== activeGameId);
-    const nextGame = otherGames.length > 0
-      ? otherGames[Math.floor(Math.random() * otherGames.length)]
-      : config.selectedGames[0];
+    const otherGames = config.selectedGames.filter((g) => g !== activeGameId);
+    const nextGame = otherGames.length > 0 ? otherGames[Math.floor(Math.random() * otherGames.length)] : config.selectedGames[0];
     setActiveGameId(nextGame);
 
     const nextPrompt = pickPromptForGame(nextGame, progressiveState.enabled ? activeCat : undefined);
     setCurrentPrompt(nextPrompt);
 
-    // Save game session automatically after every completed card
     sessionService.saveActiveSession({
       mode: 'party',
       playMode,
@@ -250,28 +242,28 @@ export const PartyModeGame: React.FC<PartyModeGameProps> = ({ config, onExit }) 
       partyConfig: config,
     });
 
-    // Reset multiplier & timer
     setMultiplier(1);
     setTimerLeft(config.timerSeconds);
     setIsSecretMissionPeeking(false);
 
-    // Rare chance of Special Card trigger
-    if (config.enableSpecialCards !== false) {
-      const specialChance = getSpecialCardChance(config.specialCardFrequency || 'normal');
-      if (Math.random() < specialChance) {
-        const special = drawRandomSpecialCard();
-        setActiveSpecialCard(special);
-      }
-    } else if (config.enableMysteryCards && Math.random() < 0.15) {
-      const randomCard = MYSTERY_CARDS[Math.floor(Math.random() * MYSTERY_CARDS.length)];
-      setActiveMysteryCard(randomCard);
+    // Trigger Special Cards and Mystery Cards independently (Mystery Cards were previously dead code)
+    const specialEnabled = config.enableSpecialCards !== false && config.specialCardFrequency !== 'off';
+    const mysteryEnabled = !!config.enableMysteryCards;
+    const roll = Math.random();
+    const specialChance = specialEnabled ? getSpecialCardChance(config.specialCardFrequency || 'normal') : 0;
+    const mysteryChance = mysteryEnabled ? 0.14 : 0;
+
+    if (specialEnabled && roll < specialChance) {
+      setActiveSpecialCard(drawRandomSpecialCard());
+    } else if (mysteryEnabled && roll < specialChance + mysteryChance) {
+      setActiveMysteryCard(MYSTERY_CARDS[Math.floor(Math.random() * MYSTERY_CARDS.length)]);
     }
   };
 
   const handleSkipPrompt = () => {
     soundEffects.playCardFlip();
-    const nextPrompt = pickPromptForGame(activeGameId, currentPrompt?.category);
-    setCurrentPrompt(nextPrompt);
+    setSelectedChoice(null);
+    setCurrentPrompt(pickPromptForGame(activeGameId, currentPrompt?.category));
     setTimerLeft(config.timerSeconds);
   };
 
@@ -279,12 +271,38 @@ export const PartyModeGame: React.FC<PartyModeGameProps> = ({ config, onExit }) 
     soundEffects.playClick();
     setShowChaosWheel(true);
     const ach = achievementsService.unlock('chaos-magnet');
-    if (ach) setUnlockedAchievements(prev => [...prev, ach]);
+    if (ach) setUnlockedAchievements((prev) => [...prev, ach]);
   };
 
-  const activeMetadata = GAMES_CONFIG[activeGameId] || GAMES_CONFIG['truth-or-dare'];
-  const activeMission = assignedMissions[activePlayer];
+  const handleConfirmEndParty = () => {
+    setShowEndConfirm(false);
+    sessionService.clearActiveSession();
+    setShowPartyRecap(true);
+  };
+
+  const handlePlayAgain = () => {
+    setCurrentRound(1);
+    setActivePlayerIndex(0);
+    setSelectedChoice(null);
+    setMultiplier(1);
+    setTimerLeft(config.timerSeconds);
+    setProgressiveState(makeInitialProgressiveState());
+    setUnlockedAchievements([]);
+    const fresh: Record<string, number> = {};
+    players.forEach((p) => { fresh[p] = 0; });
+    setScores(fresh);
+    assignShuffledMissions();
+    const startGame = config.selectedGames[0] || 'truth-or-dare';
+    setActiveGameId(startGame);
+    setCurrentPrompt(pickPromptForGame(startGame));
+    setShowPartyRecap(false);
+  };
+
+  const originGameId = currentPrompt?.originGameId || activeGameId;
+  const activeMetadata = GAMES_CONFIG[originGameId] || GAMES_CONFIG[activeGameId] || GAMES_CONFIG['truth-or-dare'];
+  const activeMission = activePlayer && !completedMissions.has(activePlayer) ? assignedMissions[activePlayer] : undefined;
   const isLegendary = isPromptLegendary(currentPrompt);
+  const topScore = Object.entries(scores).sort((a, b) => b[1] - a[1])[0];
 
   if (awaitingAdultConfirmation) {
     return <AgeConfirmationModal isOpen onConfirm={confirmAge} onCancel={onExit} />;
@@ -296,271 +314,340 @@ export const PartyModeGame: React.FC<PartyModeGameProps> = ({ config, onExit }) 
         totalRounds={currentRound}
         scores={scores}
         unlockedAchievements={unlockedAchievements}
-        onPlayAgain={() => {
-          setCurrentRound(1);
-          setScores(() => {
-            const fresh: Record<string, number> = {};
-            players.forEach(p => { fresh[p] = 0; });
-            return fresh;
-          });
-          setShowPartyRecap(false);
-        }}
+        onPlayAgain={handlePlayAgain}
         onHome={onExit}
       />
     );
   }
 
   return (
-    <div className="w-full min-h-[calc(100dvh-5rem)] px-4 sm:px-8 xl:px-12 2xl:px-16 py-6 flex flex-col justify-between items-center gap-6 animate-fade-in select-none">
-      {/* Top Banner: Round Info & Game Mode */}
-      <div className="w-full flex items-center justify-between gap-3 pb-4 border-b border-white/[0.08]">
-        {/* Round Badge */}
-        <div className="flex items-center gap-2">
-          <span className="px-4 py-2 rounded-full text-xs sm:text-sm font-black uppercase tracking-wider bg-white/5 border border-white/10 text-white shadow-sm">
-            Round {currentRound} {config.roundCount !== 'endless' && `/ ${config.roundCount}`}
+    <div className="w-full max-w-[1600px] mx-auto min-h-[calc(100dvh-5rem)] px-4 sm:px-6 lg:px-8 py-5 flex flex-col justify-between items-center gap-5 select-none">
+      {/* Top Banner */}
+      <div className="w-full flex items-center justify-between gap-3 pb-3 border-b border-white/[0.08] flex-wrap">
+        <div className="flex items-center gap-2 flex-wrap">
+          <span className="px-3.5 py-1.5 rounded-full text-xs font-bold uppercase tracking-wider bg-white/10 border border-white/15 text-white tabular-nums">
+            Round {currentRound}{config.roundCount !== 'endless' ? ` / ${config.roundCount}` : ''}
           </span>
           {multiplier > 1 && (
-            <span className="px-3.5 py-1.5 rounded-full text-xs font-black uppercase bg-amber-500/20 border border-amber-500/40 text-amber-300 animate-pulse">
-              ⚡ {multiplier}x Points Active
+            <span className="px-3 py-1.5 rounded-full text-xs font-bold uppercase bg-amber-500/20 border border-amber-500/45 text-amber-200">
+              {multiplier}x Points
             </span>
           )}
-
-          {/* Progressive Tier Indicator */}
           {progressiveState.enabled && (
-            <div className="flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-black uppercase bg-gradient-to-r from-rose-950/50 to-pink-950/50 border border-rose-500/40 text-rose-300 shadow-sm">
-              <TrendingUp className="w-3.5 h-3.5 text-rose-400" />
-              <span>Tier: {progressiveState.currentCategory}</span>
-              <span className="text-[10px] text-zinc-400 font-semibold font-mono">
-                ({progressiveState.roundsCompletedAtTier}/{progressiveState.roundsPerLevel})
-              </span>
-            </div>
+            <span className="flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-bold bg-rose-950/60 border border-rose-500/40 text-rose-200 tabular-nums">
+              <TrendingUp className="w-3.5 h-3.5" />
+              {progressiveState.currentCategory} ({progressiveState.roundsCompletedAtTier}/{progressiveState.roundsPerLevel})
+            </span>
           )}
         </div>
 
-        {/* Live Score Leader Snippet */}
-        {config.enableScoring && (
-          <div className="hidden sm:flex items-center gap-2 px-4 py-2 rounded-full bg-black/60 border border-white/10 text-xs sm:text-sm text-zinc-300 shadow-md">
-            <Trophy className="w-4 h-4 text-amber-400" />
-            <span className="font-semibold truncate max-w-[150px]">
-              {Object.entries(scores).sort((a,b) => b[1] - a[1])[0]?.[0] || 'Nobody'}:
-            </span>
-            <span className="font-black text-white">
-              {Object.entries(scores).sort((a,b) => b[1] - a[1])[0]?.[1] || 0} pts
-            </span>
+        {config.enableScoring && topScore && (
+          <div className="hidden sm:flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-zinc-900 border border-white/15 text-xs text-zinc-200 tabular-nums">
+            <Trophy className="w-3.5 h-3.5 text-amber-400" />
+            <span className="font-semibold truncate max-w-[140px]">{topScore[0]}:</span>
+            <span className="font-extrabold text-white">{topScore[1]} pts</span>
           </div>
         )}
 
-        {/* End Party Button */}
         <button
-          onClick={() => setShowPartyRecap(true)}
-          className="text-xs sm:text-sm font-bold text-zinc-400 hover:text-white px-4 py-2 rounded-2xl border border-white/10 hover:border-white/20 transition-all cursor-pointer"
+          type="button"
+          onClick={() => setShowEndConfirm(true)}
+          className="text-xs font-bold text-zinc-300 hover:text-white px-4 py-2 rounded-xl border border-white/15 hover:border-white/30 transition-all cursor-pointer"
         >
           End Party
         </button>
       </div>
 
-      {/* Active Game & Player Header */}
+      {/* Active Game & Player */}
       <div className="w-full flex flex-col items-center text-center">
-        {/* Game Title with Accent Color */}
         <div
-          className="inline-flex items-center gap-2 px-5 py-2 rounded-full text-xs font-black uppercase tracking-widest border mb-3 transition-all"
+          className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full text-xs font-bold uppercase tracking-wider border mb-2"
           style={{
             borderColor: `${activeMetadata.themeColor}50`,
-            backgroundColor: `${activeMetadata.themeColor}15`,
+            backgroundColor: `${activeMetadata.themeColor}18`,
             color: activeMetadata.themeColor,
-            boxShadow: `0 0 20px ${activeMetadata.themeColor}30`,
           }}
         >
           <Sparkles className="w-3.5 h-3.5" />
-          <span>
-            {activeGameId === 'red-flag-green-flag' ? (
-              <>
-                <span className="text-red-500">Red Flag</span> / <span className="text-emerald-400">Green Flag</span>
-              </>
-            ) : (
-              activeMetadata.title
-            )}
-          </span>
+          <span>{activeMetadata.title}</span>
         </div>
 
-        {/* Active Player Spotlight or Group Challenge */}
-        {players.length > 0 && activePlayer ? (
-          <h2 className="text-2xl sm:text-4xl md:text-5xl font-black uppercase tracking-tight text-white">
-            It's <span style={{ color: activeMetadata.themeColor }}>{activePlayer}'s</span> Turn
-          </h2>
-        ) : (
-          <h2 className="text-2xl sm:text-4xl md:text-5xl font-black uppercase tracking-tight text-white">
-            <span style={{ color: activeMetadata.themeColor }}>Party</span> Challenge
-          </h2>
-        )}
+        <h2 className="text-2xl sm:text-4xl font-extrabold uppercase tracking-tight text-white">
+          {activePlayer ? (
+            <>
+              <span style={{ color: activeMetadata.themeColor }}>{activePlayer}&apos;s</span> Turn
+            </>
+          ) : (
+            <span style={{ color: activeMetadata.themeColor }}>Group Round</span>
+          )}
+        </h2>
       </div>
 
-      {/* Timer Bar (if enabled) */}
+      {/* Timer Bar */}
       {config.timerSeconds > 0 && (
         <div className="w-full max-w-md flex flex-col items-center gap-1.5">
-          <div className="w-full h-2 rounded-full bg-white/10 overflow-hidden relative">
+          <div className="w-full h-2.5 rounded-full bg-white/10 overflow-hidden">
             <div
-              className={`h-full transition-all duration-1000 ${
-                timerLeft <= 5 ? 'bg-rose-500 animate-pulse' : 'bg-gradient-to-r from-brand-pink to-brand-violet'
-              }`}
+              className={`h-full transition-all duration-1000 ${timerLeft <= 5 ? 'bg-rose-500' : 'bg-brand-pink'}`}
               style={{ width: `${(timerLeft / config.timerSeconds) * 100}%` }}
             />
           </div>
-          <div className="flex items-center justify-between w-full text-[11px] text-zinc-400 font-semibold px-1">
+          <div className="flex items-center justify-between w-full text-xs text-zinc-300 font-semibold tabular-nums">
             <span className="flex items-center gap-1">
-              <Clock className="w-3 h-3" />
-              {timerLeft}s remaining
+              <Clock className="w-3.5 h-3.5" />
+              {timerLeft}s
             </span>
             <button
+              type="button"
               onClick={() => setIsTimerPaused(!isTimerPaused)}
-              className="text-zinc-400 hover:text-white flex items-center gap-1"
+              className="text-zinc-200 hover:text-white flex items-center gap-1"
             >
-              {isTimerPaused ? <Play className="w-3 h-3 text-emerald-400" /> : <Pause className="w-3 h-3" />}
+              {isTimerPaused ? <Play className="w-3.5 h-3.5 text-emerald-400" /> : <Pause className="w-3.5 h-3.5" />}
               <span>{isTimerPaused ? 'Resume' : 'Pause'}</span>
             </button>
           </div>
         </div>
       )}
 
-      {/* Main Party Prompt Card */}
+      {/* Main Card with Game-Specific Interactive Controls */}
       <div
-        className={`w-full max-w-5xl xl:max-w-6xl min-h-[340px] sm:min-h-[480px] md:min-h-[560px] p-5 sm:p-12 md:p-16 lg:p-20 rounded-2xl sm:rounded-3xl flex flex-col justify-between items-center text-center relative overflow-hidden transition-all duration-300 my-auto ${
-          isLegendary
-            ? 'border-2 border-yellow-400 sm:border-yellow-300 shadow-[0_0_60px_rgba(250,204,21,0.65),inset_0_0_30px_rgba(250,204,21,0.2)] ring-2 ring-yellow-400/80 bg-gradient-to-b from-yellow-950/40 via-black/60 to-black/90'
-            : 'glass-panel border'
+        key={`${currentRound}-${currentPrompt?.id || 'none'}`}
+        className={`w-full max-w-5xl min-h-[320px] sm:min-h-[420px] p-6 sm:p-12 rounded-3xl glass-panel border flex flex-col justify-between items-center text-center card-deal ${
+          isLegendary ? 'border-2 border-yellow-400 ring-2 ring-yellow-400/60 bg-yellow-950/30' : ''
         }`}
-        style={
-          isLegendary
-            ? undefined
-            : {
-                borderColor: `${activeMetadata.themeColor}50`,
-                boxShadow: `0 15px 50px -15px ${activeMetadata.themeColor}40`,
-              }
-        }
+        style={isLegendary ? undefined : { borderColor: `${activeMetadata.themeColor}50` }}
       >
-        {/* Glow ambient background */}
-        <div
-          className={`absolute inset-0 rounded-2xl sm:rounded-3xl pointer-events-none ${
-            isLegendary
-              ? 'bg-gradient-to-b from-yellow-500/25 via-amber-500/15 to-transparent opacity-40'
-              : 'opacity-15 blur-3xl'
-          }`}
-          style={isLegendary ? undefined : { backgroundColor: activeMetadata.themeColor }}
-        />
+        <div className="flex items-center gap-2 flex-wrap justify-center">
+          {isLegendary && <LegendaryCardBadge title={currentPrompt?.legendaryTitle} />}
+          {currentPrompt?.type && (
+            <span className="px-3 py-1 rounded-full text-xs font-bold uppercase bg-white/10 border border-white/20 text-white">
+              {currentPrompt.type}
+            </span>
+          )}
+        </div>
 
-        {/* Legendary Card Badge */}
-        {isLegendary && (
-          <div className="mb-3 sm:mb-4">
-            <LegendaryCardBadge title={currentPrompt?.legendaryTitle} />
-          </div>
-        )}
-
-        <span className="text-[11px] sm:text-sm uppercase tracking-widest text-zinc-400 font-semibold">
-          {activeMetadata.tagline}
-        </span>
-
-        <p className="text-2xl sm:text-4xl md:text-5xl lg:text-6xl font-black text-white leading-tight my-5 sm:my-8 max-w-4xl tracking-tight">
-          {currentPrompt ? `"${currentPrompt.text}"` : 'This card was removed. Skip to another prompt.'}
+        <p className="text-2xl sm:text-4xl md:text-5xl font-extrabold text-white leading-snug my-5 max-w-4xl">
+          {currentPrompt ? `"${currentPrompt.text}"` : 'This card was removed. Skip to draw another.'}
         </p>
 
-        {/* Secret Mission Peek for Active Player */}
+        {/* Game-Specific Mechanics Inside Party Mode */}
+        <div className="w-full max-w-2xl">
+          {currentPrompt?.optionA && currentPrompt?.optionB && (
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 my-3">
+              <button
+                type="button"
+                onClick={() => {
+                  soundEffects.playVoteSubmit();
+                  setSelectedChoice('A');
+                }}
+                className={`p-4 rounded-2xl border text-sm font-bold ${
+                  selectedChoice === 'A' ? 'border-cyan-400 bg-cyan-950/60 text-cyan-100' : 'border-white/15 bg-black/40 text-zinc-100 hover:border-cyan-400/50'
+                }`}
+              >
+                A: {currentPrompt.optionA}
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  soundEffects.playVoteSubmit();
+                  setSelectedChoice('B');
+                }}
+                className={`p-4 rounded-2xl border text-sm font-bold ${
+                  selectedChoice === 'B' ? 'border-pink-400 bg-pink-950/60 text-pink-100' : 'border-white/15 bg-black/40 text-zinc-100 hover:border-pink-400/50'
+                }`}
+              >
+                B: {currentPrompt.optionB}
+              </button>
+            </div>
+          )}
+
+          {originGameId === 'hot-takes' && (
+            <div className="flex items-center justify-center gap-3 my-3">
+              <button
+                type="button"
+                onClick={() => {
+                  soundEffects.playVoteSubmit();
+                  setSelectedChoice('agree');
+                }}
+                className={`px-5 py-2.5 rounded-xl border text-xs sm:text-sm font-bold flex items-center gap-1.5 ${
+                  selectedChoice === 'agree' ? 'bg-emerald-600 border-emerald-400 text-white' : 'bg-emerald-950/40 border-emerald-500/40 text-emerald-200'
+                }`}
+              >
+                <ThumbsUp className="w-4 h-4" /> Agree
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  soundEffects.playVoteSubmit();
+                  setSelectedChoice('disagree');
+                }}
+                className={`px-5 py-2.5 rounded-xl border text-xs sm:text-sm font-bold flex items-center gap-1.5 ${
+                  selectedChoice === 'disagree' ? 'bg-red-600 border-red-400 text-white' : 'bg-red-950/40 border-red-500/40 text-red-200'
+                }`}
+              >
+                <ThumbsDown className="w-4 h-4" /> Disagree
+              </button>
+            </div>
+          )}
+
+          {originGameId === 'red-flag-green-flag' && (
+            <div className="flex flex-wrap items-center justify-center gap-2 my-3">
+              <button
+                type="button"
+                onClick={() => {
+                  soundEffects.playVoteSubmit();
+                  setSelectedChoice('red');
+                }}
+                className={`px-4 py-2.5 rounded-xl border text-xs font-bold flex items-center gap-1.5 ${
+                  selectedChoice === 'red' ? 'bg-red-600 border-red-400 text-white' : 'bg-red-950/40 border-red-500/40 text-red-200'
+                }`}
+              >
+                <Flag className="w-3.5 h-3.5 fill-current" /> Red Flag
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  soundEffects.playVoteSubmit();
+                  setSelectedChoice('green');
+                }}
+                className={`px-4 py-2.5 rounded-xl border text-xs font-bold flex items-center gap-1.5 ${
+                  selectedChoice === 'green' ? 'bg-emerald-600 border-emerald-400 text-white' : 'bg-emerald-950/40 border-emerald-500/40 text-emerald-200'
+                }`}
+              >
+                <Flag className="w-3.5 h-3.5 fill-current" /> Green Flag
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  soundEffects.playVoteSubmit();
+                  setSelectedChoice('depends');
+                }}
+                className={`px-4 py-2.5 rounded-xl border text-xs font-bold flex items-center gap-1.5 ${
+                  selectedChoice === 'depends' ? 'bg-amber-600 border-amber-400 text-white' : 'bg-amber-950/40 border-amber-500/40 text-amber-200'
+                }`}
+              >
+                <HelpCircle className="w-3.5 h-3.5" /> It Depends
+              </button>
+            </div>
+          )}
+
+          {currentPrompt?.forfeit && (
+            <div className="p-3 rounded-xl bg-amber-950/50 border border-amber-500/35 text-xs text-amber-100 font-semibold my-2">
+              Forfeit: {currentPrompt.forfeit}
+            </div>
+          )}
+
+          {currentPrompt?.discussionPrompt && (
+            <div className="p-3 rounded-xl bg-white/5 border border-white/10 text-xs text-zinc-200 my-2">
+              Discuss: {currentPrompt.discussionPrompt}
+            </div>
+          )}
+        </div>
+
+        {/* Secret Mission with real completion reward */}
         {activeMission && (
           <div className="my-2">
             {isSecretMissionPeeking ? (
-              <div className="p-3.5 sm:p-4 rounded-xl sm:rounded-2xl bg-teal-950/70 border border-teal-500/50 text-left animate-scale-in max-w-lg shadow-lg">
-                <span className="text-[11px] sm:text-xs font-black uppercase tracking-wider text-teal-400 block mb-1">
-                  🕵️ Your Private Secret Mission (+{activeMission.rewardPoints} pts):
+              <div className="p-4 rounded-2xl bg-teal-950/75 border border-teal-400/50 text-left animate-scale-in max-w-lg">
+                <span className="text-xs font-bold uppercase tracking-wider text-teal-300 block mb-1">
+                  Secret Mission (+{activeMission.rewardPoints} pts)
                 </span>
-                <p className="text-xs sm:text-sm text-zinc-200 font-medium">
-                  {activeMission.mission}
-                </p>
-                <button
-                  onClick={() => setIsSecretMissionPeeking(false)}
-                  className="mt-1.5 sm:mt-2 text-xs font-bold text-teal-300 underline cursor-pointer"
-                >
-                  Hide Secret Mission
-                </button>
+                <p className="text-sm text-white">{activeMission.mission}</p>
+                <div className="flex items-center gap-3 mt-3">
+                  <button
+                    type="button"
+                    onClick={handleCompleteSecretMission}
+                    className="px-3.5 py-1.5 rounded-lg bg-teal-500 hover:bg-teal-400 text-black font-bold text-xs"
+                  >
+                    Mark Completed (+{activeMission.rewardPoints})
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setIsSecretMissionPeeking(false)}
+                    className="text-xs font-semibold text-teal-200 underline"
+                  >
+                    Hide
+                  </button>
+                </div>
               </div>
             ) : (
               <button
+                type="button"
                 onClick={() => setIsSecretMissionPeeking(true)}
-                className="px-4 sm:px-5 py-1.5 sm:py-2 rounded-full border border-white/10 hover:border-teal-500/50 text-xs sm:text-sm font-semibold text-zinc-400 hover:text-teal-300 flex items-center gap-2 transition-all cursor-pointer shadow-sm"
+                className="px-4 py-2 rounded-full border border-white/15 hover:border-teal-400/60 text-xs font-semibold text-zinc-200 hover:text-teal-200 flex items-center gap-2 transition-all"
               >
-                <Eye className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
-                <span>Peek My Secret Mission</span>
+                <Eye className="w-3.5 h-3.5" />
+                <span>Peek Secret Mission</span>
               </button>
             )}
           </div>
         )}
 
-        {/* Card Rating Bar */}
         {currentPrompt && (
-          <div className="w-full mt-3 sm:mt-4">
+          <div className="w-full max-w-md mt-4">
             <CardRatingBar prompt={currentPrompt} />
           </div>
         )}
       </div>
 
-      {/* Main Party Gameplay Controls */}
-      <div className="w-full max-w-5xl flex flex-col items-center gap-3 sm:gap-4">
-        <div className="flex flex-wrap items-center justify-center gap-2.5 sm:gap-4 w-full">
-          {/* Skip / Reshuffle */}
+      {/* Controls */}
+      <div className="w-full max-w-5xl flex flex-col items-center gap-4">
+        <div className="flex flex-wrap items-center justify-center gap-3 w-full">
           <button
+            type="button"
             onClick={handleSkipPrompt}
-            className="flex-1 sm:flex-initial px-4 sm:px-6 py-3 sm:py-4 rounded-xl sm:rounded-2xl border border-white/15 text-zinc-300 hover:text-white font-bold text-xs sm:text-sm transition-all flex items-center justify-center gap-1.5 sm:gap-2 active:scale-95 cursor-pointer bg-white/[0.02] hover:bg-white/[0.08]"
+            className="px-5 py-3.5 rounded-2xl border border-white/15 bg-white/[0.04] hover:bg-white/[0.1] text-zinc-200 font-bold text-sm flex items-center gap-2"
           >
             <SkipForward className="w-4 h-4" />
             <span>Skip</span>
           </button>
 
-          {/* Chaos Wheel Trigger */}
           {config.enableChaosWheel && (
             <button
+              type="button"
               onClick={handleChaosWheelTrigger}
-              className="flex-1 sm:flex-initial px-4 sm:px-7 py-3 sm:py-4 rounded-xl sm:rounded-2xl bg-purple-900/40 border border-purple-500/50 hover:bg-purple-900/60 text-purple-200 font-black text-xs sm:text-sm shadow-neon-violet flex items-center justify-center gap-1.5 sm:gap-2.5 transition-all active:scale-95 cursor-pointer"
+              className="px-6 py-3.5 rounded-2xl bg-purple-900/50 border border-purple-500/55 hover:bg-purple-900/75 text-purple-100 font-bold text-sm flex items-center gap-2"
             >
-              <Disc3 className="w-4 h-4 text-purple-400" />
+              <Disc3 className="w-4 h-4 text-purple-300" />
               <span>Chaos Wheel</span>
             </button>
           )}
 
-          {/* Award Points & Next Round */}
-          {config.enableScoring ? (
+          {config.enableScoring && activePlayer ? (
             <button
+              type="button"
               onClick={() => handleNextRound(true)}
-              className="w-full sm:w-auto px-6 sm:px-10 py-3.5 sm:py-4 rounded-xl sm:rounded-2xl bg-gradient-to-r from-brand-pink via-purple-600 to-brand-violet hover:from-pink-500 hover:to-purple-500 text-white font-black text-xs sm:text-base shadow-neon-pink flex items-center justify-center gap-2 sm:gap-2.5 transition-all active:scale-95 cursor-pointer"
+              className="px-8 py-3.5 rounded-2xl bg-brand-pink hover:bg-pink-500 text-white font-extrabold text-sm sm:text-base shadow-neon-pink flex items-center gap-2 active:scale-95 transition-all"
             >
-              <Check className="w-4 h-4 sm:w-5 sm:h-5" />
+              <Check className="w-5 h-5" />
               <span>Complete (+{10 * multiplier} pts)</span>
-              <ArrowRight className="w-4 h-4 sm:w-5 sm:h-5 ml-1" />
+              <ArrowRight className="w-4 h-4" />
             </button>
           ) : (
             <button
+              type="button"
               onClick={() => handleNextRound(false)}
-              className="w-full sm:w-auto px-6 sm:px-10 py-3.5 sm:py-4 rounded-xl sm:rounded-2xl bg-gradient-to-r from-brand-pink via-purple-600 to-brand-violet hover:from-pink-500 hover:to-purple-500 text-white font-black text-xs sm:text-base shadow-neon-pink flex items-center justify-center gap-2 sm:gap-2.5 transition-all active:scale-95 cursor-pointer"
+              className="px-8 py-3.5 rounded-2xl bg-brand-pink hover:bg-pink-500 text-white font-extrabold text-sm sm:text-base shadow-neon-pink flex items-center gap-2 active:scale-95 transition-all"
             >
               <span>Next Round</span>
-              <ArrowRight className="w-4 h-4 sm:w-5 sm:h-5" />
+              <ArrowRight className="w-4 h-4" />
             </button>
           )}
         </div>
 
-        {/* Live Scoreboard Drawer (Horizontal Chips) */}
-        {config.enableScoring && (
-          <div className="w-full flex items-center justify-center gap-2 overflow-x-auto py-2 px-1">
+        {config.enableScoring && players.length > 0 && (
+          <div className="w-full flex items-center justify-center gap-2 overflow-x-auto py-1">
             {players.map((p, idx) => {
-              const isCurrent = idx === activePlayerIndex;
+              const isCurrent = idx === activePlayerIndex % players.length;
               return (
                 <div
                   key={p}
-                  className={`px-3.5 py-1.5 rounded-xl border text-xs flex items-center gap-2 shrink-0 transition-all ${
-                    isCurrent
-                      ? 'border-brand-pink/60 bg-brand-pink/20 text-white shadow-neon-pink/20'
-                      : 'border-white/5 bg-white/[0.02] text-zinc-400'
+                  className={`px-3.5 py-1.5 rounded-xl border text-xs flex items-center gap-2 shrink-0 tabular-nums ${
+                    isCurrent ? 'border-brand-pink/60 bg-brand-pink/20 text-white' : 'border-white/10 bg-white/[0.03] text-zinc-300'
                   }`}
                 >
-                  <span className="font-bold truncate">{p}</span>
-                  <span className="font-black text-pink-400">{scores[p] || 0}</span>
+                  <span className="font-bold">{p}</span>
+                  <span className="font-extrabold text-pink-300">{scores[p] || 0}</span>
                 </div>
               );
             })}
@@ -569,46 +656,61 @@ export const PartyModeGame: React.FC<PartyModeGameProps> = ({ config, onExit }) 
       </div>
 
       {/* Chaos Wheel Modal */}
-      {showChaosWheel && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/85 backdrop-blur-md animate-fade-in">
-          <ChaosWheel
-            isModal
-            onClose={() => setShowChaosWheel(false)}
-            onResultSelected={(result) => {
-              if (result.id === 'double-points') {
-                setMultiplier(2);
-              }
-            }}
-          />
-        </div>
-      )}
-
-      {/* Mystery Card Modal */}
-      {activeMysteryCard && (
-        <MysteryCardModal
-          card={activeMysteryCard}
-          onClose={() => setActiveMysteryCard(null)}
+      <Modal isOpen={showChaosWheel} onClose={() => setShowChaosWheel(false)} title="Chaos Wheel" maxWidthClass="max-w-lg" borderClass="border-purple-500/40">
+        <ChaosWheel
+          isModal
+          onClose={() => setShowChaosWheel(false)}
+          onResultSelected={(result) => {
+            if (result.id === 'double-points') setMultiplier(2);
+          }}
         />
+      </Modal>
+
+      {/* End Party Confirmation Modal */}
+      <Modal
+        isOpen={showEndConfirm}
+        onClose={() => setShowEndConfirm(false)}
+        title="End this party?"
+        description="Jump straight to the recap and final leaderboard."
+        maxWidthClass="max-w-sm"
+      >
+        <div className="flex gap-3">
+          <button
+            type="button"
+            onClick={() => setShowEndConfirm(false)}
+            className="flex-1 py-2.5 rounded-xl border border-white/15 text-zinc-200 text-sm font-semibold"
+          >
+            Keep Playing
+          </button>
+          <button
+            type="button"
+            onClick={handleConfirmEndParty}
+            className="flex-1 py-2.5 rounded-xl bg-brand-pink text-white text-sm font-bold shadow-neon-pink"
+          >
+            See Recap
+          </button>
+        </div>
+      </Modal>
+
+      {activeMysteryCard && (
+        <MysteryCardModal card={activeMysteryCard} onClose={() => setActiveMysteryCard(null)} />
       )}
 
-      {/* Special Card Overlay */}
       {activeSpecialCard && (
         <SpecialCardOverlay
           card={activeSpecialCard}
-          activePlayerName={activePlayer}
+          activePlayerName={activePlayer || undefined}
           onAccept={() => {
             soundEffects.playSuccess();
-            setScores(prev => ({
-              ...prev,
-              [activePlayer]: (prev[activePlayer] || 0) + activeSpecialCard.pointsAwarded,
-            }));
+            if (activePlayer) {
+              setScores((prev) => ({ ...prev, [activePlayer]: (prev[activePlayer] || 0) + activeSpecialCard.pointsAwarded }));
+            }
             setActiveSpecialCard(null);
           }}
           onSkip={() => setActiveSpecialCard(null)}
         />
       )}
 
-      {/* Progressive Level Up Modal */}
       {levelUpInfo && (
         <ProgressiveLevelUpModal
           isOpen={showLevelUpModal}
@@ -620,4 +722,3 @@ export const PartyModeGame: React.FC<PartyModeGameProps> = ({ config, onExit }) 
     </div>
   );
 };
-

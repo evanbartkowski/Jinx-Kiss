@@ -1,8 +1,9 @@
 import React, { useState } from 'react';
 import { MysteryCard } from '../../types/game';
 import { soundEffects } from '../../utils/audio';
-import { Sparkles, X, ShieldAlert, Award, Clock } from 'lucide-react';
-import confetti from 'canvas-confetti';
+import { fireConfetti } from '../../utils/confetti';
+import { Sparkles, ShieldAlert, Award, Clock } from 'lucide-react';
+import { Modal } from '../common/Modal';
 
 interface MysteryCardModalProps {
   card: MysteryCard;
@@ -16,7 +17,7 @@ export const MysteryCardModal: React.FC<MysteryCardModalProps> = ({ card, onClos
     if (!isFlipped) {
       setIsFlipped(true);
       soundEffects.playMystery();
-      confetti({
+      fireConfetti({
         particleCount: 40,
         spread: 60,
         origin: { y: 0.5 },
@@ -31,101 +32,56 @@ export const MysteryCardModal: React.FC<MysteryCardModalProps> = ({ card, onClos
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/85 backdrop-blur-md animate-fade-in">
-      <div className="w-full max-w-sm flex flex-col items-center">
-        {/* The Card */}
-        <div
-          onClick={handleFlip}
-          className={`w-full min-h-[380px] rounded-3xl p-8 flex flex-col justify-between items-center text-center cursor-pointer transition-all duration-500 relative select-none border ${
-            isFlipped
-              ? 'bg-gradient-to-b from-[#180b2a] to-[#0a0515] border-purple-500/60 shadow-[0_0_60px_rgba(168,85,247,0.35)] scale-100'
-              : 'bg-gradient-to-b from-[#0f0c1b] to-[#050505] border-purple-500/30 hover:border-purple-400 shadow-[0_0_30px_rgba(168,85,247,0.2)] hover:scale-105'
-          }`}
-        >
-          {/* Subtle Ambient Shift */}
-          <div className="absolute inset-0 rounded-3xl bg-gradient-to-tr from-pink-500/10 via-purple-500/15 to-transparent pointer-events-none" />
-
-          {/* Close button */}
+    <Modal isOpen onClose={onClose} title={isFlipped ? card.title : 'Mystery Card'} maxWidthClass="max-w-sm" borderClass="border-purple-500/40">
+      <div className="flex flex-col items-center text-center">
+        {!isFlipped ? (
           <button
-            onClick={(e) => {
-              e.stopPropagation();
-              onClose();
-            }}
-            className="absolute top-4 right-4 p-1.5 rounded-full text-zinc-400 hover:text-white border border-white/10 z-10"
+            type="button"
+            onClick={handleFlip}
+            className="w-full min-h-[260px] rounded-2xl p-6 flex flex-col items-center justify-center bg-[#120b21] border border-purple-500/40 hover:border-purple-400 transition-all hover:scale-[1.01] cursor-pointer"
           >
-            <X className="w-4 h-4" />
+            <div className="w-16 h-16 rounded-2xl bg-purple-500/20 border border-purple-400/50 flex items-center justify-center text-purple-300 mb-5">
+              <Sparkles className="w-8 h-8" />
+            </div>
+            <p className="text-sm text-zinc-200 mb-5">A rare event just dropped into your party.</p>
+            <span className="px-5 py-2.5 rounded-xl bg-brand-violet text-white text-xs font-bold shadow-neon-violet">
+              Tap to Reveal
+            </span>
           </button>
-
-          {!isFlipped ? (
-            /* Card Front (Mystery Backing) */
-            <div className="flex flex-col items-center justify-center my-auto">
-              <div className="w-20 h-20 rounded-2xl bg-purple-500/15 border border-purple-500/40 flex items-center justify-center text-purple-400 mb-6 shadow-neon-violet/30 animate-pulse-slow">
-                <Sparkles className="w-10 h-10" />
-              </div>
-
-              <span className="text-xs font-black uppercase tracking-widest text-purple-400 mb-2">
-                A Rare Event Has Occurred
-              </span>
-
-              <h3 className="text-2xl font-black text-white mb-4 uppercase tracking-wider">
-                Mystery Card
-              </h3>
-
-              <span className="px-5 py-2.5 rounded-xl bg-purple-950/60 border border-purple-500/40 text-purple-300 text-xs font-bold shadow-neon-violet">
-                Tap To Reveal Secrets
-              </span>
+        ) : (
+          <div className="w-full flex flex-col items-center animate-scale-in">
+            <div className="w-12 h-12 rounded-xl bg-purple-500/20 border border-purple-500/50 flex items-center justify-center text-purple-300 mb-4">
+              {card.type === 'bonus' ? <Award className="w-6 h-6" /> : <ShieldAlert className="w-6 h-6" />}
             </div>
-          ) : (
-            /* Card Revealed Content */
-            <div className="flex flex-col items-center justify-between h-full w-full animate-scale-in">
-              <div className="flex flex-col items-center">
-                <div className="w-12 h-12 rounded-xl bg-purple-500/20 border border-purple-500/50 flex items-center justify-center text-purple-300 mb-3 shadow-neon-violet/30">
-                  {card.type === 'bonus' ? <Award className="w-6 h-6" /> : <ShieldAlert className="w-6 h-6" />}
-                </div>
 
-                <span className="text-[10px] font-black uppercase tracking-widest text-purple-400 block mb-1">
-                  Active Party Event
+            <p className="text-sm sm:text-base text-zinc-200 leading-relaxed mb-5">
+              {card.description}
+            </p>
+
+            <div className="w-full flex items-center justify-center gap-3 mb-6">
+              {card.durationRounds && (
+                <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/10 border border-white/15 text-xs text-zinc-200 font-semibold">
+                  <Clock className="w-3.5 h-3.5 text-purple-300" />
+                  Lasts {card.durationRounds} round{card.durationRounds > 1 ? 's' : ''}
                 </span>
-
-                <h3 className="text-xl sm:text-2xl font-black text-white uppercase tracking-wide mb-3">
-                  {card.title}
-                </h3>
-
-                <p className="text-sm text-zinc-200 leading-relaxed font-medium">
-                  {card.description}
-                </p>
-              </div>
-
-              {/* Badges */}
-              <div className="w-full flex items-center justify-center gap-3 my-4">
-                {card.durationRounds && (
-                  <span className="inline-flex items-center gap-1 px-3 py-1 rounded-full bg-white/5 border border-white/10 text-xs text-zinc-300 font-semibold">
-                    <Clock className="w-3.5 h-3.5 text-purple-400" />
-                    Lasts {card.durationRounds} round{card.durationRounds > 1 ? 's' : ''}
-                  </span>
-                )}
-                {card.points && (
-                  <span className="inline-flex items-center gap-1 px-3 py-1 rounded-full bg-purple-950/60 border border-purple-500/40 text-xs text-purple-300 font-bold">
-                    +{card.points} pts
-                  </span>
-                )}
-              </div>
-
-              <button
-                onClick={handleAcknowledge}
-                className="w-full py-3 rounded-2xl bg-gradient-to-r from-purple-600 to-pink-600 hover:from-purple-500 hover:to-pink-500 text-white font-black text-xs uppercase tracking-wider shadow-neon-violet active:scale-95 transition-all"
-              >
-                Acknowledge Event
-              </button>
+              )}
+              {card.points && (
+                <span className="inline-flex items-center gap-1 px-3 py-1 rounded-full bg-purple-950/70 border border-purple-400/40 text-xs text-purple-200 font-bold">
+                  +{card.points} pts
+                </span>
+              )}
             </div>
-          )}
 
-          <div className="text-[10px] font-semibold text-zinc-500 tracking-wider uppercase mt-4">
-            Jinx Kiss Chaos Vault
+            <button
+              type="button"
+              onClick={handleAcknowledge}
+              className="w-full py-3 rounded-2xl bg-brand-violet hover:bg-purple-500 text-white font-extrabold text-sm shadow-neon-violet active:scale-95 transition-all"
+            >
+              Got It
+            </button>
           </div>
-        </div>
+        )}
       </div>
-    </div>
+    </Modal>
   );
 };
-

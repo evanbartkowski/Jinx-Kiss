@@ -34,17 +34,17 @@ const BASE_ONLINE_CONFESSIONS_PROMPTS: PromptItem[] = [
   { id: 'on-cnf-cpl-9', gameId: 'confessions', category: 'couples', playMode: 'online', text: "What song in your playlist reminds you so powerfully of me that you have to pause whatever you're doing?", confessionStarter: "That song always makes me ache for you because..." },
   { id: 'on-cnf-cpl-10', gameId: 'confessions', category: 'couples', playMode: 'online', text: "What is the sweetest thing you have ever written about me in your private journal or notes app?", confessionStarter: "I wrote in my notes that you are..." },
   { id: 'on-cnf-cpl-11', gameId: 'confessions', category: 'couples', playMode: 'online', text: "Have you ever stayed awake on call just watching me sleep because you felt so peaceful?", confessionStarter: "I watched you sleep on webcam and thought..." },
-  { id: 'on-cnf-18-6', gameId: 'confessions', category: '18+', playMode: 'online', text: "What is an adult fantasy you have that you have never confessed to any partner in real life?", confessionStarter: "My deepest unconfessed fantasy is..." },
+  { id: 'on-cnf-18-6', gameId: 'confessions', category: 'spicy', playMode: 'online', text: "What is an adult fantasy you have that you have never confessed to any partner in real life?", confessionStarter: "My deepest unconfessed fantasy is..." },
 
   // ==========================================
   // SPICY (Sensual, explicit erotic confessions)
   // ==========================================
-  { id: 'on-cnf-spicy-1', gameId: 'confessions', category: "18+", playMode: 'online', text: "What is the dirtiest thing someone has ever said to you over a voice call or phone that made you weak in the knees?", confessionStarter: "The hottest thing whispered into my ear was..." },
-  { id: 'on-cnf-spicy-2', gameId: 'confessions', category: "18+", playMode: 'online', text: "Describe what you do when you get turned on late at night while on a video or voice call.", confessionStarter: "When I get turned on late at night on call, I..." },
-  { id: 'on-cnf-spicy-10', gameId: 'confessions', category: "18+", playMode: 'online', text: "What is the most sensitive erotic spot on your body that you touch when listening to dirty audio?", confessionStarter: "I find myself touching my..." },
-  { id: 'on-cnf-kids-11', gameId: 'confessions', category: 'kids', playMode: 'online', text: "What is the messiest thing you ever spilled near your computer that you wiped up before anyone noticed?", confessionStarter: "I accidentally spilled..." },
-  { id: 'on-cnf-kids-12', gameId: 'confessions', category: 'kids', playMode: 'online', text: "What is a funny dance you do when you open a super lucky pack in a video game?", confessionStarter: "My lucky victory dance looks like..." },
-  { id: 'on-cnf-kids-13', gameId: 'confessions', category: 'kids', playMode: 'online', text: "If you had a robot butler, what silly chore would you order it to do every single morning?", confessionStarter: "I would make my robot butler..." }
+  { id: 'on-cnf-spicy-1', gameId: 'confessions', category: "spicy", playMode: 'online', text: "What is the dirtiest thing someone has ever said to you over a voice call or phone that made you weak in the knees?", confessionStarter: "The hottest thing whispered into my ear was..." },
+  { id: 'on-cnf-spicy-2', gameId: 'confessions', category: "spicy", playMode: 'online', text: "Describe what you do when you get turned on late at night while on a video or voice call.", confessionStarter: "When I get turned on late at night on call, I..." },
+  { id: 'on-cnf-spicy-10', gameId: 'confessions', category: "spicy", playMode: 'online', text: "What is the most sensitive erotic spot on your body that you touch when listening to dirty audio?", confessionStarter: "I find myself touching my..." },
+  { id: 'on-cnf-kids-11', gameId: 'confessions', category: 'easy', playMode: 'online', text: "What is the messiest thing you ever spilled near your computer that you wiped up before anyone noticed?", confessionStarter: "I accidentally spilled..." },
+  { id: 'on-cnf-kids-12', gameId: 'confessions', category: 'easy', playMode: 'online', text: "What is a funny dance you do when you open a super lucky pack in a video game?", confessionStarter: "My lucky victory dance looks like..." },
+  { id: 'on-cnf-kids-13', gameId: 'confessions', category: 'easy', playMode: 'online', text: "If you had a robot butler, what silly chore would you order it to do every single morning?", confessionStarter: "I would make my robot butler..." }
 ];
 
 

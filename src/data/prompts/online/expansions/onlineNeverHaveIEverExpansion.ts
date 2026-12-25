@@ -212,84 +212,84 @@ export const ONLINE_NEVER_HAVE_I_EVER_EXPANSION: PromptItem[] = [
   {
     "id": "on-nhie-18+-e1",
     "gameId": "never-have-i-ever",
-    "category": "18+",
+    "category": "spicy",
     "playMode": "online",
     "text": "Never have I ever had a one-night stand with someone I met through an online game or app."
   },
   {
     "id": "on-nhie-18+-e2",
     "gameId": "never-have-i-ever",
-    "category": "18+",
+    "category": "spicy",
     "playMode": "online",
     "text": "Never have I ever taken a spicy photo that I knew was extremely dangerous to keep on my phone."
   },
   {
     "id": "on-nhie-18+-e3",
     "gameId": "never-have-i-ever",
-    "category": "18+",
+    "category": "spicy",
     "playMode": "online",
     "text": "Never have I ever snuck out of someone's apartment at 6 AM to avoid having morning small talk."
   },
   {
     "id": "on-nhie-18+-e10",
     "gameId": "never-have-i-ever",
-    "category": "18+",
+    "category": "spicy",
     "playMode": "online",
     "text": "Never have I ever sent a suggestive voice note whispering what I wanted to do when we met."
   },
   {
     "id": "on-nhie-18+-e12",
     "gameId": "never-have-i-ever",
-    "category": "18+",
+    "category": "spicy",
     "playMode": "online",
     "text": "Never have I ever woken up after a party with zero memory of how I got back into my bed."
   },
   {
     "id": "on-nhie-18+-e17",
     "gameId": "never-have-i-ever",
-    "category": "18+",
+    "category": "spicy",
     "playMode": "online",
     "text": "Never have I ever engaged in phone sex or spicy video calls that lasted longer than two hours."
   },
   {
     "id": "on-nhie-18+-e18",
     "gameId": "never-have-i-ever",
-    "category": "18+",
+    "category": "spicy",
     "playMode": "online",
     "text": "Never have I ever had a partner tell me a wild bedroom fantasy that left me completely stunned."
   },
   {
     "id": "on-nhie-18+-e23",
     "gameId": "never-have-i-ever",
-    "category": "18+",
+    "category": "spicy",
     "playMode": "online",
     "text": "Never have I ever had someone leave a visible mark on my neck that I had to hide with clothing."
   },
   {
     "id": "on-nhie-18+-e24",
     "gameId": "never-have-i-ever",
-    "category": "18+",
+    "category": "spicy",
     "playMode": "online",
     "text": "Never have I ever had an intimate dream about a coworker that made meetings awkward the next day."
   },
   {
     "id": "on-nhie-18+-e26",
     "gameId": "never-have-i-ever",
-    "category": "18+",
+    "category": "spicy",
     "playMode": "online",
     "text": "Never have I ever had a spicy encounter on a beach that ended with sand in terrible places."
   },
   {
     "id": "on-nhie-18+-e27",
     "gameId": "never-have-i-ever",
-    "category": "18+",
+    "category": "spicy",
     "playMode": "online",
     "text": "Never have I ever had an adult partner make a hilarious sound in bed that made me bite my lip."
   },
   {
     "id": "on-nhie-18+-e29",
     "gameId": "never-have-i-ever",
-    "category": "18+",
+    "category": "spicy",
     "playMode": "online",
     "text": "Never have I ever used a dating app purely for free meals or drinks with zero intent to date."
   },
@@ -303,70 +303,70 @@ export const ONLINE_NEVER_HAVE_I_EVER_EXPANSION: PromptItem[] = [
   {
     "id": "on-nhie-kids-e1",
     "gameId": "never-have-i-ever",
-    "category": "kids",
+    "category": "easy",
     "playMode": "online",
     "text": "Never have I ever built an epic blanket fort in the living room that took over the whole couch."
   },
   {
     "id": "on-nhie-kids-e13",
     "gameId": "never-have-i-ever",
-    "category": "kids",
+    "category": "easy",
     "playMode": "online",
     "text": "Never have I ever tried to whistle with a blade of grass between my thumbs at the park."
   },
   {
     "id": "on-nhie-kids-e14",
     "gameId": "never-have-i-ever",
-    "category": "kids",
+    "category": "easy",
     "playMode": "online",
     "text": "Never have I ever blown a bubble so big with bubblegum that it popped all over my face."
   },
   {
     "id": "on-nhie-kids-e15",
     "gameId": "never-have-i-ever",
-    "category": "kids",
+    "category": "easy",
     "playMode": "online",
     "text": "Never have I ever tried to dig a giant hole in the backyard to reach the other side of Earth."
   },
   {
     "id": "on-nhie-kids-e21",
     "gameId": "never-have-i-ever",
-    "category": "kids",
+    "category": "easy",
     "playMode": "online",
     "text": "Never have I ever drawn a secret treasure map with burned edges and an 'X' marks the spot."
   },
   {
     "id": "on-nhie-kids-e24",
     "gameId": "never-have-i-ever",
-    "category": "kids",
+    "category": "easy",
     "playMode": "online",
     "text": "Never have I ever tried to teach my dog or cat how to do a high-five or funny trick."
   },
   {
     "id": "on-nhie-kids-e27",
     "gameId": "never-have-i-ever",
-    "category": "kids",
+    "category": "easy",
     "playMode": "online",
     "text": "Never have I ever pretended my bed was a pirate ship sailing across stormy ocean waters."
   },
   {
     "id": "on-nhie-kids-e31",
     "gameId": "never-have-i-ever",
-    "category": "kids",
+    "category": "easy",
     "playMode": "online",
     "text": "Never have I ever pretended to be a dinosaur and roared as loudly as I could in the woods."
   },
   {
     "id": "on-nhie-kids-e32",
     "gameId": "never-have-i-ever",
-    "category": "kids",
+    "category": "easy",
     "playMode": "online",
     "text": "Never have I ever tried to do a cartwheel in the grass and ended up tumbling into a roll."
   },
   {
     "id": "on-nhie-kids-e35",
     "gameId": "never-have-i-ever",
-    "category": "kids",
+    "category": "easy",
     "playMode": "online",
     "text": "Never have I ever built a huge snowman with a carrot nose and button eyes in the winter."
   }

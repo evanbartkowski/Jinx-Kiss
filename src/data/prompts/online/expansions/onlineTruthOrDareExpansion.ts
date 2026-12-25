@@ -553,7 +553,7 @@ export const ONLINE_TRUTH_OR_DARE_EXPANSION: PromptItem[] = [
   {
     "id": "on-tod-18+-e-t12",
     "gameId": "truth-or-dare",
-    "category": "18+",
+    "category": "spicy",
     "playMode": "online",
     "type": "truth",
     "text": "Have you ever lied about your sexual history, body count, or experience to look more or less experienced?"
@@ -561,7 +561,7 @@ export const ONLINE_TRUTH_OR_DARE_EXPANSION: PromptItem[] = [
   {
     "id": "on-tod-18+-e-t14",
     "gameId": "truth-or-dare",
-    "category": "18+",
+    "category": "spicy",
     "playMode": "online",
     "type": "truth",
     "text": "Have you ever had an intense romantic or sexual dream about a friend or acquaintance you shouldn't have?"
@@ -569,7 +569,7 @@ export const ONLINE_TRUTH_OR_DARE_EXPANSION: PromptItem[] = [
   {
     "id": "on-tod-18+-e-t16",
     "gameId": "truth-or-dare",
-    "category": "18+",
+    "category": "spicy",
     "playMode": "online",
     "type": "truth",
     "text": "Have you ever used dating apps solely for free meals, entertainment, or validation with zero interest in dating?"
@@ -577,7 +577,7 @@ export const ONLINE_TRUTH_OR_DARE_EXPANSION: PromptItem[] = [
   {
     "id": "on-tod-18+-e-t18",
     "gameId": "truth-or-dare",
-    "category": "18+",
+    "category": "spicy",
     "playMode": "online",
     "type": "truth",
     "text": "Have you ever been walked in on during an intimate adult moment by a roommate, family member, or pet?"
@@ -585,7 +585,7 @@ export const ONLINE_TRUTH_OR_DARE_EXPANSION: PromptItem[] = [
   {
     "id": "on-tod-18+-e-t39",
     "gameId": "truth-or-dare",
-    "category": "18+",
+    "category": "spicy",
     "playMode": "online",
     "type": "truth",
     "text": "What is the craziest excuse you ever used to leave someone's bedroom in the middle of the night?"
@@ -593,7 +593,7 @@ export const ONLINE_TRUTH_OR_DARE_EXPANSION: PromptItem[] = [
   {
     "id": "on-tod-18+-e-t42",
     "gameId": "truth-or-dare",
-    "category": "18+",
+    "category": "spicy",
     "playMode": "online",
     "type": "truth",
     "text": "Have you ever walked out of a date within the first 15 minutes because the vibe was so horrifying?"
@@ -601,7 +601,7 @@ export const ONLINE_TRUTH_OR_DARE_EXPANSION: PromptItem[] = [
   {
     "id": "on-tod-18+-e-d11",
     "gameId": "truth-or-dare",
-    "category": "18+",
+    "category": "spicy",
     "playMode": "online",
     "type": "dare",
     "text": "Let the group vote on whether your dating history is more of a romantic comedy or a psychological thriller."
@@ -609,7 +609,7 @@ export const ONLINE_TRUTH_OR_DARE_EXPANSION: PromptItem[] = [
   {
     "id": "on-tod-18+-e-d12",
     "gameId": "truth-or-dare",
-    "category": "18+",
+    "category": "spicy",
     "playMode": "online",
     "type": "dare",
     "text": "Show the group the last alcoholic beverage or party item currently in your fridge or cabinet on cam."
@@ -617,7 +617,7 @@ export const ONLINE_TRUTH_OR_DARE_EXPANSION: PromptItem[] = [
   {
     "id": "on-tod-18+-e-d23",
     "gameId": "truth-or-dare",
-    "category": "18+",
+    "category": "spicy",
     "playMode": "online",
     "type": "dare",
     "text": "Do a dramatic reenactment of how you look when you wake up hungover on a Sunday morning on camera."
@@ -625,7 +625,7 @@ export const ONLINE_TRUTH_OR_DARE_EXPANSION: PromptItem[] = [
   {
     "id": "on-tod-18+-e-d26",
     "gameId": "truth-or-dare",
-    "category": "18+",
+    "category": "spicy",
     "playMode": "online",
     "type": "dare",
     "text": "Send a message to a friend asking 'Is it too late to make terrible life choices tonight?' and show reply."
@@ -633,7 +633,7 @@ export const ONLINE_TRUTH_OR_DARE_EXPANSION: PromptItem[] = [
   {
     "id": "on-tod-18+-e-d29",
     "gameId": "truth-or-dare",
-    "category": "18+",
+    "category": "spicy",
     "playMode": "online",
     "type": "dare",
     "text": "Hold up your drink to the camera and give a toast to all the mistakes that made you who you are today."
@@ -649,7 +649,7 @@ export const ONLINE_TRUTH_OR_DARE_EXPANSION: PromptItem[] = [
   {
     "id": "on-tod-spicy-e-t43",
     "gameId": "truth-or-dare",
-    "category": "18+",
+    "category": "spicy",
     "playMode": "online",
     "type": "truth",
     "text": "What is an unexpected non-sexual thing that turns you on in a partner (like rolling sleeves, driving, etc.)?"
@@ -665,7 +665,7 @@ export const ONLINE_TRUTH_OR_DARE_EXPANSION: PromptItem[] = [
   {
     "id": "on-tod-kids-e-t34",
     "gameId": "truth-or-dare",
-    "category": "kids",
+    "category": "easy",
     "playMode": "online",
     "type": "truth",
     "text": "If you could shrink down to the size of an ant for an hour, what would you explore?"

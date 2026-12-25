@@ -1,5 +1,7 @@
-import { describe, it, expect } from 'vitest';
+import { describe, it, expect, vi } from 'vitest';
 import { ALL_DEFAULT_PROMPTS, getDefaultPromptsForGame } from '../data/prompts';
+
+vi.mock('../config/firebase', () => ({ app: undefined, auth: undefined, db: undefined }));
 import { GAMES_CONFIG } from '../data/gamesConfig';
 import { votingService } from '../services/votingService';
 import { CHAOS_WHEEL_SEGMENTS } from '../data/chaosWheel';
@@ -42,23 +44,23 @@ describe('Twelve Playable Games & Category Filtering', () => {
     });
   });
 
-  it('strictly excludes 18+ and spicy content from Kids mode', () => {
+  it('strictly excludes Spicy (18+) and Extreme content from Easy mode', () => {
     allGameIds.forEach(id => {
-      const kidsPrompts = getDefaultPromptsForGame(id, 'kids');
-      kidsPrompts.forEach(p => {
-        expect(p.category).toBe('kids');
-        expect(p.category).not.toBe('18+');
+      const easyPrompts = getDefaultPromptsForGame(id, 'easy');
+      easyPrompts.forEach(p => {
+        expect(p.category).toBe('easy');
         expect(p.category).not.toBe('spicy');
+        expect(p.category).not.toBe('extreme');
       });
     });
   });
 
-  it('strictly isolates 18+ prompts when 18+ category is selected', () => {
+  it('strictly isolates Spicy (18+) prompts when Spicy category is selected', () => {
     allGameIds.forEach(id => {
-      const maturePrompts = getDefaultPromptsForGame(id, '18+');
+      const maturePrompts = getDefaultPromptsForGame(id, 'spicy');
       maturePrompts.forEach(p => {
-        expect(p.category).toBe('18+');
-        expect(p.category).not.toBe('kids');
+        expect(p.category).toBe('spicy');
+        expect(p.category).not.toBe('easy');
       });
     });
   });

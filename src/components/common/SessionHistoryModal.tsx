@@ -3,9 +3,9 @@ import { sessionService, GameSession } from '../../services/sessionService';
 import { useAuth } from '../../context/AuthContext';
 import { useToast } from '../../context/ToastContext';
 import { soundEffects } from '../../utils/audio';
+import { Modal } from './Modal';
 import {
   History,
-  X,
   Play,
   RotateCcw,
   Trash2,
@@ -15,7 +15,6 @@ import {
   Calendar,
   Users,
   Flame,
-  Award,
 } from 'lucide-react';
 
 interface SessionHistoryModalProps {
@@ -51,11 +50,9 @@ export const SessionHistoryModal: React.FC<SessionHistoryModalProps> = ({
 
   useEffect(() => {
     if (isOpen) {
-      loadSessions();
+      void loadSessions();
     }
   }, [isOpen, currentUser?.uid]);
-
-  if (!isOpen) return null;
 
   const handleStartRename = (s: GameSession) => {
     setEditingId(s.id);
@@ -66,7 +63,7 @@ export const SessionHistoryModal: React.FC<SessionHistoryModalProps> = ({
     if (!editName.trim()) return;
     soundEffects.playClick();
     await sessionService.renameSession(id, editName.trim());
-    setSessions(prev => prev.map(s => s.id === id ? { ...s, name: editName.trim() } : s));
+    setSessions((prev) => prev.map((s) => (s.id === id ? { ...s, name: editName.trim() } : s)));
     setEditingId(null);
     showToast('Session renamed', 'success');
   };
@@ -74,14 +71,14 @@ export const SessionHistoryModal: React.FC<SessionHistoryModalProps> = ({
   const handleToggleArchive = async (id: string) => {
     soundEffects.playClick();
     await sessionService.toggleArchiveSession(id);
-    setSessions(prev => prev.map(s => s.id === id ? { ...s, isArchived: !s.isArchived } : s));
+    setSessions((prev) => prev.map((s) => (s.id === id ? { ...s, isArchived: !s.isArchived } : s)));
     showToast('Session status updated', 'info');
   };
 
   const handleDelete = async (id: string) => {
     soundEffects.playClick();
     await sessionService.deleteSession(id);
-    setSessions(prev => prev.filter(s => s.id !== id));
+    setSessions((prev) => prev.filter((s) => s.id !== id));
     showToast('Session deleted', 'info');
   };
 
@@ -98,154 +95,137 @@ export const SessionHistoryModal: React.FC<SessionHistoryModalProps> = ({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/85 backdrop-blur-md animate-fade-in">
-      <div className="w-full max-w-2xl rounded-3xl glass-panel border border-brand-pink/40 p-6 sm:p-8 relative shadow-neon-pink/20 max-h-[90vh] flex flex-col justify-between">
-        <button
-          onClick={onClose}
-          className="absolute top-5 right-5 text-zinc-400 hover:text-white transition-colors cursor-pointer"
-        >
-          <X className="w-5 h-5" />
-        </button>
-
-        {/* Modal Header */}
-        <div className="flex items-center justify-between pb-4 border-b border-white/10 pr-8">
-          <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-2xl bg-brand-pink/20 border border-brand-pink/40 flex items-center justify-center text-brand-pink">
-              <History className="w-5 h-5" />
-            </div>
-            <div>
-              <h3 className="text-xl font-black uppercase text-white tracking-wide">
-                Session History & Saved Games
-              </h3>
-              <p className="text-xs text-zinc-400">
-                Pick up where you left off with zero repeated cards
-              </p>
-            </div>
+    <Modal
+      isOpen={isOpen}
+      onClose={onClose}
+      title="Session History & Saved Games"
+      description="Pick up where you left off without repeating cards."
+      maxWidthClass="max-w-2xl"
+      borderClass="border-brand-pink/40"
+    >
+      <div className="space-y-3 max-h-[50vh] overflow-y-auto pr-1 py-1">
+        {isLoading ? (
+          <div className="text-center py-12 text-zinc-300 text-xs">Loading session history…</div>
+        ) : sessions.length === 0 ? (
+          <div className="text-center py-12 text-zinc-300 text-xs">
+            <History className="w-8 h-8 mx-auto mb-2 opacity-50 text-brand-pink" />
+            <p className="font-bold text-white text-sm mb-1">No saved sessions yet</p>
+            <p>Your game sessions auto-save here as you play.</p>
           </div>
-        </div>
-
-        {/* Session List */}
-        <div className="flex-1 overflow-y-auto py-4 space-y-3.5 my-2 max-h-[50vh] pr-1">
-          {isLoading ? (
-            <div className="text-center py-12 text-zinc-400 text-xs">
-              Loading session history...
-            </div>
-          ) : sessions.length === 0 ? (
-            <div className="text-center py-12 text-zinc-400 text-xs">
-              <History className="w-8 h-8 mx-auto mb-2 opacity-40 text-brand-pink" />
-              <p className="font-bold text-white text-sm mb-1">No saved sessions yet</p>
-              <p>Your game sessions will automatically save here after each card!</p>
-            </div>
-          ) : (
-            sessions.map((s) => (
-              <div
-                key={s.id}
-                className={`p-4 rounded-2xl border transition-all ${
-                  s.isArchived
-                    ? 'bg-white/[0.01] border-white/5 opacity-60'
-                    : 'bg-white/[0.03] border-white/10 hover:border-brand-pink/40'
-                }`}
-              >
-                <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
-                  <div className="flex-1 truncate">
-                    {editingId === s.id ? (
-                      <div className="flex items-center gap-2 mb-1">
-                        <input
-                          type="text"
-                          value={editName}
-                          onChange={(e) => setEditName(e.target.value)}
-                          className="bg-black/60 border border-brand-pink/50 rounded-xl px-3 py-1 text-xs text-white"
-                          autoFocus
-                        />
-                        <button
-                          onClick={() => handleSaveRename(s.id)}
-                          className="p-1 rounded-lg bg-brand-pink text-white"
-                        >
-                          <Check className="w-3.5 h-3.5" />
-                        </button>
-                      </div>
-                    ) : (
-                      <div className="flex items-center gap-2 mb-1">
-                        <span className="text-sm font-black text-white truncate">
-                          {s.name}
-                        </span>
-                        <button
-                          onClick={() => handleStartRename(s)}
-                          className="text-zinc-500 hover:text-white p-0.5"
-                          title="Rename"
-                        >
-                          <Edit2 className="w-3 h-3" />
-                        </button>
-                      </div>
-                    )}
-
-                    <div className="flex items-center gap-3 text-xs text-zinc-400 flex-wrap">
-                      <span className="flex items-center gap-1 font-semibold text-brand-pink">
-                        <Flame className="w-3.5 h-3.5" />
-                        {s.gameId} ({s.category})
-                      </span>
-                      <span className="flex items-center gap-1">
-                        <Calendar className="w-3 h-3" />
-                        Round {s.currentRound}
-                      </span>
-                      {s.players.length > 0 && (
-                        <span className="flex items-center gap-1">
-                          <Users className="w-3 h-3" />
-                          {s.players.length} Players
-                        </span>
-                      )}
+        ) : (
+          sessions.map((s) => (
+            <div
+              key={s.id}
+              className={`p-4 rounded-2xl border transition-all ${
+                s.isArchived
+                  ? 'bg-white/[0.02] border-white/5 opacity-65'
+                  : 'bg-white/[0.04] border-white/10 hover:border-brand-pink/40'
+              }`}
+            >
+              <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
+                <div className="flex-1 min-w-0">
+                  {editingId === s.id ? (
+                    <div className="flex items-center gap-2 mb-1">
+                      <input
+                        type="text"
+                        aria-label="Rename session"
+                        value={editName}
+                        onChange={(e) => setEditName(e.target.value)}
+                        onKeyDown={(e) => {
+                          if (e.key === 'Enter') void handleSaveRename(s.id);
+                        }}
+                        className="bg-black/60 border border-brand-pink/60 rounded-xl px-3 py-1 text-xs text-white"
+                        autoFocus
+                      />
+                      <button
+                        type="button"
+                        onClick={() => handleSaveRename(s.id)}
+                        aria-label="Save session name"
+                        className="p-1.5 rounded-lg bg-brand-pink text-white"
+                      >
+                        <Check className="w-3.5 h-3.5" />
+                      </button>
                     </div>
-                  </div>
+                  ) : (
+                    <div className="flex items-center gap-2 mb-1">
+                      <span className="text-sm font-bold text-white truncate">{s.name}</span>
+                      <button
+                        type="button"
+                        onClick={() => handleStartRename(s)}
+                        className="text-zinc-400 hover:text-white p-1 rounded"
+                        aria-label={`Rename ${s.name}`}
+                      >
+                        <Edit2 className="w-3.5 h-3.5" />
+                      </button>
+                    </div>
+                  )}
 
-                  {/* Actions */}
-                  <div className="flex items-center gap-2 shrink-0">
-                    <button
-                      onClick={() => handleResume(s)}
-                      className="px-4 py-2 rounded-xl bg-gradient-to-r from-brand-pink to-brand-violet hover:from-pink-500 hover:to-purple-500 text-white font-bold text-xs shadow-neon-pink flex items-center gap-1.5 transition-all active:scale-95 cursor-pointer"
-                    >
-                      <Play className="w-3.5 h-3.5 fill-white" />
-                      <span>Resume</span>
-                    </button>
-
-                    <button
-                      onClick={() => handleToggleArchive(s.id)}
-                      className="p-2 rounded-xl border border-white/10 hover:border-white/30 text-zinc-400 hover:text-white transition-colors cursor-pointer"
-                      title={s.isArchived ? 'Unarchive' : 'Archive'}
-                    >
-                      <Archive className="w-3.5 h-3.5" />
-                    </button>
-
-                    <button
-                      onClick={() => handleDelete(s.id)}
-                      className="p-2 rounded-xl border border-white/10 hover:border-rose-500/40 text-zinc-400 hover:text-rose-400 transition-colors cursor-pointer"
-                      title="Delete Session"
-                    >
-                      <Trash2 className="w-3.5 h-3.5" />
-                    </button>
+                  <div className="flex items-center gap-3 text-xs text-zinc-300 flex-wrap">
+                    <span className="flex items-center gap-1 font-semibold text-pink-300">
+                      <Flame className="w-3.5 h-3.5" />
+                      {s.gameId} ({s.category})
+                    </span>
+                    <span className="flex items-center gap-1 tabular-nums">
+                      <Calendar className="w-3 h-3" />
+                      Round {s.currentRound}
+                    </span>
+                    {s.players.length > 0 && (
+                      <span className="flex items-center gap-1 tabular-nums">
+                        <Users className="w-3 h-3" />
+                        {s.players.length} Players
+                      </span>
+                    )}
                   </div>
                 </div>
+
+                <div className="flex items-center gap-2 shrink-0">
+                  <button
+                    type="button"
+                    onClick={() => handleResume(s)}
+                    className="px-4 py-2 rounded-xl bg-brand-pink hover:bg-pink-500 text-white font-bold text-xs shadow-neon-pink flex items-center gap-1.5 transition-all active:scale-95"
+                  >
+                    <Play className="w-3.5 h-3.5 fill-white" />
+                    <span>Resume</span>
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={() => handleToggleArchive(s.id)}
+                    className="p-2 rounded-xl border border-white/15 hover:border-white/30 text-zinc-300 hover:text-white transition-colors"
+                    aria-label={s.isArchived ? `Unarchive ${s.name}` : `Archive ${s.name}`}
+                  >
+                    <Archive className="w-3.5 h-3.5" />
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={() => handleDelete(s.id)}
+                    className="p-2 rounded-xl border border-white/15 hover:border-rose-500/40 text-zinc-300 hover:text-rose-400 transition-colors"
+                    aria-label={`Delete ${s.name}`}
+                  >
+                    <Trash2 className="w-3.5 h-3.5" />
+                  </button>
+                </div>
               </div>
-            ))
-          )}
-        </div>
-
-        {/* Footer info & Reset card history button */}
-        <div className="pt-4 border-t border-white/10 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs">
-          <span className="text-zinc-500 text-[11px]">
-            Card deduplication ensures no prompt repeats until all cards are drawn.
-          </span>
-
-          <button
-            onClick={handleResetCardHistory}
-            className="px-3.5 py-1.5 rounded-xl border border-white/10 hover:border-amber-500/40 text-zinc-400 hover:text-amber-300 text-xs font-semibold flex items-center gap-1.5 transition-all cursor-pointer"
-            title="Reset history to allow all cards to be played again"
-          >
-            <RotateCcw className="w-3 h-3" />
-            <span>Reset Deck Progress</span>
-          </button>
-        </div>
+            </div>
+          ))
+        )}
       </div>
-    </div>
+
+      <div className="pt-4 mt-4 border-t border-white/10 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs">
+        <span className="text-zinc-300">
+          Seen cards are tracked so prompts do not repeat until exhausted.
+        </span>
+
+        <button
+          type="button"
+          onClick={handleResetCardHistory}
+          className="px-3.5 py-2 rounded-xl border border-white/15 hover:border-amber-500/50 text-zinc-200 hover:text-amber-200 text-xs font-semibold flex items-center gap-1.5 transition-all shrink-0"
+        >
+          <RotateCcw className="w-3.5 h-3.5" />
+          <span>Reset Deck Progress</span>
+        </button>
+      </div>
+    </Modal>
   );
 };
-

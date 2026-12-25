@@ -1,59 +1,59 @@
 import { GameId } from '../types/game';
 import { GAMES_CONFIG } from '../data/gamesConfig';
 import { AppView } from '../App';
+import { SITE_URL, BRAND_NAME } from '../config/site';
 
 export function updatePageSEO(view: AppView, gameId?: GameId) {
-  let title = 'JinxKiss - Ultimate Online Party Card Games | Truth or Dare, Never Have I Ever & More';
-  let description = 'Play JinxKiss: 12 free online & in-person party card games with friends. Truth or Dare, Never Have I Ever, Would You Rather, Point and Drink, and live multiplayer rooms.';
+  let title = `${BRAND_NAME} - Ultimate Online Party Card Games | Truth or Dare, Never Have I Ever & More`;
+  let description = `Play ${BRAND_NAME}: 12 free online and in-person party card games with friends. Truth or Dare, Never Have I Ever, Would You Rather, Point and Drink, and live multiplayer rooms.`;
   let path = '';
+  let robots = 'index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1';
 
   if (view === 'game' && gameId && GAMES_CONFIG[gameId]) {
     const game = GAMES_CONFIG[gameId];
-    title = `${game.title} - JinxKiss Party Game | Play Online & In-Person`;
-    description = `${game.description} Play ${game.title} online or in-person with friends across Easy, Medium, Extreme, Unhinged, Couples, and 18+ categories.`;
+    title = `${game.title} - ${BRAND_NAME} Party Game | Play Online & In-Person`;
+    description = `${game.description} Play ${game.title} online or in person across Easy (kid friendly), Medium, Couples, Spicy (18+), and Extreme difficulties.`;
     path = `game/${gameId}`;
   } else if (view === 'multiplayer') {
-    title = 'Party Rooms - Realtime Multiplayer Party Games Online | JinxKiss';
-    description = 'Join or host a realtime multiplayer party room on JinxKiss. Play party card games with friends over Zoom, Discord, or FaceTime using 5-digit room codes.';
+    title = `Party Rooms - Realtime Multiplayer Party Games | ${BRAND_NAME}`;
+    description = `Join or host a realtime multiplayer party room on ${BRAND_NAME}. Play party card games across phones, Discord, Zoom, or FaceTime with a 5-character room code.`;
     path = 'rooms';
   } else if (view === 'party-setup' || view === 'party-game') {
-    title = 'Party Mode - Ultimate Custom Party Card Game Experience | JinxKiss';
-    description = 'Customize player names, turn timers, drinking penalties, and curate categories for the ultimate group party game night.';
+    title = `Party Mode - Multi-Game Party Engine | ${BRAND_NAME}`;
+    description = 'Customize player names, turn timers, progressive ramping, and game categories for an unforgettable group game night.';
     path = 'party';
-  } else if (view === 'my-decks' || view === 'create-deck' || view === 'edit-deck') {
-    title = 'Custom Decks & Community Cards - Create Your Own Party Game | JinxKiss';
-    description = 'Browse, create, and share custom party card decks with unique truths, dares, dilemmas, and callouts on JinxKiss.';
+  } else if (view === 'create-deck') {
+    title = `Create Custom Deck | ${BRAND_NAME}`;
+    description = `Build and share custom party card decks with inside jokes, truths, dares, and dilemmas on ${BRAND_NAME}.`;
+    path = 'create-deck';
+  } else if (view === 'my-decks' || view === 'edit-deck') {
+    title = `Custom Decks & Community Cards | ${BRAND_NAME}`;
+    description = `Browse, edit, and play custom party card decks on ${BRAND_NAME}.`;
     path = 'my-decks';
   } else if (view === 'profile') {
-    title = 'Player Profile & Game Stats | JinxKiss';
-    description = 'View your JinxKiss game history, voting records, created decks, and achievements.';
+    title = `Player Profile & Stats | ${BRAND_NAME}`;
+    description = `View your ${BRAND_NAME} achievements, favorites, decks, and saved sessions.`;
     path = 'profile';
+    robots = 'noindex, nofollow';
+  } else if (view === 'admin') {
+    title = `Admin Dashboard | ${BRAND_NAME}`;
+    description = 'Administration console.';
+    path = 'admin';
+    robots = 'noindex, nofollow';
   }
 
-  // Update Document Title
+  const canonicalUrl = path ? `${SITE_URL}/${path}` : `${SITE_URL}/`;
   document.title = title;
 
-  // Update Meta Description
-  const metaDesc = document.querySelector('meta[name="description"]');
-  if (metaDesc) {
-    metaDesc.setAttribute('content', description);
-  }
+  const setMeta = (selector: string, attr: string, value: string) => {
+    const el = document.querySelector(selector);
+    if (el) el.setAttribute(attr, value);
+  };
 
-  // Update Open Graph Tags
-  const ogTitle = document.querySelector('meta[property="og:title"]');
-  if (ogTitle) ogTitle.setAttribute('content', title);
-
-  const ogDesc = document.querySelector('meta[property="og:description"]');
-  if (ogDesc) ogDesc.setAttribute('content', description);
-
-  const ogUrl = document.querySelector('meta[property="og:url"]');
-  if (ogUrl) {
-    ogUrl.setAttribute('content', path ? `https://jinxkiss-cfbaf.web.app/#/${path}` : 'https://jinxkiss-cfbaf.web.app/');
-  }
-
-  // Update Canonical Link
-  let canonical = document.querySelector('link[rel="canonical"]');
-  if (canonical) {
-    canonical.setAttribute('href', path ? `https://jinxkiss-cfbaf.web.app/${path}` : 'https://jinxkiss-cfbaf.web.app/');
-  }
+  setMeta('meta[name="description"]', 'content', description);
+  setMeta('meta[name="robots"]', 'content', robots);
+  setMeta('meta[property="og:title"]', 'content', title);
+  setMeta('meta[property="og:description"]', 'content', description);
+  setMeta('meta[property="og:url"]', 'content', canonicalUrl);
+  setMeta('link[rel="canonical"]', 'href', canonicalUrl);
 }

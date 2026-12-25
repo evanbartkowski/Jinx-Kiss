@@ -5,7 +5,7 @@ import { GAMES_CONFIG, CATEGORY_LABELS } from '../../data/gamesConfig';
 import { deckService } from '../../services/deckService';
 import { useGameSettings } from '../../context/GameSettingsContext';
 import { DeckCard } from './DeckCard';
-import { Sparkles, Search, Filter, Globe, Users } from 'lucide-react';
+import { Sparkles, Search, Globe } from 'lucide-react';
 
 interface CommunityDecksSectionProps {
   onPlayDeck: (deck: CustomDeck) => void;
@@ -78,14 +78,15 @@ export const CommunityDecksSection: React.FC<CommunityDecksSectionProps> = ({ on
         {/* Search & Filter Bar */}
         <div className="flex flex-wrap items-center gap-2.5 w-full md:w-auto">
           {/* Search Input */}
-          <div className="relative flex-1 sm:w-56">
-            <Search className="w-3.5 h-3.5 text-zinc-500 absolute left-3 top-1/2 -translate-y-1/2" />
+          <div className="relative flex-1 min-w-[200px] sm:w-64">
+            <Search className="w-3.5 h-3.5 text-zinc-400 absolute left-3 top-1/2 -translate-y-1/2" />
             <input
               type="text"
+              aria-label="Search community decks"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder="Search decks or creators..."
-              className="w-full bg-zinc-900/80 border border-white/10 rounded-xl pl-8 pr-3 py-2 text-xs text-white placeholder-zinc-500 focus:outline-none focus:border-brand-pink"
+              className="w-full bg-zinc-900 border border-white/15 rounded-xl pl-8 pr-3 py-2 text-xs text-white placeholder-zinc-400"
             />
           </div>
 
@@ -109,8 +110,8 @@ export const CommunityDecksSection: React.FC<CommunityDecksSectionProps> = ({ on
             onChange={(e) => setSelectedCategoryFilter(e.target.value as any)}
             className="bg-zinc-900/80 border border-white/10 rounded-xl px-3 py-2 text-xs text-zinc-300 focus:outline-none focus:border-brand-pink"
           >
-            <option value="all">All Modes</option>
-            {(['kids', 'easy', 'medium', 'extreme', 'unhinged', 'couples', 'spicy', '18+'] as GameCategory[]).map((mode) => (
+            <option value="all">All Difficulties</option>
+            {(['easy', 'medium', 'couples', 'spicy', 'extreme'] as GameCategory[]).map((mode) => (
               <option key={mode} value={mode}>
                 {CATEGORY_LABELS[mode]?.label || mode}
               </option>

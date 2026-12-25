@@ -27,10 +27,10 @@ const BASE_ONLINE_MOST_LIKELY_TO_PROMPTS: PromptItem[] = [
   { id: 'on-mlt-ext-12', gameId: 'most-likely-to', category: 'extreme', playMode: 'online', text: "Who is most likely to have an ongoing feud with an online stranger that they take deadly seriously?" },
   { id: 'on-mlt-cpl-6', gameId: 'most-likely-to', category: 'couples', playMode: 'online', text: "Who is most likely to send a spontaneous 3-minute voice note singing an acoustic song to their partner?" },
   { id: 'on-mlt-cpl-11', gameId: 'most-likely-to', category: 'couples', playMode: 'online', text: "Who remembers the exact anniversary of the first Discord call or text message?" },
-  { id: 'on-mlt-18-2', gameId: 'most-likely-to', category: '18+', playMode: 'online', text: "Who is most likely to have hooked up with someone they originally met in a gaming Discord server?" },
-  { id: 'on-mlt-kids-5', gameId: 'most-likely-to', category: 'kids', playMode: 'online', text: "Who is most likely to build a secret treehouse or blanket fort inside their room?" },
-  { id: 'on-mlt-kids-9', gameId: 'most-likely-to', category: 'kids', playMode: 'online', text: "Who is most likely to get so excited about winning a Roblox game that they bounce on their bed?" },
-  { id: 'on-mlt-kids-12', gameId: 'most-likely-to', category: 'kids', playMode: 'online', text: "Who is most likely to try and teach their dog or cat how to play the computer keyboard?" }
+  { id: 'on-mlt-18-2', gameId: 'most-likely-to', category: 'spicy', playMode: 'online', text: "Who is most likely to have hooked up with someone they originally met in a gaming Discord server?" },
+  { id: 'on-mlt-kids-5', gameId: 'most-likely-to', category: 'easy', playMode: 'online', text: "Who is most likely to build a secret treehouse or blanket fort inside their room?" },
+  { id: 'on-mlt-kids-9', gameId: 'most-likely-to', category: 'easy', playMode: 'online', text: "Who is most likely to get so excited about winning a Roblox game that they bounce on their bed?" },
+  { id: 'on-mlt-kids-12', gameId: 'most-likely-to', category: 'easy', playMode: 'online', text: "Who is most likely to try and teach their dog or cat how to play the computer keyboard?" }
 ];
 
 
