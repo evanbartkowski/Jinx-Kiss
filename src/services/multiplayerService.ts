@@ -41,6 +41,8 @@ export interface MultiplayerRoom {
   currentPrompt: PromptItem | null;
   currentRound: number;
   revealResults: boolean;
+  todPhase?: 'choosing' | 'active';
+  todChoice?: 'truth' | 'dare' | 'double-dare' | null;
   timerEndsAt?: number | null;
   config: PartyModeConfig;
   createdAt: number;
@@ -361,6 +363,8 @@ export const multiplayerService = {
       currentPrompt: firstPrompt,
       currentRound: 1,
       revealResults: false,
+      todPhase: 'active',
+      todChoice: null,
       timerEndsAt,
       updatedAt: Date.now(),
     };
@@ -373,6 +377,109 @@ export const multiplayerService = {
     try {
       if (db) {
         await updateDoc(doc(db, 'rooms', cleanCode), updates);
+      }
+    } catch {
+      // fallback
+    }
+  },
+
+  async startTruthOrDareChoice(roomCode: string, roundNum: number): Promise<void> {
+    const cleanCode = roomCode.trim().toUpperCase();
+    const pMap = fallbackPlayers.get(cleanCode);
+    if (pMap) {
+      pMap.forEach((p) => {
+        p.currentVote = null;
+        p.currentAnswer = null;
+        p.hasSubmitted = false;
+      });
+      notifyFallbackPlayers(cleanCode);
+    }
+
+    const updates: Partial<MultiplayerRoom> = {
+      status: 'playing',
+      currentGameId: 'truth-or-dare',
+      currentPrompt: null,
+      currentRound: roundNum,
+      revealResults: false,
+      todPhase: 'choosing',
+      todChoice: null,
+      timerEndsAt: null,
+      updatedAt: Date.now(),
+    };
+
+    if (fallbackRooms.has(cleanCode)) {
+      Object.assign(fallbackRooms.get(cleanCode)!, updates);
+      notifyFallbackRoom(cleanCode);
+    }
+
+    try {
+      if (db) {
+        await updateDoc(doc(db, 'rooms', cleanCode), updates);
+        if (pMap) {
+          await Promise.all(
+            Array.from(pMap.keys()).map((pid) =>
+              updateDoc(doc(db, 'rooms', cleanCode, 'players', pid), {
+                currentVote: null,
+                currentAnswer: null,
+                hasSubmitted: false,
+              }).catch(() => {})
+            )
+          );
+        }
+      }
+    } catch {
+      // fallback
+    }
+  },
+
+  async activateTruthOrDarePrompt(
+    roomCode: string,
+    choice: 'truth' | 'dare' | 'double-dare',
+    prompt: PromptItem,
+    timerSeconds = 30
+  ): Promise<void> {
+    const cleanCode = roomCode.trim().toUpperCase();
+    const timerEndsAt = timerSeconds > 0 ? Date.now() + timerSeconds * 1000 : null;
+    const pMap = fallbackPlayers.get(cleanCode);
+    if (pMap) {
+      pMap.forEach((p) => {
+        p.currentVote = null;
+        p.currentAnswer = null;
+        p.hasSubmitted = false;
+      });
+      notifyFallbackPlayers(cleanCode);
+    }
+
+    const updates: Partial<MultiplayerRoom> = {
+      status: 'playing',
+      currentGameId: 'truth-or-dare',
+      currentPrompt: prompt,
+      todPhase: 'active',
+      todChoice: choice,
+      revealResults: false,
+      timerEndsAt,
+      updatedAt: Date.now(),
+    };
+
+    if (fallbackRooms.has(cleanCode)) {
+      Object.assign(fallbackRooms.get(cleanCode)!, updates);
+      notifyFallbackRoom(cleanCode);
+    }
+
+    try {
+      if (db) {
+        await updateDoc(doc(db, 'rooms', cleanCode), updates);
+        if (pMap) {
+          await Promise.all(
+            Array.from(pMap.keys()).map((pid) =>
+              updateDoc(doc(db, 'rooms', cleanCode, 'players', pid), {
+                currentVote: null,
+                currentAnswer: null,
+                hasSubmitted: false,
+              }).catch(() => {})
+            )
+          );
+        }
       }
     } catch {
       // fallback
@@ -464,6 +571,8 @@ export const multiplayerService = {
       room.currentPrompt = nextPrompt;
       room.currentRound = nextRoundNum;
       room.revealResults = false;
+      room.todPhase = 'active';
+      room.todChoice = null;
       room.timerEndsAt = timerEndsAt;
       notifyFallbackRoom(cleanCode);
     }
@@ -475,6 +584,8 @@ export const multiplayerService = {
           currentPrompt: nextPrompt,
           currentRound: nextRoundNum,
           revealResults: false,
+          todPhase: 'active',
+          todChoice: null,
           timerEndsAt,
           updatedAt: Date.now(),
         });

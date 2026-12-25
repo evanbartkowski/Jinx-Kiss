@@ -224,6 +224,17 @@
   animation: cardDeal 0.28s cubic-bezier(0.16, 1, 0.3, 1) both;
 }
 
+/* Crisp 3D flip reveal for Truth or Dare cards */
+@keyframes cardFlipIn {
+  0% { opacity: 0; transform: perspective(1100px) rotateY(-18deg) translate3d(0, 10px, 0) scale(0.97); }
+  100% { opacity: 1; transform: perspective(1100px) rotateY(0deg) translate3d(0, 0, 0) scale(1); }
+}
+
+.card-flip-in {
+  transform-origin: center center;
+  animation: cardFlipIn 0.34s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
 /* Gentle hover lift for level-up badges */
 @keyframes floatGentle {
   0%, 100% { transform: translateY(0); }
@@ -279,6 +290,7 @@
   }
 
   .card-deal,
+  .card-flip-in,
   .animate-fade-in,
   .animate-scale-in {
     animation: none !important;

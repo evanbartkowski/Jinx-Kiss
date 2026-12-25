@@ -39,6 +39,8 @@ import {
 } from 'lucide-react';
 import { useLivePrompt } from '../hooks/useLivePrompt';
 import { AdminPromptControls } from '../components/admin/AdminPromptControls';
+import { formatPromptText, getDynamicPromptFontClass } from '../utils/promptTemplates';
+import { Flame, Zap, AlertTriangle } from 'lucide-react';
 
 interface MultiplayerRoomPageProps {
   initialRoomCode?: string;
@@ -220,8 +222,12 @@ export const MultiplayerRoomPage: React.FC<MultiplayerRoomPageProps> = ({
     await multiplayerService.updateRoomConfig(roomCode, { categories: next, contentBoundary: boundary });
   };
 
-  const pickFreshPrompt = (gameId: GameId, cfg: PartyModeConfig, mode: PlayMode) => {
-    const pool = getPartyPromptPool(gameId, { ...cfg, playMode: mode });
+  const pickFreshPrompt = (gameId: GameId, cfg: PartyModeConfig, mode: PlayMode, todType?: 'truth' | 'dare') => {
+    let pool = getPartyPromptPool(gameId, { ...cfg, playMode: mode });
+    if (gameId === 'truth-or-dare' && todType) {
+      const typed = pool.filter((p) => p.type === todType);
+      if (typed.length > 0) pool = typed;
+    }
     const unseen = pool.filter((p) => !seenPromptIdsRef.current.has(p.id));
     const source = unseen.length > 0 ? unseen : pool;
     const chosen = source[Math.floor(Math.random() * source.length)];
@@ -234,6 +240,10 @@ export const MultiplayerRoomPage: React.FC<MultiplayerRoomPageProps> = ({
     soundEffects.playSuccess();
     const currentMode = room.playMode || playMode || 'in-person';
     const firstGameId = room.config.selectedGames[0] || 'truth-or-dare';
+    if (firstGameId === 'truth-or-dare') {
+      await multiplayerService.startTruthOrDareChoice(roomCode, 1);
+      return;
+    }
     const firstPrompt = pickFreshPrompt(firstGameId, room.config, currentMode);
     if (!firstPrompt) {
       showToast('No cards match the selected categories.', 'error');
@@ -248,12 +258,50 @@ export const MultiplayerRoomPage: React.FC<MultiplayerRoomPageProps> = ({
     const currentMode = room.playMode || playMode || 'in-person';
     const games = room.config.selectedGames.filter((g) => g !== 'chaos-mix');
     const nextGame = games[Math.floor(Math.random() * games.length)] || 'truth-or-dare';
+    if (nextGame === 'truth-or-dare') {
+      await multiplayerService.startTruthOrDareChoice(roomCode, room.currentRound + 1);
+      return;
+    }
     const nextPrompt = pickFreshPrompt(nextGame, room.config, currentMode);
     if (!nextPrompt) {
       showToast('No cards match the room categories.', 'error');
       return;
     }
     await multiplayerService.nextRound(roomCode, nextGame, nextPrompt, room.currentRound + 1, room.config.timerSeconds || 0);
+  };
+
+  const handleActivateTodChoice = async (overrideChoice?: 'truth' | 'dare' | 'double-dare') => {
+    if (!isHost || !room) return;
+    const currentMode = room.playMode || playMode || 'in-person';
+    let chosen: 'truth' | 'dare' | 'double-dare';
+    if (overrideChoice) {
+      chosen = overrideChoice;
+    } else {
+      const tally: Record<'truth' | 'dare' | 'double-dare', number> = { truth: 0, dare: 0, 'double-dare': 0 };
+      players.forEach((p) => {
+        if (p.currentVote === 'Truth') tally.truth += 1;
+        else if (p.currentVote === 'Dare') tally.dare += 1;
+        else if (p.currentVote === 'Double Dare') tally['double-dare'] += 1;
+      });
+      const maxVotes = Math.max(tally.truth, tally.dare, tally['double-dare']);
+      const winners = (Object.keys(tally) as ('truth' | 'dare' | 'double-dare')[]).filter((k) => tally[k] === maxVotes);
+      chosen = winners[Math.floor(Math.random() * winners.length)] || 'dare';
+    }
+    const targetType = chosen === 'truth' ? 'truth' : 'dare';
+    const prompt = pickFreshPrompt('truth-or-dare', room.config, currentMode, targetType);
+    if (!prompt) {
+      showToast('No Truth or Dare cards match the room categories.', 'error');
+      return;
+    }
+    soundEffects.playCardFlip();
+    await multiplayerService.activateTruthOrDarePrompt(roomCode, chosen, prompt, room.config.timerSeconds || 0);
+  };
+
+  const handleAwardOutcomePoints = async (targetId: string, delta: number) => {
+    if (!isHost) return;
+    if (delta > 0) soundEffects.playSuccess();
+    else soundEffects.playBuzzer();
+    await multiplayerService.awardPoints(roomCode, targetId, delta);
   };
 
   const handleReveal = async () => {
@@ -640,15 +688,66 @@ export const MultiplayerRoomPage: React.FC<MultiplayerRoomPageProps> = ({
       </div>
 
       {/* Main Card */}
+      {(() => {
+        const isTodChoosing = activeGameId === 'truth-or-dare' && room.todPhase === 'choosing';
+        const formattedPrompt = currentPrompt
+          ? formatPromptText(currentPrompt.text, {
+              players: players.map((p) => p.name),
+              activePlayer: players[(room.currentRound - 1) % Math.max(players.length, 1)]?.name || null,
+              playMode: room.playMode || playMode,
+              seed: `${room.currentRound}-${currentPrompt.id}`,
+            })
+          : '';
+        const promptFontClass = getDynamicPromptFontClass(formattedPrompt, 'hero');
+        const activeTurnPlayer = players.length > 0 ? players[(room.currentRound - 1) % players.length] : null;
+        return (
       <div
-        className="w-full min-h-[300px] sm:min-h-[360px] p-6 sm:p-12 rounded-3xl glass-panel border text-center flex flex-col justify-between items-center card-deal"
+        className="w-full min-h-[280px] sm:min-h-[350px] p-6 sm:p-12 rounded-3xl glass-panel border text-center flex flex-col justify-between items-center card-flip-in"
         style={{ borderColor: `${activeMetadata.themeColor}50` }}
       >
-        <p className="text-2xl sm:text-4xl font-extrabold text-white leading-snug my-5 max-w-4xl">
-          {currentPrompt ? `"${currentPrompt.text}"` : 'Waiting for next round…'}
-        </p>
-
-        {currentPrompt && <AdminPromptControls prompt={currentPrompt} />}
+        {isTodChoosing ? (
+          <div className="my-4 space-y-3">
+            <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-brand-pink/20 border border-brand-pink/50 text-pink-200 text-xs font-bold uppercase">
+              <Sparkles className="w-3.5 h-3.5" /> Room Vote
+            </span>
+            <h3 className="text-2xl sm:text-4xl font-extrabold text-white">
+              {activeTurnPlayer ? `Vote for ${activeTurnPlayer.name}:` : 'Vote for the next player:'}
+            </h3>
+            <p className="text-sm text-zinc-300">
+              Pick <strong className="text-pink-300">Truth</strong>, <strong className="text-purple-300">Dare</strong>, or <strong className="text-amber-300">Double Dare</strong> on your phone!
+            </p>
+            <div className="flex flex-wrap items-center justify-center gap-3 pt-2 text-xs font-bold tabular-nums">
+              <span className="px-3 py-1 rounded-full bg-brand-pink/20 border border-brand-pink/40 text-pink-200">
+                Truth: {players.filter((p) => p.currentVote === 'Truth').length}
+              </span>
+              <span className="px-3 py-1 rounded-full bg-brand-violet/20 border border-brand-violet/40 text-purple-200">
+                Dare: {players.filter((p) => p.currentVote === 'Dare').length}
+              </span>
+              <span className="px-3 py-1 rounded-full bg-amber-950/60 border border-amber-400/50 text-amber-200">
+                Double Dare: {players.filter((p) => p.currentVote === 'Double Dare').length}
+              </span>
+            </div>
+          </div>
+        ) : (
+          <>
+            {activeGameId === 'truth-or-dare' && room.todChoice && (
+              <span className={`px-4 py-1 rounded-full text-xs font-extrabold uppercase border flex items-center gap-1.5 ${
+                room.todChoice === 'double-dare'
+                  ? 'bg-amber-500/20 border-amber-400 text-amber-200'
+                  : room.todChoice === 'dare'
+                  ? 'bg-brand-violet/20 border-brand-violet/60 text-purple-200'
+                  : 'bg-brand-pink/20 border-brand-pink/60 text-pink-200'
+              }`}>
+                {room.todChoice === 'double-dare' ? <Zap className="w-3.5 h-3.5" /> : room.todChoice === 'dare' ? <Flame className="w-3.5 h-3.5" /> : <Sparkles className="w-3.5 h-3.5" />}
+                {room.todChoice === 'double-dare' ? 'Double Dare (+4)' : room.todChoice === 'dare' ? 'Dare (+2)' : 'Truth (+1)'}
+              </span>
+            )}
+            <p className={`${promptFontClass} font-extrabold text-white leading-snug my-5 max-w-4xl`}>
+              {currentPrompt ? `"${formattedPrompt}"` : 'Waiting for next round…'}
+            </p>
+            {currentPrompt && <AdminPromptControls prompt={currentPrompt} />}
+          </>
+        )}
 
         {/* Revealed Results */}
         {room.revealResults ? (
@@ -714,6 +813,8 @@ export const MultiplayerRoomPage: React.FC<MultiplayerRoomPageProps> = ({
           </p>
         )}
       </div>
+        );
+      })()}
 
       {/* Synced Live Reaction Bar */}
       <div className="flex items-center justify-center gap-2 flex-wrap">
@@ -741,7 +842,22 @@ export const MultiplayerRoomPage: React.FC<MultiplayerRoomPageProps> = ({
             </div>
           ) : (
             <div className="w-full max-w-2xl">
-              {activeGameId === 'would-you-rather' && currentPrompt?.optionA && currentPrompt?.optionB ? (
+              {activeGameId === 'truth-or-dare' && room.todPhase === 'choosing' ? (
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                  <button type="button" onClick={() => handleGuestVote('Truth')} className="p-4 rounded-2xl bg-brand-pink/20 border border-brand-pink/60 hover:bg-brand-pink/30 text-pink-100 font-extrabold text-sm flex flex-col items-center gap-1">
+                    <Sparkles className="w-5 h-5 text-brand-pink" />
+                    <span>Truth (+1)</span>
+                  </button>
+                  <button type="button" onClick={() => handleGuestVote('Dare')} className="p-4 rounded-2xl bg-brand-violet/20 border border-brand-violet/60 hover:bg-brand-violet/30 text-purple-100 font-extrabold text-sm flex flex-col items-center gap-1">
+                    <Flame className="w-5 h-5 text-purple-300" />
+                    <span>Dare (+2)</span>
+                  </button>
+                  <button type="button" onClick={() => handleGuestVote('Double Dare')} className="p-4 rounded-2xl bg-amber-950/60 border border-amber-400/60 hover:bg-amber-900/70 text-amber-100 font-extrabold text-sm flex flex-col items-center gap-1">
+                    <Zap className="w-5 h-5 text-amber-300" />
+                    <span>Double Dare (+4)</span>
+                  </button>
+                </div>
+              ) : activeGameId === 'would-you-rather' && currentPrompt?.optionA && currentPrompt?.optionB ? (
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   <button type="button" onClick={() => handleGuestVote(currentPrompt.optionA!)} className="p-4 rounded-2xl bg-cyan-950/50 border border-cyan-500/50 hover:bg-cyan-900/60 text-cyan-100 font-bold text-sm">
                     A: {currentPrompt.optionA}
@@ -818,16 +934,57 @@ export const MultiplayerRoomPage: React.FC<MultiplayerRoomPageProps> = ({
             <span className="text-xs font-extrabold uppercase text-pink-200 flex items-center gap-1.5">
               <Crown className="w-4 h-4" /> Host Panel
             </span>
-            <div className="flex gap-2.5">
-              {!room.revealResults ? (
-                <button type="button" onClick={handleReveal} className="px-6 py-2.5 rounded-xl bg-brand-violet hover:bg-purple-500 text-white text-xs sm:text-sm font-extrabold">
-                  Reveal Votes
-                </button>
+            <div className="flex flex-wrap gap-2">
+              {activeGameId === 'truth-or-dare' && room.todPhase === 'choosing' ? (
+                <>
+                  <button type="button" onClick={() => handleActivateTodChoice()} className="px-5 py-2.5 rounded-xl bg-brand-pink hover:bg-pink-500 text-white text-xs sm:text-sm font-extrabold">
+                    Draw Winning Choice
+                  </button>
+                  <button type="button" onClick={() => handleActivateTodChoice('truth')} className="px-3.5 py-2 rounded-xl bg-brand-pink/20 border border-brand-pink/50 text-pink-100 text-xs font-bold">
+                    Truth
+                  </button>
+                  <button type="button" onClick={() => handleActivateTodChoice('dare')} className="px-3.5 py-2 rounded-xl bg-brand-violet/20 border border-brand-violet/50 text-purple-100 text-xs font-bold">
+                    Dare
+                  </button>
+                  <button type="button" onClick={() => handleActivateTodChoice('double-dare')} className="px-3.5 py-2 rounded-xl bg-amber-950/60 border border-amber-400/50 text-amber-100 text-xs font-bold">
+                    Double Dare
+                  </button>
+                </>
               ) : (
-                <button type="button" onClick={handleNextRound} className="px-6 py-2.5 rounded-xl bg-brand-pink hover:bg-pink-500 text-white text-xs sm:text-sm font-extrabold flex items-center gap-1.5">
-                  <span>Next Round</span>
-                  <ArrowRight className="w-4 h-4" />
-                </button>
+                <>
+                  {activeGameId === 'truth-or-dare' && players.length > 0 && (() => {
+                    const targetPlayer = players[(room.currentRound - 1) % players.length];
+                    const winPts = room.todChoice === 'double-dare' ? 4 : room.todChoice === 'dare' ? 2 : 1;
+                    return (
+                      <>
+                        <button
+                          type="button"
+                          onClick={() => handleAwardOutcomePoints(targetPlayer.id, winPts)}
+                          className="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-extrabold flex items-center gap-1"
+                        >
+                          <Check className="w-3.5 h-3.5" /> Did It! (+{winPts})
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => handleAwardOutcomePoints(targetPlayer.id, -1)}
+                          className="px-4 py-2 rounded-xl bg-amber-950 border border-amber-500/50 text-amber-200 text-xs font-bold flex items-center gap-1"
+                        >
+                          <AlertTriangle className="w-3.5 h-3.5" /> Chickened Out (-1)
+                        </button>
+                      </>
+                    );
+                  })()}
+                  {!room.revealResults ? (
+                    <button type="button" onClick={handleReveal} className="px-6 py-2.5 rounded-xl bg-brand-violet hover:bg-purple-500 text-white text-xs sm:text-sm font-extrabold">
+                      Reveal Votes
+                    </button>
+                  ) : (
+                    <button type="button" onClick={handleNextRound} className="px-6 py-2.5 rounded-xl bg-brand-pink hover:bg-pink-500 text-white text-xs sm:text-sm font-extrabold flex items-center gap-1.5">
+                      <span>Next Round</span>
+                      <ArrowRight className="w-4 h-4" />
+                    </button>
+                  )}
+                </>
               )}
             </div>
           </div>

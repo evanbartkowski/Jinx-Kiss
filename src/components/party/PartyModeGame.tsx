@@ -26,6 +26,7 @@ import { fireConfetti } from '../../utils/confetti';
 import { achievementsService } from '../../services/achievementsService';
 import { isPromptLegendary, rollForLegendaryCard, triggerLegendaryCardEffects } from '../../utils/legendaryCards';
 import { LegendaryCardBadge } from '../common/LegendaryCardBadge';
+import { formatPromptText, getDynamicPromptFontClass } from '../../utils/promptTemplates';
 import {
   Sparkles,
   Disc3,
@@ -42,6 +43,10 @@ import {
   ThumbsDown,
   Flag,
   HelpCircle,
+  Flame,
+  AlertTriangle,
+  ShieldCheck,
+  Zap,
 } from 'lucide-react';
 import { useLivePromptState } from '../../hooks/useLivePrompt';
 
@@ -72,6 +77,7 @@ export const PartyModeGame: React.FC<PartyModeGameProps> = ({ config, onExit }) 
   const [activeGameId, setActiveGameId] = useState<GameId>(config.selectedGames[0] || 'truth-or-dare');
   const [activePlayerIndex, setActivePlayerIndex] = useState(0);
   const [currentPrompt, setCurrentPrompt] = useLivePromptState<PromptItem | null>(null);
+  const [todChoice, setTodChoice] = useState<'truth' | 'dare' | 'double-dare' | null>(null);
   const [selectedChoice, setSelectedChoice] = useState<string | null>(null);
 
   const [progressiveState, setProgressiveState] = useState<ProgressiveDifficultyState>(makeInitialProgressiveState);
@@ -101,11 +107,19 @@ export const PartyModeGame: React.FC<PartyModeGameProps> = ({ config, onExit }) 
 
   const activePlayer = players.length > 0 ? players[activePlayerIndex % players.length] : null;
 
-  const pickPromptForGame = (gameId: GameId, categoryOverride?: GameCategory): PromptItem | null => {
+  const pickPromptForGame = (
+    gameId: GameId,
+    categoryOverride?: GameCategory,
+    todTypeOverride?: 'truth' | 'dare'
+  ): PromptItem | null => {
     const categories = getPartyCategories(config, categoryOverride || (progressiveState.enabled ? progressiveState.currentCategory : undefined));
     const cat = categories[Math.floor(Math.random() * categories.length)];
-    const pool = getPartyPromptPool(gameId, config, cat);
-    const historyKey = `${playMode}_${gameId}_${cat}`;
+    let pool = getPartyPromptPool(gameId, config, cat);
+    if (gameId === 'truth-or-dare' && todTypeOverride) {
+      const typed = pool.filter((p) => p.type === todTypeOverride);
+      if (typed.length > 0) pool = typed;
+    }
+    const historyKey = `${playMode}_${gameId}_${cat}${todTypeOverride ? `_${todTypeOverride}` : ''}`;
     const unseenPool = sessionService.filterUnseenCards(historyKey, pool);
     if (unseenPool.length > 0) {
       const chosen = unseenPool[Math.floor(Math.random() * unseenPool.length)];
@@ -114,6 +128,16 @@ export const PartyModeGame: React.FC<PartyModeGameProps> = ({ config, onExit }) 
       return rolled;
     }
     return null;
+  };
+
+  const handleChooseTruthOrDare = (choice: 'truth' | 'dare' | 'double-dare') => {
+    const targetType: 'truth' | 'dare' = choice === 'truth' ? 'truth' : 'dare';
+    const picked = pickPromptForGame('truth-or-dare', undefined, targetType);
+    setTodChoice(choice);
+    setCurrentPrompt(picked);
+    if (picked && isPromptLegendary(picked)) triggerLegendaryCardEffects(picked);
+    else soundEffects.playCardFlip();
+    setTimerLeft(config.timerSeconds);
   };
 
   const assignShuffledMissions = () => {
@@ -134,7 +158,8 @@ export const PartyModeGame: React.FC<PartyModeGameProps> = ({ config, onExit }) 
 
   useEffect(() => {
     if (awaitingAdultConfirmation) return;
-    const initialPrompt = pickPromptForGame(activeGameId);
+    setTodChoice(null);
+    const initialPrompt = activeGameId === 'truth-or-dare' ? null : pickPromptForGame(activeGameId);
     setCurrentPrompt(initialPrompt);
     sessionService.saveActiveSession({
       mode: 'party',
@@ -182,16 +207,35 @@ export const PartyModeGame: React.FC<PartyModeGameProps> = ({ config, onExit }) 
     setIsSecretMissionPeeking(false);
   };
 
-  const handleNextRound = (awardCurrentPlayerPoints = false) => {
+  const getRoundPoints = (kind: 'done' | 'chicken' | 'pass') => {
+    if (kind === 'pass') return 0;
+    if (kind === 'chicken') return -5 * multiplier;
+    if (activeGameId === 'truth-or-dare') {
+      if (todChoice === 'double-dare') return 25 * multiplier;
+      if (todChoice === 'dare') return 15 * multiplier;
+      return 10 * multiplier;
+    }
+    return 10 * multiplier;
+  };
+
+  const handleNextRound = (outcome: boolean | 'chicken' | 'pass' = false) => {
     soundEffects.playCardFlip();
     setSelectedChoice(null);
 
     let updatedScores = { ...scores };
-    if (awardCurrentPlayerPoints && activePlayer) {
-      const addedPoints = 10 * multiplier;
-      updatedScores = { ...scores, [activePlayer]: (scores[activePlayer] || 0) + addedPoints };
-      setScores(updatedScores);
-      soundEffects.playSuccess();
+    if (activePlayer) {
+      const delta =
+        outcome === true
+          ? getRoundPoints('done')
+          : outcome === 'chicken'
+          ? getRoundPoints('chicken')
+          : 0;
+      if (delta !== 0) {
+        updatedScores = { ...scores, [activePlayer]: (scores[activePlayer] || 0) + delta };
+        setScores(updatedScores);
+      }
+      if (outcome === true) soundEffects.playSuccess();
+      else if (outcome === 'chicken') soundEffects.playBuzzer();
     }
 
     if (currentRound >= 20) {
@@ -227,8 +271,11 @@ export const PartyModeGame: React.FC<PartyModeGameProps> = ({ config, onExit }) 
     const otherGames = config.selectedGames.filter((g) => g !== activeGameId);
     const nextGame = otherGames.length > 0 ? otherGames[Math.floor(Math.random() * otherGames.length)] : config.selectedGames[0];
     setActiveGameId(nextGame);
+    setTodChoice(null);
 
-    const nextPrompt = pickPromptForGame(nextGame, progressiveState.enabled ? activeCat : undefined);
+    const nextPrompt = nextGame === 'truth-or-dare'
+      ? null
+      : pickPromptForGame(nextGame, progressiveState.enabled ? activeCat : undefined);
     setCurrentPrompt(nextPrompt);
 
     sessionService.saveActiveSession({
@@ -409,16 +456,68 @@ export const PartyModeGame: React.FC<PartyModeGameProps> = ({ config, onExit }) 
         </div>
       )}
 
-      {/* Main Card with Game-Specific Interactive Controls */}
+      {/* Main Card with Truth or Dare Choice + Game-Specific Interactive Controls */}
+      {activeGameId === 'truth-or-dare' && !todChoice ? (
+        <div className="w-full max-w-4xl p-6 sm:p-10 rounded-3xl glass-panel border border-brand-pink/45 flex flex-col items-center text-center gap-5 card-deal">
+          <p className="text-xs font-bold uppercase tracking-wider text-pink-300">Truth or Dare — Make Your Choice</p>
+          <h3 className="text-2xl sm:text-4xl font-extrabold text-white">
+            {activePlayer ? `${activePlayer}, pick your fate:` : 'Pick your fate:'}
+          </h3>
+          <div className="w-full grid grid-cols-1 sm:grid-cols-3 gap-3 sm:gap-4">
+            <button
+              type="button"
+              onClick={() => handleChooseTruthOrDare('truth')}
+              className="p-6 rounded-2xl border border-brand-pink/55 bg-brand-pink/15 hover:bg-brand-pink/25 text-white flex flex-col items-center gap-2 transition-all active:scale-95 cursor-pointer"
+            >
+              <Sparkles className="w-7 h-7 text-brand-pink" />
+              <span className="text-xl font-extrabold uppercase">Truth</span>
+              <span className="text-xs font-bold text-pink-200 tabular-nums">+{10 * multiplier} pts</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => handleChooseTruthOrDare('dare')}
+              className="p-6 rounded-2xl border border-brand-violet/55 bg-brand-violet/15 hover:bg-brand-violet/25 text-white flex flex-col items-center gap-2 transition-all active:scale-95 cursor-pointer"
+            >
+              <Flame className="w-7 h-7 text-purple-300" />
+              <span className="text-xl font-extrabold uppercase">Dare</span>
+              <span className="text-xs font-bold text-purple-200 tabular-nums">+{15 * multiplier} pts</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => handleChooseTruthOrDare('double-dare')}
+              className="p-6 rounded-2xl border border-amber-400/60 bg-amber-950/50 hover:bg-amber-900/60 text-white flex flex-col items-center gap-2 transition-all active:scale-95 cursor-pointer"
+            >
+              <Zap className="w-7 h-7 text-amber-300" />
+              <span className="text-xl font-extrabold uppercase">Double Dare</span>
+              <span className="text-xs font-bold text-amber-200 tabular-nums">+{25 * multiplier} pts · 2× Bold</span>
+            </button>
+          </div>
+        </div>
+      ) : (() => {
+        const displayPromptText = currentPrompt
+          ? formatPromptText(currentPrompt.text, {
+              players,
+              activePlayer,
+              playMode,
+              seed: `${currentRound}-${currentPrompt.id}`,
+            })
+          : 'This card was removed. Skip to draw another.';
+        const promptFontClass = getDynamicPromptFontClass(displayPromptText, 'hero');
+        return (
       <div
         key={`${currentRound}-${currentPrompt?.id || 'none'}`}
-        className={`w-full max-w-5xl min-h-[320px] sm:min-h-[420px] p-6 sm:p-12 rounded-3xl glass-panel border flex flex-col justify-between items-center text-center card-deal ${
+        className={`w-full max-w-5xl min-h-[300px] sm:min-h-[400px] p-6 sm:p-12 rounded-3xl glass-panel border flex flex-col justify-between items-center text-center card-flip-in ${
           isLegendary ? 'border-2 border-yellow-400 ring-2 ring-yellow-400/60 bg-yellow-950/30' : ''
         }`}
         style={isLegendary ? undefined : { borderColor: `${activeMetadata.themeColor}50` }}
       >
         <div className="flex items-center gap-2 flex-wrap justify-center">
           {isLegendary && <LegendaryCardBadge title={currentPrompt?.legendaryTitle} />}
+          {activeGameId === 'truth-or-dare' && todChoice === 'double-dare' && (
+            <span className="px-3 py-1 rounded-full text-xs font-extrabold uppercase bg-amber-500/25 border border-amber-400 text-amber-200 flex items-center gap-1">
+              <Zap className="w-3.5 h-3.5" /> Double Dare
+            </span>
+          )}
           {currentPrompt?.type && (
             <span className="px-3 py-1 rounded-full text-xs font-bold uppercase bg-white/10 border border-white/20 text-white">
               {currentPrompt.type}
@@ -426,8 +525,8 @@ export const PartyModeGame: React.FC<PartyModeGameProps> = ({ config, onExit }) 
           )}
         </div>
 
-        <p className="text-2xl sm:text-4xl md:text-5xl font-extrabold text-white leading-snug my-5 max-w-4xl">
-          {currentPrompt ? `"${currentPrompt.text}"` : 'This card was removed. Skip to draw another.'}
+        <p className={`${promptFontClass} font-extrabold text-white leading-snug my-5 max-w-4xl`}>
+          {currentPrompt ? `"${displayPromptText}"` : displayPromptText}
         </p>
 
         {/* Game-Specific Mechanics Inside Party Mode */}
@@ -589,6 +688,8 @@ export const PartyModeGame: React.FC<PartyModeGameProps> = ({ config, onExit }) 
           </div>
         )}
       </div>
+        );
+      })()}
 
       {/* Controls */}
       <div className="w-full max-w-5xl flex flex-col items-center gap-4">
@@ -613,21 +714,44 @@ export const PartyModeGame: React.FC<PartyModeGameProps> = ({ config, onExit }) 
             </button>
           )}
 
+          {activeGameId === 'truth-or-dare' && todChoice && (
+            <>
+              <button
+                type="button"
+                onClick={() => handleNextRound('chicken')}
+                className="px-5 py-3.5 rounded-2xl bg-amber-950/70 hover:bg-amber-900/80 border border-amber-500/50 text-amber-200 font-bold text-sm flex items-center gap-1.5"
+              >
+                <AlertTriangle className="w-4 h-4" />
+                <span>Chickened Out ({config.enableScoring && activePlayer ? `${getRoundPoints('chicken')} pts` : 'Forfeit'})</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => handleNextRound('pass')}
+                className="px-4 py-3.5 rounded-2xl border border-emerald-500/40 bg-emerald-950/40 hover:bg-emerald-900/50 text-emerald-200 font-bold text-sm flex items-center gap-1.5"
+              >
+                <ShieldCheck className="w-4 h-4" />
+                <span>Free Pass</span>
+              </button>
+            </>
+          )}
+
           {config.enableScoring && activePlayer ? (
             <button
               type="button"
+              disabled={activeGameId === 'truth-or-dare' && !todChoice}
               onClick={() => handleNextRound(true)}
-              className="px-8 py-3.5 rounded-2xl bg-brand-pink hover:bg-pink-500 text-white font-extrabold text-sm sm:text-base shadow-neon-pink flex items-center gap-2 active:scale-95 transition-all"
+              className="px-8 py-3.5 rounded-2xl bg-brand-pink hover:bg-pink-500 disabled:opacity-40 text-white font-extrabold text-sm sm:text-base shadow-neon-pink flex items-center gap-2 active:scale-95 transition-all"
             >
               <Check className="w-5 h-5" />
-              <span>Complete (+{10 * multiplier} pts)</span>
+              <span>{activeGameId === 'truth-or-dare' ? `Did It (+${getRoundPoints('done')} pts)` : `Complete (+${10 * multiplier} pts)`}</span>
               <ArrowRight className="w-4 h-4" />
             </button>
           ) : (
             <button
               type="button"
+              disabled={activeGameId === 'truth-or-dare' && !todChoice}
               onClick={() => handleNextRound(false)}
-              className="px-8 py-3.5 rounded-2xl bg-brand-pink hover:bg-pink-500 text-white font-extrabold text-sm sm:text-base shadow-neon-pink flex items-center gap-2 active:scale-95 transition-all"
+              className="px-8 py-3.5 rounded-2xl bg-brand-pink hover:bg-pink-500 disabled:opacity-40 text-white font-extrabold text-sm sm:text-base shadow-neon-pink flex items-center gap-2 active:scale-95 transition-all"
             >
               <span>Next Round</span>
               <ArrowRight className="w-4 h-4" />

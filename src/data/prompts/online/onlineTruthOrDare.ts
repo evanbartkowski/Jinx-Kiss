@@ -5,7 +5,7 @@ import { PromptItem } from '../../../types/game';
  * ONLINE TRUTH OR DARE PROMPTS
  * Specifically crafted for remote interaction over Discord calls, voice chats, webcams, and screen shares.
  * 100% remote: webcam dares, mic forfeits, screen shares, DMs, status changes, and digital truths.
- * Covers all 8 categories: easy, medium, extreme, unhinged, couples, 18+, spicy, kids.
+ * Covers all 5 difficulties: easy, medium, couples, spicy, extreme.
  */
 const BASE_ONLINE_TRUTH_OR_DARE_PROMPTS: PromptItem[] = [
   { id: 'on-tod-easy-d-2', gameId: 'truth-or-dare', category: 'easy', type: 'dare', playMode: 'online', text: "Put on the most ridiculous piece of headwear or glasses within arm's reach and keep it on for 2 rounds." },

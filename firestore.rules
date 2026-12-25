@@ -192,7 +192,7 @@ service cloud.firestore {
                     && isShortString(request.resource.data.hostName, 40)
                     && request.resource.data.status == 'lobby'
                     && request.resource.data.currentRound == 1
-                    && request.resource.data.keys().size() <= 16;
+                    && request.resource.data.keys().size() <= 18;
       allow update: if isAdmin()
                     || (resource.data.status != 'ended'
                         && request.resource.data.roomCode == resource.data.roomCode
@@ -204,8 +204,8 @@ service cloud.firestore {
                         && isShortString(request.resource.data.hostName, 40)
                         && request.resource.data.diff(resource.data).affectedKeys().hasOnly([
                           'hostId', 'hostName', 'status', 'playMode', 'currentGameId',
-                          'currentPrompt', 'currentRound', 'revealResults', 'timerEndsAt',
-                          'config', 'updatedAt'
+                          'currentPrompt', 'currentRound', 'revealResults', 'todPhase',
+                          'todChoice', 'timerEndsAt', 'config', 'updatedAt'
                         ]));
       allow delete: if isAdmin();
 

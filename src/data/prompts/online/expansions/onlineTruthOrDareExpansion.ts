@@ -669,5 +669,346 @@ export const ONLINE_TRUTH_OR_DARE_EXPANSION: PromptItem[] = [
     "playMode": "online",
     "type": "truth",
     "text": "If you could shrink down to the size of an ant for an hour, what would you explore?"
+  },
+
+  // Online conversions of the recent Truth or Dare additions (11 truths, 31 dares)
+  // Truths (11)
+  {
+    "id": "on-tod-new-t-01",
+    "gameId": "truth-or-dare",
+    "category": "spicy",
+    "playMode": "online",
+    "type": "truth",
+    "text": "Rate everyone on this call from 1 to 10 on looks."
+  },
+  {
+    "id": "on-tod-new-t-02",
+    "gameId": "truth-or-dare",
+    "category": "medium",
+    "playMode": "online",
+    "type": "truth",
+    "text": "Rate everyone on this call from 1 to 10 on how funny they are."
+  },
+  {
+    "id": "on-tod-new-t-03",
+    "gameId": "truth-or-dare",
+    "category": "spicy",
+    "playMode": "online",
+    "type": "truth",
+    "text": "Rate everyone on this call from 1 to 10 on how much rizz they have."
+  },
+  {
+    "id": "on-tod-new-t-04",
+    "gameId": "truth-or-dare",
+    "category": "spicy",
+    "playMode": "online",
+    "type": "truth",
+    "text": "Rate everyone on this call on how likely you would be to sleep with them if there were zero consequences tomorrow."
+  },
+  {
+    "id": "on-tod-new-t-05",
+    "gameId": "truth-or-dare",
+    "category": "spicy",
+    "playMode": "online",
+    "type": "truth",
+    "text": "Who from your past do you regret having sex with the most?"
+  },
+  {
+    "id": "on-tod-new-t-06",
+    "gameId": "truth-or-dare",
+    "category": "spicy",
+    "playMode": "online",
+    "type": "truth",
+    "text": "Who on this call would you pick for a one-night stand, and who would you never hook up with even if you were the last two people alive?"
+  },
+  {
+    "id": "on-tod-new-t-07",
+    "gameId": "truth-or-dare",
+    "category": "spicy",
+    "playMode": "online",
+    "type": "truth",
+    "text": "Have you ever had a sexual dream or fantasy about anyone on this call?"
+  },
+  {
+    "id": "on-tod-new-t-08",
+    "gameId": "truth-or-dare",
+    "category": "spicy",
+    "playMode": "online",
+    "type": "truth",
+    "text": "What’s the worst dick pic, nude, or sext you’ve ever sent?"
+  },
+  {
+    "id": "on-tod-new-t-09",
+    "gameId": "truth-or-dare",
+    "category": "spicy",
+    "playMode": "online",
+    "type": "truth",
+    "text": "What’s the most humiliating thing a partner has ever said to you during or right after sex?"
+  },
+  {
+    "id": "on-tod-new-t-10",
+    "gameId": "truth-or-dare",
+    "category": "extreme",
+    "playMode": "online",
+    "type": "truth",
+    "text": "Rate everyone on this call from “I’d fuck them right now” to “I’d rather log off forever” with zero explanation allowed."
+  },
+  {
+    "id": "on-tod-new-t-11",
+    "gameId": "truth-or-dare",
+    "category": "extreme",
+    "playMode": "online",
+    "type": "truth",
+    "text": "Who on this call do you think is the biggest liar?"
+  },
+
+  // Dares (31)
+  {
+    "id": "on-tod-new-d-01",
+    "gameId": "truth-or-dare",
+    "category": "extreme",
+    "playMode": "online",
+    "type": "dare",
+    "text": "Screen share your Venmo, Cash App, or recent digital order history and let the call inspect your last 5 purchases."
+  },
+  {
+    "id": "on-tod-new-d-02",
+    "gameId": "truth-or-dare",
+    "category": "spicy",
+    "playMode": "online",
+    "type": "dare",
+    "text": "Text your most recent hookup or situationship: “I can’t stop thinking about [the dirtiest specific thing you two did]. When can we do it again?” Read it to the call before sending."
+  },
+  {
+    "id": "on-tod-new-d-03",
+    "gameId": "truth-or-dare",
+    "category": "spicy",
+    "playMode": "online",
+    "type": "dare",
+    "text": "Call a random contact on speaker near your mic, open with “Hey, quick question, be honest, was I good in bed or just okay?” and stay on the line for at least 20 seconds."
+  },
+  {
+    "id": "on-tod-new-d-04",
+    "gameId": "truth-or-dare",
+    "category": "extreme",
+    "playMode": "online",
+    "type": "dare",
+    "text": "Mix three random condiments or kitchen items into a spoon on webcam and eat the whole thing in one go."
+  },
+  {
+    "id": "on-tod-new-d-05",
+    "gameId": "truth-or-dare",
+    "category": "extreme",
+    "playMode": "online",
+    "type": "dare",
+    "text": "Eat a raw clove of garlic or a thick slice of raw onion on camera with zero water for 60 seconds."
+  },
+  {
+    "id": "on-tod-new-d-06",
+    "gameId": "truth-or-dare",
+    "category": "extreme",
+    "playMode": "online",
+    "type": "dare",
+    "text": "Take a spoonful of hot sauce (or the hottest thing in your kitchen) on camera with zero chaser for 30 seconds."
+  },
+  {
+    "id": "on-tod-new-d-07",
+    "gameId": "truth-or-dare",
+    "category": "extreme",
+    "playMode": "online",
+    "type": "dare",
+    "text": "Angle your webcam at the floor and hold a plank for 60 seconds while the call rapid-fires Truth questions you must answer before dropping."
+  },
+  {
+    "id": "on-tod-new-d-08",
+    "gameId": "truth-or-dare",
+    "category": "medium",
+    "playMode": "online",
+    "type": "dare",
+    "text": "Angle your webcam down and do 25 pushups live on call."
+  },
+  {
+    "id": "on-tod-new-d-09",
+    "gameId": "truth-or-dare",
+    "category": "extreme",
+    "playMode": "online",
+    "type": "dare",
+    "text": "Do 50 pushups live on webcam without dropping out of frame."
+  },
+  {
+    "id": "on-tod-new-d-10",
+    "gameId": "truth-or-dare",
+    "category": "spicy",
+    "playMode": "online",
+    "type": "dare",
+    "text": "Do pushups on camera for the exact number of people you have slept with."
+  },
+  {
+    "id": "on-tod-new-d-11",
+    "gameId": "truth-or-dare",
+    "category": "extreme",
+    "playMode": "online",
+    "type": "dare",
+    "text": "Open your window or step onto your porch and yell whatever the call picks at the top of your lungs with your mic unmuted."
+  },
+  {
+    "id": "on-tod-new-d-12",
+    "gameId": "truth-or-dare",
+    "category": "extreme",
+    "playMode": "online",
+    "type": "dare",
+    "text": "Pin the player on this call you’d least want to date, look straight into your camera, and explain why while holding a wall sit for 45 seconds."
+  },
+  {
+    "id": "on-tod-new-d-13",
+    "gameId": "truth-or-dare",
+    "category": "extreme",
+    "playMode": "online",
+    "type": "dare",
+    "text": "The call votes on one earlier dare from this session that you have to perform right now."
+  },
+  {
+    "id": "on-tod-new-d-14",
+    "gameId": "truth-or-dare",
+    "category": "extreme",
+    "playMode": "online",
+    "type": "dare",
+    "text": "Draft a Facebook Marketplace (or Craigslist) listing trying to “sell” {target} from this call with the most unhinged description possible and screen share it before deleting."
+  },
+  {
+    "id": "on-tod-new-d-15",
+    "gameId": "truth-or-dare",
+    "category": "extreme",
+    "playMode": "online",
+    "type": "dare",
+    "text": "Draft a Facebook Marketplace or Reddit “for sale” ad selling your own dignity with a ridiculous price and description, then screen share it to the call."
+  },
+  {
+    "id": "on-tod-new-d-16",
+    "gameId": "truth-or-dare",
+    "category": "extreme",
+    "playMode": "online",
+    "type": "dare",
+    "text": "Let {target} pick any photo from your camera roll during a quick screen flash and post it to your Instagram story with zero caption for 5 minutes."
+  },
+  {
+    "id": "on-tod-new-d-17",
+    "gameId": "truth-or-dare",
+    "category": "spicy",
+    "playMode": "online",
+    "type": "dare",
+    "text": "Record a voice note to your most recent hookup or situationship saying “I miss the way you fuck” and play it into your mic for the call first."
+  },
+  {
+    "id": "on-tod-new-d-18",
+    "gameId": "truth-or-dare",
+    "category": "spicy",
+    "playMode": "online",
+    "type": "dare",
+    "text": "Scroll through your recent texts on screen share and read the thirstiest or most embarrassing one out loud."
+  },
+  {
+    "id": "on-tod-new-d-19",
+    "gameId": "truth-or-dare",
+    "category": "spicy",
+    "playMode": "online",
+    "type": "dare",
+    "text": "Pick two people on this call and rate both of them out loud on kissing, body, and how good you think they’d be in bed."
+  },
+  {
+    "id": "on-tod-new-d-20",
+    "gameId": "truth-or-dare",
+    "category": "spicy",
+    "playMode": "online",
+    "type": "dare",
+    "text": "Take a shot or sip live on camera while holding intense, seductive eye contact with your webcam lens for 10 seconds."
+  },
+  {
+    "id": "on-tod-new-d-21",
+    "gameId": "truth-or-dare",
+    "category": "spicy",
+    "playMode": "online",
+    "type": "dare",
+    "text": "Let the call record or screenshot a 15-second webcam video of your best “thirst trap” pose and post it to your close friends story."
+  },
+  {
+    "id": "on-tod-new-d-22",
+    "gameId": "truth-or-dare",
+    "category": "medium",
+    "playMode": "online",
+    "type": "dare",
+    "text": "Challenge {target} to a best-of-three Rock-Paper-Scissors battle on webcam; winner assigns the loser a drink penalty or mini dare."
+  },
+  {
+    "id": "on-tod-new-d-23",
+    "gameId": "truth-or-dare",
+    "category": "extreme",
+    "playMode": "online",
+    "type": "dare",
+    "text": "Let {target} dictate one text (you approve it before sending) and send it from your phone while screen sharing your typing."
+  },
+  {
+    "id": "on-tod-new-d-24",
+    "gameId": "truth-or-dare",
+    "category": "spicy",
+    "playMode": "online",
+    "type": "dare",
+    "text": "Let the call collaboratively write a fake, horny Tinder bio for you, then read it out loud in character on mic."
+  },
+  {
+    "id": "on-tod-new-d-25",
+    "gameId": "truth-or-dare",
+    "category": "spicy",
+    "playMode": "online",
+    "type": "dare",
+    "text": "Give a dramatic webcam reenactment of your worst hookup using {target} and {other} on mic to voice the awkward dialogue."
+  },
+  {
+    "id": "on-tod-new-d-26",
+    "gameId": "truth-or-dare",
+    "category": "spicy",
+    "playMode": "online",
+    "type": "dare",
+    "text": "Let the call pick a contact in your phone. Call them near your mic, say “I just wanted to hear your voice,” and hang up."
+  },
+  {
+    "id": "on-tod-new-d-27",
+    "gameId": "truth-or-dare",
+    "category": "spicy",
+    "playMode": "online",
+    "type": "dare",
+    "text": "Take an unflattering zoomed-in screenshot of {target} on this call and post it to your Instagram story with zero context."
+  },
+  {
+    "id": "on-tod-new-d-28",
+    "gameId": "truth-or-dare",
+    "category": "spicy",
+    "playMode": "online",
+    "type": "dare",
+    "text": "Pick a song and give the webcam a 20-second solo lap-dance performance to it—no ducking out of frame."
+  },
+  {
+    "id": "on-tod-new-d-29",
+    "gameId": "truth-or-dare",
+    "category": "spicy",
+    "playMode": "online",
+    "type": "dare",
+    "text": "Blow a slow kiss straight into your webcam lens for {target} and hold eye contact for 5 seconds—or take three drinks."
+  },
+  {
+    "id": "on-tod-new-d-30",
+    "gameId": "truth-or-dare",
+    "category": "extreme",
+    "playMode": "online",
+    "type": "dare",
+    "text": "Kiss the side of your desk or chair on live webcam with full dramatic passion."
+  },
+  {
+    "id": "on-tod-new-d-31",
+    "gameId": "truth-or-dare",
+    "category": "extreme",
+    "playMode": "online",
+    "type": "dare",
+    "text": "Challenge {target} to a 30-second live stare-down on pinned webcams—first to laugh or look away drinks."
   }
 ];
