@@ -47,7 +47,7 @@ export const Footer: React.FC = () => {
             href="https://evanbartkowski.com"
             target="_blank"
             rel="noopener noreferrer"
-            className="font-extrabold tracking-wider text-creator-gradient drop-shadow-[0_0_10px_rgba(255,77,166,0.35)] underline underline-offset-4 decoration-brand-pink/60 hover:decoration-white transition-all"
+            className="font-extrabold tracking-wider text-creator-gradient drop-shadow-[0_0_10px_rgba(255,77,166,0.35)] select-none"
           >
             {AUTHOR_CONFIG.displayName}
           </a>
