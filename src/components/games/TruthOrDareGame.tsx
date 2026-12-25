@@ -13,7 +13,6 @@ import { formatPromptText, getDynamicPromptFontClass } from '../../utils/promptT
 import {
   ArrowRight,
   RotateCw,
-  ShieldCheck,
   Flame,
   Sparkles,
   Dices,
@@ -54,10 +53,12 @@ export const TruthOrDareGame: React.FC<TruthOrDareGameProps> = ({ prompts, playe
   const [playerIndex, setPlayerIndex] = useState(0);
   const [streakLockEnabled, setStreakLockEnabled] = useState(false);
   const [truthStreaks, setTruthStreaks] = useState<Record<string, number>>({});
-  const [showScoreboard, setShowScoreboard] = useState(true);
+  const [showScoreboard, setShowScoreboard] = useState(false);
   const [stats, setStats] = useState<Record<string, PlayerStat>>({});
   const [lastOutcomeNote, setLastOutcomeNote] = useState<string | null>(null);
   const [roundCount, setRoundCount] = useState(1);
+
+  const pointsEnabled = players.length > 0 && showScoreboard;
 
   const truths = useMemo(() => prompts.filter((p) => p.type === 'truth'), [prompts]);
   const dares = useMemo(() => prompts.filter((p) => p.type === 'dare'), [prompts]);
@@ -116,7 +117,7 @@ export const TruthOrDareGame: React.FC<TruthOrDareGameProps> = ({ prompts, playe
     pickNextPrompt(Math.random() < 0.5 ? 'truth' : 'dare');
   };
 
-  const recordOutcome = (outcome: 'done' | 'chicken' | 'free-pass') => {
+  const recordOutcome = (outcome: 'done' | 'chicken') => {
     // Update streak tracking
     setTruthStreaks((prev) => {
       if (outcome === 'done' && selectedType === 'truth') {
@@ -128,7 +129,7 @@ export const TruthOrDareGame: React.FC<TruthOrDareGameProps> = ({ prompts, playe
       return prev;
     });
 
-    if (activePlayer) {
+    if (activePlayer && pointsEnabled) {
       setStats((prev) => {
         const cur = prev[activePlayer] || EMPTY_STAT;
         if (outcome === 'done') {
@@ -143,15 +144,9 @@ export const TruthOrDareGame: React.FC<TruthOrDareGameProps> = ({ prompts, playe
             },
           };
         }
-        if (outcome === 'chicken') {
-          return {
-            ...prev,
-            [activePlayer]: { ...cur, points: cur.points - 1, chickens: cur.chickens + 1 },
-          };
-        }
         return {
           ...prev,
-          [activePlayer]: { ...cur, passes: cur.passes + 1 },
+          [activePlayer]: { ...cur, points: cur.points - 1, chickens: cur.chickens + 1 },
         };
       });
     }
@@ -167,14 +162,11 @@ export const TruthOrDareGame: React.FC<TruthOrDareGameProps> = ({ prompts, playe
       }
       soundEffects.playSuccess();
       setLastOutcomeNote(
-        activePlayer ? `${activePlayer} earned +${selectedType === 'dare' ? 2 : 1} pt${selectedType === 'dare' ? 's' : ''}!` : null
+        pointsEnabled && activePlayer ? `${activePlayer} earned +${selectedType === 'dare' ? 2 : 1} pt${selectedType === 'dare' ? 's' : ''}!` : null
       );
-    } else if (outcome === 'chicken') {
+    } else {
       soundEffects.playBuzzer();
       setLastOutcomeNote(`Chicken Out! Forfeit: ${chickenForfeitText}.`);
-    } else {
-      soundEffects.playClick();
-      setLastOutcomeNote('Free comfort pass — no penalty, zero shame.');
     }
 
     if (players.length > 0) setPlayerIndex((prev) => (prev + 1) % players.length);
@@ -250,7 +242,7 @@ export const TruthOrDareGame: React.FC<TruthOrDareGameProps> = ({ prompts, playe
               }`}
             >
               <Trophy className="w-3 h-3" />
-              <span>{showScoreboard ? 'Hide Scores' : 'Show Scores'}</span>
+              <span>{showScoreboard ? 'Scoreboard: ON' : 'Scoreboard: OFF'}</span>
             </button>
           )}
         </div>
@@ -274,19 +266,19 @@ export const TruthOrDareGame: React.FC<TruthOrDareGameProps> = ({ prompts, playe
 
         {!currentPrompt && !streakLockEnabled && currentTruthStreak >= 2 && (
           <div className="px-4 py-1.5 rounded-full bg-amber-950/70 border border-amber-400/50 text-amber-200 text-xs font-bold">
-            {currentTruthStreak} Truths in a row — bold enough to flip to Dare (+2 pts)?
+            {currentTruthStreak} Truths in a row — bold enough to flip to Dare{pointsEnabled ? ' (+2 pts)' : ''}?
           </div>
         )}
       </div>
 
-      {/* Optional Scoreboard (only when player names are added) */}
-      {players.length > 0 && showScoreboard && (
+      {/* Optional Scoreboard (only when player names are added and enabled) */}
+      {pointsEnabled && (
         <div className="w-full p-3.5 sm:p-4 rounded-2xl glass-panel border border-white/10">
           <div className="flex items-center justify-between gap-2 mb-2.5">
             <span className="text-xs font-bold uppercase tracking-wider text-zinc-300 flex items-center gap-1.5">
               <Trophy className="w-3.5 h-3.5 text-amber-400" /> Scoreboard
               <span className="text-[11px] font-normal text-zinc-400 hidden sm:inline">
-                (Truth +1 · Dare +2 · Pass 0 · Chicken -1)
+                (Truth +1 · Dare +2 · Chicken -1)
               </span>
             </span>
             <button
@@ -347,7 +339,7 @@ export const TruthOrDareGame: React.FC<TruthOrDareGameProps> = ({ prompts, playe
               </div>
 
               <span className="text-xs font-bold text-pink-200 bg-pink-950/80 border border-pink-500/45 px-4 py-1.5 rounded-full tabular-nums">
-                +1 pt · {truths.length} Truths
+                {pointsEnabled ? `+1 pt · ${truths.length} Truths` : `${truths.length} Truths`}
               </span>
             </button>
 
@@ -364,12 +356,14 @@ export const TruthOrDareGame: React.FC<TruthOrDareGameProps> = ({ prompts, playe
               <div className="my-3">
                 <h3 className="text-3xl sm:text-5xl font-extrabold uppercase text-white tracking-wider">Dare</h3>
                 <p className="text-xs sm:text-sm text-zinc-300 mt-2 max-w-xs leading-relaxed">
-                  Take bold challenges and high-energy group dares for double points.
+                  {pointsEnabled
+                    ? 'Take bold challenges and high-energy group dares for double points.'
+                    : 'Take bold challenges and high-energy group dares.'}
                 </p>
               </div>
 
               <span className="text-xs font-bold text-purple-200 bg-purple-950/80 border border-purple-500/45 px-4 py-1.5 rounded-full tabular-nums">
-                +2 pts · {dares.length} Dares
+                {pointsEnabled ? `+2 pts · ${dares.length} Dares` : `${dares.length} Dares`}
               </span>
             </button>
           </div>
@@ -406,7 +400,9 @@ export const TruthOrDareGame: React.FC<TruthOrDareGameProps> = ({ prompts, playe
                       : 'bg-brand-violet/20 border-brand-violet/70 text-violet-200'
                   }`}
                 >
-                  {selectedType} · +{selectedType === 'dare' ? 2 : 1} pt{selectedType === 'dare' ? 's' : ''}
+                  {pointsEnabled
+                    ? `${selectedType} · +${selectedType === 'dare' ? 2 : 1} pt${selectedType === 'dare' ? 's' : ''}`
+                    : selectedType}
                 </span>
               )}
               {currentPrompt.authorUsername && (
@@ -432,7 +428,7 @@ export const TruthOrDareGame: React.FC<TruthOrDareGameProps> = ({ prompts, playe
               onClick={() => recordOutcome('done')}
               className="px-6 sm:px-7 py-3.5 rounded-2xl bg-brand-pink hover:bg-pink-500 text-white font-extrabold text-sm sm:text-base shadow-neon-pink flex items-center gap-2 transition-all active:scale-95 cursor-pointer"
             >
-              <span>Did It (+{selectedType === 'dare' ? 2 : 1})</span>
+              <span>{pointsEnabled ? `Did It (+${selectedType === 'dare' ? 2 : 1})` : 'Done · Next Turn'}</span>
               <ArrowRight className="w-4 h-4" />
             </button>
 
@@ -442,16 +438,7 @@ export const TruthOrDareGame: React.FC<TruthOrDareGameProps> = ({ prompts, playe
               className="px-4 sm:px-5 py-3.5 rounded-2xl bg-amber-950/70 hover:bg-amber-900/80 border border-amber-500/50 text-amber-200 font-bold text-xs sm:text-sm flex items-center gap-1.5 transition-all active:scale-95 cursor-pointer"
             >
               <AlertTriangle className="w-4 h-4" />
-              <span>Chicken Out ({players.length > 0 ? '-1' : 'Forfeit'})</span>
-            </button>
-
-            <button
-              type="button"
-              onClick={() => recordOutcome('free-pass')}
-              className="px-4 sm:px-5 py-3.5 rounded-2xl border border-emerald-500/40 bg-emerald-950/40 hover:bg-emerald-900/50 text-emerald-200 font-bold text-xs sm:text-sm flex items-center gap-1.5 transition-all active:scale-95 cursor-pointer"
-            >
-              <ShieldCheck className="w-4 h-4" />
-              <span>Free Pass (0)</span>
+              <span>{pointsEnabled ? 'Chicken Out (-1)' : 'Chicken Out (Forfeit)'}</span>
             </button>
 
             <button

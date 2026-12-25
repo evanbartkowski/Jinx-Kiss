@@ -95,8 +95,8 @@ export const GameModeSelectScreen: React.FC<GameModeSelectScreenProps> = ({
           icon: '🔴',
           badge: '18+ · No Limits',
           desc: isOnline
-            ? 'Intense call dares, brutal adult roasts, messy confessions, and high-stakes tests. Anyone can pass.'
-            : 'Bold physical dares, adults-only roasts, dark humor, and high-adrenaline challenges. Anyone can pass.',
+            ? 'Intense call dares, adults-only roasts, messy confessions, and high-stakes tests.'
+            : 'Bold physical dares, adults-only roasts, dark humor, and high-adrenaline challenges.',
         };
       default:
         return {
@@ -161,13 +161,15 @@ export const GameModeSelectScreen: React.FC<GameModeSelectScreenProps> = ({
     if (metadata.id === 'red-flag-green-flag') {
       return (
         <span className="text-base sm:text-2xl font-black uppercase tracking-wide">
-          <span className="text-red-500">Red Flag</span> <span className="text-zinc-500">/</span> <span className="text-emerald-400">Green Flag</span>
+          <span className="text-red-500 drop-shadow-[0_0_12px_rgba(239,68,68,0.5)]">Red Flag</span>{' '}
+          <span className="text-zinc-500">/</span>{' '}
+          <span className="text-emerald-400 drop-shadow-[0_0_12px_rgba(16,185,129,0.5)]">Green Flag</span>
         </span>
       );
     }
     if (metadata.id === 'chaos-mix') {
       return (
-        <span className="text-base sm:text-2xl font-extrabold uppercase tracking-wide text-fuchsia-300">
+        <span className="text-base sm:text-2xl font-black uppercase tracking-wide bg-gradient-to-r from-pink-400 via-purple-300 to-cyan-300 bg-clip-text text-transparent">
           {metadata.title}
         </span>
       );
@@ -182,59 +184,55 @@ export const GameModeSelectScreen: React.FC<GameModeSelectScreenProps> = ({
     );
   };
 
-  const selectedDetails = getCategoryDetails(selectedCategory);
-
   return (
-    <div className="w-full max-w-[1600px] mx-auto flex flex-col justify-between px-4 sm:px-6 lg:px-8 py-4 sm:py-5 animate-fade-in select-none">
+    <div className="w-full max-w-[1600px] mx-auto flex flex-col justify-between px-4 sm:px-8 xl:px-12 py-5 sm:py-7 animate-fade-in select-none">
       {/* Top Header */}
-      <div className="w-full flex items-center justify-between mb-3 pb-3 border-b border-white/[0.08]">
+      <div className="w-full flex items-center justify-between mb-4 pb-3 border-b border-white/[0.08]">
         <button
           type="button"
           onClick={() => {
             soundEffects.playClick();
             onBack();
           }}
-          className="flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-white/15 bg-zinc-900/90 text-zinc-200 hover:text-white hover:border-white/25 transition-all text-xs sm:text-sm font-bold active:scale-95 cursor-pointer"
+          className="flex items-center gap-1.5 px-4 py-2 rounded-2xl border border-white/10 bg-zinc-900/90 text-zinc-200 hover:text-white hover:border-white/25 transition-all text-xs sm:text-sm font-bold active:scale-95 cursor-pointer"
         >
           <ArrowLeft className="w-4 h-4" />
           <span>All Games</span>
         </button>
 
         <div className="text-right">
-          <span className="text-[11px] uppercase tracking-wider text-zinc-300 font-semibold block">
-            {renderGameTitle()}
-          </span>
+          {renderGameTitle()}
         </div>
       </div>
 
       {/* Main Title & Controls Banner */}
-      <div className="text-center w-full mb-4 sm:mb-5">
-        <h2 className="text-2xl sm:text-4xl lg:text-5xl font-extrabold uppercase tracking-tight text-white leading-tight">
-          Select Difficulty
+      <div className="text-center w-full mb-5 sm:mb-8">
+        <h2 className="text-3xl sm:text-5xl lg:text-6xl font-black uppercase tracking-tight text-white leading-tight drop-shadow-[0_0_24px_rgba(255,77,166,0.22)]">
+          Select <span className="text-brand-gradient">Difficulty</span>
         </h2>
-        <p id="mode-selection-hint" className="text-xs sm:text-sm text-zinc-300 mt-1.5">
+        <p id="mode-selection-hint" className="text-xs sm:text-sm text-zinc-400 font-medium mt-2">
           {isMobile ? 'Tap a difficulty to play.' : 'Click a difficulty to select it, then click again or press Start Game.'}
         </p>
 
         {/* Control Toolbar */}
-        <div className="flex flex-wrap items-center justify-center gap-2.5 mt-3 max-w-3xl mx-auto">
+        <div className="flex flex-wrap items-center justify-center gap-3 mt-4 max-w-3xl mx-auto">
           <button
             type="button"
             onClick={() => {
               soundEffects.playClick();
               setIsProgressive(!isProgressive);
             }}
-            className={`flex items-center gap-2 px-4 py-2 rounded-xl border text-xs font-bold transition-all cursor-pointer ${
+            className={`flex items-center gap-2 px-4 py-2.5 rounded-2xl border text-xs font-bold transition-all cursor-pointer ${
               isProgressive
-                ? 'bg-rose-950/80 border-rose-500 text-rose-100'
-                : 'bg-white/[0.04] border-white/15 text-zinc-200 hover:text-white hover:border-white/25'
+                ? 'bg-rose-950/70 border-rose-500 text-rose-100 shadow-[0_0_20px_rgba(244,63,94,0.35)]'
+                : 'bg-white/[0.04] border-white/10 text-zinc-300 hover:text-white hover:border-white/25'
             }`}
           >
             <TrendingUp className="w-4 h-4 text-rose-400" />
             <span>Progressive Difficulty:</span>
             <span
-              className={`px-2 py-0.5 rounded-full text-[11px] font-bold uppercase ${
-                isProgressive ? 'bg-rose-500 text-white' : 'bg-white/10 text-zinc-200'
+              className={`px-2 py-0.5 rounded-full text-[10px] font-black uppercase ${
+                isProgressive ? 'bg-rose-500 text-white' : 'bg-white/10 text-zinc-300'
               }`}
             >
               {isProgressive ? 'ON' : 'OFF'}
@@ -242,7 +240,7 @@ export const GameModeSelectScreen: React.FC<GameModeSelectScreenProps> = ({
           </button>
 
           {activeSession && (
-            <div className="flex items-center gap-2 p-1.5 rounded-xl bg-purple-950/60 border border-brand-violet/50 text-xs">
+            <div className="flex items-center gap-2 p-1.5 rounded-2xl bg-purple-950/60 border border-brand-violet/50 text-xs shadow-neon-violet/25">
               <div className="flex items-center gap-1.5 pl-2 text-purple-200 font-bold">
                 <History className="w-3.5 h-3.5 text-purple-300 shrink-0" />
                 <span className="truncate max-w-[140px] sm:max-w-none">
@@ -252,7 +250,7 @@ export const GameModeSelectScreen: React.FC<GameModeSelectScreenProps> = ({
               <button
                 type="button"
                 onClick={handleResumeSession}
-                className="px-3 py-1 rounded-lg bg-brand-pink text-white font-bold text-xs hover:bg-pink-500 transition-all cursor-pointer flex items-center gap-1"
+                className="px-3 py-1.5 rounded-xl bg-brand-pink text-white font-black text-xs hover:bg-pink-500 transition-all cursor-pointer flex items-center gap-1 shadow-neon-pink/40"
               >
                 <Play className="w-3 h-3 fill-white" />
                 <span>Resume</span>
@@ -274,8 +272,8 @@ export const GameModeSelectScreen: React.FC<GameModeSelectScreenProps> = ({
         </div>
       </div>
 
-      {/* Balanced 5-Card Grid */}
-      <div className="w-full grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3 sm:gap-4 my-auto">
+      {/* Original Glowing Arcade 5-Card Grid */}
+      <div className="w-full grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3 sm:gap-5 xl:gap-6 my-auto">
         {categories.map((cat) => {
           const info = getCategoryDetails(cat);
           const meta = CATEGORY_LABELS[cat] || { label: cat };
@@ -289,35 +287,46 @@ export const GameModeSelectScreen: React.FC<GameModeSelectScreenProps> = ({
               onClick={() => handleCategoryClick(cat)}
               aria-pressed={isSelected}
               aria-describedby="mode-selection-hint"
-              className={`text-left w-full group relative rounded-2xl glass-panel p-3.5 sm:p-5 min-h-[150px] sm:min-h-[175px] flex flex-col justify-between cursor-pointer transition-all duration-200 hover:-translate-y-0.5 active:scale-[0.98] ${
+              className={`text-left w-full group relative rounded-2xl sm:rounded-3xl glass-panel p-4 sm:p-6 min-h-[160px] sm:min-h-[260px] flex flex-col justify-between cursor-pointer transition-all duration-300 hover:-translate-y-2 hover:shadow-2xl active:scale-[0.98] ${
                 isSelected
-                  ? 'ring-2 ring-white/90 bg-white/[0.08]'
+                  ? 'border-2'
                   : isSavedSessionCategory
-                  ? 'border-brand-violet/70 ring-1 ring-brand-violet/40'
+                  ? 'border border-brand-violet/70'
                   : 'border border-white/[0.1] hover:border-white/30'
               }`}
               style={{
                 borderColor: isSelected ? info.color : undefined,
+                boxShadow: isSelected
+                  ? `0 0 0 1px ${info.color}60, 0 0 32px ${info.color}40, 0 14px 30px -12px ${info.color}60`
+                  : `0 10px 30px -15px ${info.color}30`,
               }}
             >
+              {/* Subtle Ambient Glow behind card */}
+              <div
+                className={`absolute inset-0 rounded-2xl sm:rounded-3xl blur-xl transition-opacity duration-500 pointer-events-none -z-10 ${
+                  isSelected ? 'opacity-30' : 'opacity-0 group-hover:opacity-20'
+                }`}
+                style={{ backgroundColor: info.color }}
+              />
+
               <div className="w-full">
-                <div className="flex items-center justify-between gap-1.5 mb-2">
-                  <span className="text-xl sm:text-2xl" aria-hidden="true">{info.icon}</span>
+                <div className="flex items-center justify-between gap-2 mb-3 sm:mb-5">
+                  <span className="text-2xl sm:text-4xl" aria-hidden="true">{info.icon}</span>
                   {isSelected && !isMobile ? (
                     <span
-                      className="text-[11px] font-bold uppercase tracking-wide px-2.5 py-0.5 rounded-full text-white flex items-center gap-1"
+                      className="text-[10px] font-black uppercase tracking-wider px-2.5 py-1 rounded-full text-white flex items-center gap-1 shadow-md"
                       style={{ backgroundColor: info.color }}
                     >
                       <CheckCircle2 className="w-3 h-3" />
                       <span>Selected</span>
                     </span>
                   ) : isSavedSessionCategory ? (
-                    <span className="text-[11px] font-bold uppercase tracking-wide px-2.5 py-0.5 rounded-full bg-brand-violet text-white">
+                    <span className="text-[10px] font-black uppercase tracking-wider px-2.5 py-1 rounded-full bg-brand-violet text-white shadow-neon-violet">
                       R{activeSession.currentRound} Saved
                     </span>
                   ) : (
                     <span
-                      className="text-[11px] font-bold uppercase tracking-wide px-2 py-0.5 rounded-full border truncate max-w-[115px]"
+                      className="text-[10px] font-black uppercase tracking-wider px-2.5 py-1 rounded-full border shadow-sm truncate max-w-[130px]"
                       style={{
                         color: info.color,
                         backgroundColor: `${info.color}18`,
@@ -330,22 +339,26 @@ export const GameModeSelectScreen: React.FC<GameModeSelectScreenProps> = ({
                 </div>
 
                 <h3
-                  className="text-sm sm:text-lg font-extrabold uppercase tracking-wide mb-1"
+                  className="text-lg sm:text-xl lg:text-2xl font-black uppercase tracking-wide mb-1.5 sm:mb-2 transition-colors"
                   style={{ color: info.color }}
                 >
                   {meta.label}
                 </h3>
 
-                <p className="text-xs text-zinc-300 leading-snug">
+                <p className="text-xs sm:text-sm text-zinc-400 font-medium leading-relaxed">
                   {info.desc}
                 </p>
               </div>
 
-              <div className="w-full mt-3 pt-2 border-t border-white/[0.08] flex items-center justify-between text-xs font-bold text-zinc-200 group-hover:text-white">
+              {/* Bottom Card Action */}
+              <div className="w-full mt-4 sm:mt-6 pt-3 border-t border-white/[0.06] flex items-center justify-between text-xs font-bold text-zinc-300 group-hover:text-white transition-colors">
                 <span>{isMobile ? 'Tap to Play' : isSelected ? 'Click to Play' : 'Select'}</span>
                 <div
-                  className="w-6 h-6 rounded-full flex items-center justify-center transition-transform group-hover:translate-x-0.5 shrink-0"
-                  style={{ backgroundColor: `${info.color}28`, color: info.color }}
+                  className="w-7 h-7 rounded-full flex items-center justify-center transition-transform duration-300 group-hover:translate-x-1 shrink-0"
+                  style={{
+                    backgroundColor: `${info.color}25`,
+                    color: info.color,
+                  }}
                 >
                   <ArrowRight className="w-3.5 h-3.5" />
                 </div>
@@ -356,20 +369,20 @@ export const GameModeSelectScreen: React.FC<GameModeSelectScreenProps> = ({
       </div>
 
       {/* Prominent Start Game Action Bar */}
-      <div className="w-full hidden md:flex flex-col items-center gap-2 pt-5 pb-2">
+      <div className="w-full hidden md:flex flex-col items-center gap-2.5 pt-7 sm:pt-9 pb-2">
         <button
           type="button"
           onClick={handleStartGame}
-          className="group px-12 py-4 rounded-2xl bg-brand-pink hover:bg-pink-500 text-white font-extrabold text-lg shadow-neon-pink hover:scale-[1.02] active:scale-95 transition-all cursor-pointer flex items-center gap-2.5"
+          className="group relative px-12 sm:px-16 py-4 sm:py-5 rounded-3xl bg-gradient-to-r from-brand-pink via-purple-600 to-brand-violet hover:from-pink-500 hover:to-purple-500 text-white font-black text-base sm:text-xl shadow-[0_0_35px_rgba(255,77,166,0.6)] hover:shadow-[0_0_55px_rgba(168,85,247,0.85)] hover:scale-105 active:scale-95 transition-all cursor-pointer flex items-center gap-3"
         >
-          <Play className="w-5 h-5 fill-white" />
+          <Play className="w-5 h-5 sm:w-6 sm:h-6 fill-white" />
           <span>START GAME</span>
-          <ArrowRight className="w-5 h-5 group-hover:translate-x-1 transition-transform" />
+          <ArrowRight className="w-5 h-5 sm:w-6 sm:h-6 group-hover:translate-x-1.5 transition-transform" />
         </button>
 
-        <span className="text-xs text-zinc-300 font-semibold text-center">
+        <span className="text-xs text-zinc-400 font-semibold tracking-wide text-center">
           Starting with <span className="font-bold text-white uppercase">{CATEGORY_LABELS[selectedCategory]?.label || selectedCategory}</span>
-          {isProgressive && <span className="text-rose-300 ml-1.5 font-bold">· Progressive ramping every 5 rounds</span>}
+          {isProgressive && <span className="text-rose-400 ml-1.5 font-bold">• Progressive Ramping Active</span>}
         </span>
       </div>
 

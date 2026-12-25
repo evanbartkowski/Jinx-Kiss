@@ -1,9 +1,9 @@
 import React, { useState } from 'react';
 import { GAMES_CONFIG } from '../data/gamesConfig';
-import { GameId, GameMetadata } from '../types/game';
+import { GameId } from '../types/game';
 import { CustomDeck } from '../types/deck';
 import { CommunityDecksSection } from '../components/decks/CommunityDecksSection';
-import { GameSession, sessionService } from '../services/sessionService';
+import { GameSession } from '../services/sessionService';
 import { soundEffects } from '../utils/audio';
 import { useGameSettings } from '../context/GameSettingsContext';
 import {
@@ -22,8 +22,6 @@ import {
   ChevronUp,
   Shuffle,
   Globe,
-  Play,
-  History,
 } from 'lucide-react';
 
 interface HomePageProps {
@@ -36,51 +34,22 @@ interface HomePageProps {
   onOpenHistory?: () => void;
 }
 
-const GAME_GROUPS: { title: string; subtitle: string; ids: GameId[] }[] = [
-  {
-    title: 'Party Classics',
-    subtitle: 'Instant favorites every crowd knows in five seconds.',
-    ids: ['truth-or-dare', 'never-have-i-ever', 'would-you-rather', 'truth-or-sip'],
-  },
-  {
-    title: 'Group Callouts & Secrets',
-    subtitle: 'Point fingers, drop anonymous confessions, and take the chair.',
-    ids: ['point-and-drink', 'most-likely-to', 'confessions', 'hot-seat'],
-  },
-  {
-    title: 'Debate, Fate & Chaos',
-    subtitle: 'Argue boldly, spin the wheel, or mash every mode together.',
-    ids: ['hot-takes', 'red-flag-green-flag', 'dare-roulette', 'chaos-mix'],
-  },
-];
-
 export const HomePage: React.FC<HomePageProps> = ({
   onSelectGame,
   onPlayDeck,
   onStartPartyMode,
-  onOpenMultiplayer,
-  onQuickPlay,
-  onResumeSession,
-  onOpenHistory,
 }) => {
-  const { playMode, setSelectedCategory } = useGameSettings();
+  const { playMode } = useGameSettings();
   const isOnline = playMode === 'online';
   const [showCommunityDecks, setShowCommunityDecks] = useState(false);
-  const [activeSession] = useState<GameSession | null>(() => sessionService.getActiveSession());
 
   const handleGameClick = (gameId: GameId) => {
     soundEffects.playGameSelect(gameId);
     onSelectGame(gameId);
   };
 
-  const handleVibePreset = (gameId: GameId, category: 'easy' | 'couples' | 'extreme') => {
-    soundEffects.playGameSelect(gameId);
-    setSelectedCategory(category);
-    onSelectGame(gameId);
-  };
-
   const getIcon = (name: string, color: string) => {
-    const props = { className: 'w-5 h-5 sm:w-6 sm:h-6', style: { color } };
+    const props = { className: 'w-5 h-5 sm:w-8 sm:h-8', style: { color } };
     switch (name) {
       case 'Flame': return <Flame {...props} />;
       case 'Sparkles': return <Sparkles {...props} />;
@@ -97,286 +66,330 @@ export const HomePage: React.FC<HomePageProps> = ({
     }
   };
 
-  const renderGameCard = (game: GameMetadata) => {
-    const isRedFlag = game.id === 'red-flag-green-flag';
-    const isChaosMix = game.id === 'chaos-mix';
-
-    return (
-      <button
-        type="button"
-        key={game.id}
-        onClick={() => handleGameClick(game.id)}
-        className="text-left w-full min-w-0 group relative rounded-2xl sm:rounded-3xl glass-panel p-4 sm:p-6 min-h-[168px] sm:min-h-[220px] flex flex-col justify-between cursor-pointer transition-all duration-200 hover:-translate-y-1 hover:border-white/25 active:scale-[0.98]"
-        style={{
-          borderColor: isRedFlag ? 'rgba(239,68,68,0.35)' : isChaosMix ? 'rgba(217,70,239,0.4)' : `${game.themeColor}2E`,
-        }}
-      >
-        <div className="w-full">
-          <div className="flex items-center justify-between gap-2 mb-3 sm:mb-4">
-            {isRedFlag ? (
-              <div className="h-10 sm:h-12 px-2.5 rounded-xl flex items-center gap-1.5 border border-white/15 bg-zinc-900/90 shrink-0">
-                <Flag className="w-4 h-4 text-red-500 fill-red-500/35" />
-                <div className="w-px h-4 bg-white/20" />
-                <Flag className="w-4 h-4 text-emerald-400 fill-emerald-400/35" />
-              </div>
-            ) : (
-              <div
-                className="w-10 h-10 sm:w-12 sm:h-12 rounded-xl flex items-center justify-center border shrink-0 transition-transform duration-200 group-hover:scale-105"
-                style={{
-                  backgroundColor: `${game.themeColor}18`,
-                  borderColor: `${game.themeColor}45`,
-                }}
-              >
-                {getIcon(game.iconName, game.themeColor)}
-              </div>
-            )}
-
-            <div
-              className="w-7 h-7 sm:w-8 sm:h-8 rounded-full flex items-center justify-center transition-transform duration-200 group-hover:translate-x-0.5 shrink-0"
-              style={{ backgroundColor: `${game.themeColor}20`, color: game.themeColor }}
-            >
-              <ArrowRight className="w-4 h-4" />
-            </div>
-          </div>
-
-          <h3
-            className="text-sm sm:text-lg font-extrabold tracking-tight leading-snug"
-            style={{ color: isRedFlag ? '#f4f4f5' : game.themeColor }}
-          >
-            {isRedFlag ? (
-              <>
-                <span className="text-red-400">Red Flag</span>
-                <span className="text-zinc-400"> / </span>
-                <span className="text-emerald-400">Green Flag</span>
-              </>
-            ) : (
-              game.title
-            )}
-          </h3>
-
-          <p className="text-xs text-zinc-300 mt-1.5 leading-relaxed line-clamp-2">
-            {game.tagline}
-          </p>
-        </div>
-      </button>
-    );
-  };
+  const gameList = Object.values(GAMES_CONFIG);
 
   return (
-    <div className="w-full max-w-[1600px] mx-auto flex flex-col items-center pb-14 pt-6 sm:pt-10 px-4 sm:px-6 lg:px-8 gap-10">
-      {/* Focused Hero */}
-      <section className="w-full flex flex-col lg:flex-row lg:items-end justify-between gap-6 pb-8 border-b border-white/[0.08]">
-        <div className="max-w-2xl">
-          <h1 className="text-3xl sm:text-5xl lg:text-6xl font-extrabold tracking-tight text-white leading-[1.08] text-balance">
-            {isOnline ? 'Game night, no matter the distance.' : 'Start a party night in ten seconds.'}
-          </h1>
-          <p className="text-sm sm:text-base text-zinc-300 mt-3 max-w-xl leading-relaxed">
-            {isOnline
-              ? 'Twelve card games written for Discord, FaceTime, and live multiplayer phone rooms. No downloads or accounts required.'
-              : 'Twelve social card games with 2,600+ prompts for couches, road trips, dates, and live phone rooms. Free, instant, zero sign-up.'}
-          </p>
-
-          {/* 1-tap Vibe Presets */}
-          <div className="flex flex-wrap items-center gap-2 mt-5">
-            <span className="text-xs font-semibold text-zinc-400 mr-1">Jump right in:</span>
-            <button
-              type="button"
-              onClick={() => handleVibePreset('never-have-i-ever', 'easy')}
-              className="px-3 py-1.5 rounded-full text-xs font-semibold bg-emerald-950/60 border border-emerald-500/40 text-emerald-200 hover:bg-emerald-900/60 transition-colors"
-            >
-              Icebreaker
-            </button>
-            <button
-              type="button"
-              onClick={() => handleVibePreset('truth-or-dare', 'couples')}
-              className="px-3 py-1.5 rounded-full text-xs font-semibold bg-pink-950/60 border border-pink-500/40 text-pink-200 hover:bg-pink-900/60 transition-colors"
-            >
-              Date Night
-            </button>
-            <button
-              type="button"
-              onClick={() => handleVibePreset('chaos-mix', 'extreme')}
-              className="px-3 py-1.5 rounded-full text-xs font-semibold bg-red-950/60 border border-red-500/40 text-red-200 hover:bg-red-900/60 transition-colors"
-            >
-              Game Night Chaos
-            </button>
-            <button
-              type="button"
-              onClick={() => handleVibePreset('most-likely-to', 'easy')}
-              className="px-3 py-1.5 rounded-full text-xs font-semibold bg-amber-950/60 border border-amber-500/40 text-amber-200 hover:bg-amber-900/60 transition-colors"
-            >
-              Family Clean
-            </button>
-          </div>
-        </div>
-
-        {/* Primary Action Cluster */}
-        <div className="flex flex-wrap sm:flex-nowrap items-center gap-3 shrink-0">
-          {onQuickPlay && (
-            <button
-              type="button"
-              onClick={() => {
-                soundEffects.playClick();
-                onQuickPlay();
-              }}
-              className={`px-6 py-3.5 rounded-2xl text-white font-extrabold text-sm flex items-center justify-center gap-2 transition-all active:scale-95 whitespace-nowrap ${
-                isOnline ? 'bg-cyan-600 hover:bg-cyan-500 shadow-neon-cyan' : 'bg-brand-pink hover:bg-pink-500 shadow-neon-pink'
-              }`}
-            >
-              <Play className="w-4 h-4 fill-white" />
-              <span>Quick Play</span>
-            </button>
-          )}
-          {onOpenMultiplayer && (
-            <button
-              type="button"
-              onClick={() => {
-                soundEffects.playClick();
-                onOpenMultiplayer();
-              }}
-              className="px-5 py-3.5 rounded-2xl bg-white/[0.06] hover:bg-white/[0.12] border border-white/15 text-white font-bold text-sm flex items-center justify-center gap-2 transition-all active:scale-95 whitespace-nowrap"
-            >
-              <Users className="w-4 h-4 text-purple-300" />
-              <span>Host Live Room</span>
-            </button>
-          )}
-        </div>
-      </section>
-
-      {/* Active Session Resume Strip */}
-      {activeSession && onResumeSession && (
-        <section className="w-full flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 p-4 rounded-2xl glass-panel border border-brand-violet/40">
-          <div className="flex items-center gap-3 min-w-0">
-            <div className="w-10 h-10 rounded-xl bg-brand-violet/20 border border-brand-violet/40 flex items-center justify-center text-purple-200 shrink-0">
-              <History className="w-5 h-5" />
-            </div>
-            <div className="min-w-0">
-              <p className="text-sm font-bold text-white truncate">
-                Resume {activeSession.name}
-              </p>
-              <p className="text-xs text-zinc-300">
-                {GAMES_CONFIG[activeSession.gameId]?.title || activeSession.gameId} · {activeSession.category} · Round {activeSession.currentRound}
-              </p>
-            </div>
-          </div>
-
-          <div className="flex items-center gap-2 shrink-0 w-full sm:w-auto">
-            {onOpenHistory && (
-              <button
-                type="button"
-                onClick={onOpenHistory}
-                className="px-3.5 py-2 rounded-xl border border-white/15 text-xs font-semibold text-zinc-200 hover:text-white hover:bg-white/10"
-              >
-                All Saves
-              </button>
-            )}
-            <button
-              type="button"
-              onClick={() => onResumeSession(activeSession)}
-              className="flex-1 sm:flex-initial px-4 py-2 rounded-xl bg-brand-violet hover:bg-purple-500 text-white text-xs font-bold flex items-center justify-center gap-1.5"
-            >
-              <Play className="w-3.5 h-3.5 fill-white" />
-              <span>Resume</span>
-            </button>
-          </div>
-        </section>
-      )}
-
-      {/* Grouped Game Shelves */}
-      <div className="w-full space-y-10">
-        {GAME_GROUPS.map((group) => (
-          <section key={group.title} className="w-full">
-            <div className="mb-4">
-              <h2 className="text-xl sm:text-2xl font-extrabold text-white tracking-tight">
-                {group.title}
-              </h2>
-              <p className="text-xs sm:text-sm text-zinc-300 mt-1">{group.subtitle}</p>
-            </div>
-            <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-5">
-              {group.ids.map((id) => renderGameCard(GAMES_CONFIG[id]))}
-            </div>
-          </section>
-        ))}
-      </div>
-
-      {/* Party Mode Spotlight (accessible real button) */}
-      {onStartPartyMode && (
-        <button
-          type="button"
-          onClick={onStartPartyMode}
-          className={`w-full text-left p-6 sm:p-8 rounded-3xl glass-panel border cursor-pointer flex flex-col md:flex-row items-start md:items-center justify-between gap-5 transition-all duration-200 hover:border-white/30 active:scale-[0.995] ${
-            isOnline ? 'border-cyan-500/40' : 'border-brand-pink/40'
-          }`}
-        >
-          <div className="flex items-start sm:items-center gap-4">
-            <div
-              className={`w-12 h-12 sm:w-14 sm:h-14 rounded-2xl border flex items-center justify-center shrink-0 ${
-                isOnline
-                  ? 'bg-cyan-500/20 border-cyan-400/50 text-cyan-300'
-                  : 'bg-brand-pink/20 border-brand-pink/50 text-brand-pink'
-              }`}
-            >
-              <Flame className="w-6 h-6 sm:w-7 sm:h-7" />
+    <div className="w-full flex flex-col items-center pb-12 pt-4 sm:pt-6">
+      {/* Responsive Grid of 12 Game Cards */}
+      <div className="w-full px-4 sm:px-8 xl:px-12">
+        {/* High-Tech Arcade Header */}
+        <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between mb-5 sm:mb-8 pb-4 border-b border-white/[0.08] gap-3">
+          <div className="flex items-center gap-3">
+            <div className={`flex items-center justify-center w-11 h-11 sm:w-14 sm:h-14 rounded-2xl border shrink-0 transition-all ${
+              isOnline
+                ? 'bg-gradient-to-tr from-cyan-500/25 via-blue-600/20 to-purple-600/20 border-cyan-400/50 shadow-[0_0_20px_rgba(6,182,212,0.4)]'
+                : 'bg-gradient-to-tr from-brand-pink/20 via-purple-600/20 to-cyan-500/20 border-brand-pink/40 shadow-neon-pink/30'
+            }`}>
+              {isOnline ? (
+                <Globe className="w-5 h-5 sm:w-7 sm:h-7 text-cyan-400 animate-pulse" />
+              ) : (
+                <Sparkles className="w-5 h-5 sm:w-7 sm:h-7 text-brand-pink animate-pulse" />
+              )}
             </div>
             <div>
-              <h3 className="text-lg sm:text-2xl font-extrabold text-white tracking-tight">
-                {isOnline ? 'Custom Online Party Mode' : 'Custom Party Mode with Chaos Wheel'}
-              </h3>
-              <p className="text-xs sm:text-sm text-zinc-300 max-w-2xl mt-1 leading-relaxed">
-                Pick your exact games, players, turn timer, progressive heat ladder, Chaos Wheel, and secret missions.
-              </p>
+              <h2 className="text-2xl sm:text-4xl lg:text-5xl font-black uppercase tracking-tight text-white flex items-center gap-2 flex-wrap">
+                {isOnline ? (
+                  <>
+                    <span>Browse All Games</span>
+                    <span className="text-cyan-400 font-extrabold text-xl sm:text-3xl lg:text-4xl drop-shadow-[0_0_15px_rgba(6,182,212,0.6)]">
+                      (Online)
+                    </span>
+                  </>
+                ) : (
+                  <>
+                    <span>Browse All</span>
+                    <span className="text-brand-gradient drop-shadow-[0_0_20px_rgba(255,77,166,0.35)]">Games</span>
+                  </>
+                )}
+              </h2>
             </div>
           </div>
 
-          <span
-            className={`px-6 py-3 rounded-2xl text-white font-extrabold text-sm flex items-center gap-2 shrink-0 ${
-              isOnline ? 'bg-cyan-600 shadow-neon-cyan' : 'bg-brand-pink shadow-neon-pink'
+          <div className={`hidden sm:flex items-center gap-2.5 px-4 py-2 rounded-2xl border text-xs font-semibold shadow-sm transition-all ${
+            isOnline
+              ? 'bg-cyan-950/30 border-cyan-500/40 text-cyan-200 shadow-[0_0_15px_rgba(6,182,212,0.2)]'
+              : 'bg-white/[0.03] border-white/10 text-zinc-300'
+          }`}>
+            <span className={`w-2 h-2 rounded-full animate-pulse ${isOnline ? 'bg-cyan-400' : 'bg-emerald-400'}`} />
+            <span>{isOnline ? 'Discord, Webcams & Remote Voice' : 'In-Person Parties & Room Play'}</span>
+          </div>
+        </div>
+
+        <div className="grid grid-cols-2 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-2.5 sm:gap-6 xl:gap-8">
+          {gameList.map((game) => {
+            const isRedFlag = game.id === 'red-flag-green-flag';
+            const isChaosMix = game.id === 'chaos-mix';
+
+            if (isRedFlag) {
+              return (
+                <button
+                  type="button"
+                  key={game.id}
+                  onClick={() => handleGameClick(game.id)}
+                  className="text-left w-full min-w-0 group relative rounded-2xl sm:rounded-3xl glass-panel p-3.5 sm:p-7 min-h-[170px] sm:min-h-[300px] flex flex-col justify-between cursor-pointer transition-all duration-300 hover:-translate-y-2 hover:shadow-2xl active:scale-[0.98] select-none border border-red-500/40 hover:border-emerald-500/60 overflow-hidden"
+                  style={{
+                    background: 'linear-gradient(135deg, rgba(239, 68, 68, 0.14) 0%, rgba(10, 10, 10, 0.92) 50%, rgba(16, 185, 129, 0.14) 100%)',
+                    boxShadow: '0 12px 35px -15px rgba(239, 68, 68, 0.35), 0 12px 35px -15px rgba(16, 185, 129, 0.35)',
+                  }}
+                >
+                  {/* Split Background Ambient Glow */}
+                  <div className="absolute inset-0 rounded-2xl sm:rounded-3xl opacity-0 group-hover:opacity-25 blur-2xl transition-opacity duration-500 pointer-events-none -z-10 bg-gradient-to-r from-red-600 via-transparent to-emerald-500" />
+
+                  <div className="w-full">
+                    {/* Split Icon Container */}
+                    <div className="w-12 h-9 sm:w-16 sm:h-16 rounded-xl sm:rounded-2xl flex items-center justify-between px-1.5 sm:px-2.5 mb-2.5 sm:mb-5 border border-white/20 transition-transform duration-300 group-hover:scale-110 shadow-lg bg-gradient-to-r from-red-950/80 via-zinc-900 to-emerald-950/80 shrink-0">
+                      <Flag className="w-3.5 h-3.5 sm:w-5 sm:h-5 text-red-500 fill-red-500/40" />
+                      <div className="w-[1px] h-4 sm:h-6 bg-white/20" />
+                      <Flag className="w-3.5 h-3.5 sm:w-5 sm:h-5 text-emerald-400 fill-emerald-400/40" />
+                    </div>
+
+                    {/* Split Title */}
+                    <h3 className="text-xs sm:text-xl font-black uppercase tracking-wide flex items-center gap-1 flex-wrap">
+                      <span className="text-red-500 drop-shadow-[0_0_12px_rgba(239,68,68,0.5)]">Red Flag</span>
+                      <span className="text-zinc-500 text-xs sm:text-lg">/</span>
+                      <span className="text-emerald-400 drop-shadow-[0_0_12px_rgba(16,185,129,0.5)]">Green Flag</span>
+                    </h3>
+
+                    <p className="text-[10px] sm:text-xs text-zinc-400 font-medium mt-1 leading-snug sm:leading-relaxed line-clamp-3 sm:line-clamp-none">
+                      {game.description}
+                    </p>
+                  </div>
+
+                  {/* Bottom Play Indicator with Dual Glow */}
+                  <div className="w-full mt-3 sm:mt-6 pt-2 sm:pt-4 border-t border-white/[0.08] flex items-center justify-between text-[10px] sm:text-xs font-bold text-zinc-300 group-hover:text-white transition-colors">
+                    <span className="flex items-center gap-1 sm:gap-1.5 truncate">
+                      <span className="w-1.5 h-1.5 sm:w-2 sm:h-2 rounded-full bg-red-500 shrink-0" />
+                      <span className="truncate">Vote Flags</span>
+                      <span className="w-1.5 h-1.5 sm:w-2 sm:h-2 rounded-full bg-emerald-400 shrink-0" />
+                    </span>
+                    <div className="w-5 h-5 sm:w-8 sm:h-8 rounded-full flex items-center justify-center transition-transform duration-300 group-hover:translate-x-1 bg-gradient-to-r from-red-500/25 to-emerald-500/25 text-emerald-300 border border-white/10 shrink-0">
+                      <ArrowRight className="w-3 h-3 sm:w-4 sm:h-4" />
+                    </div>
+                  </div>
+                </button>
+              );
+            }
+
+            if (isChaosMix) {
+              return (
+                <button
+                  type="button"
+                  key={game.id}
+                  onClick={() => handleGameClick(game.id)}
+                  className="text-left w-full min-w-0 group relative rounded-2xl sm:rounded-3xl glass-panel p-3.5 sm:p-7 min-h-[170px] sm:min-h-[300px] flex flex-col justify-between cursor-pointer transition-all duration-300 hover:-translate-y-2 hover:shadow-2xl active:scale-[0.98] select-none border border-pink-500/40 hover:border-cyan-400/70 overflow-hidden"
+                  style={{
+                    boxShadow: '0 12px 35px -15px rgba(217, 70, 239, 0.4), 0 12px 35px -15px rgba(6, 182, 212, 0.3)',
+                  }}
+                >
+                  {/* Multicolored Rainbow Ambient Glow */}
+                  <div className="absolute inset-0 rounded-2xl sm:rounded-3xl opacity-0 group-hover:opacity-20 blur-2xl transition-opacity duration-500 pointer-events-none -z-10 bg-gradient-to-tr from-pink-500 via-purple-500 via-cyan-400 to-amber-300" />
+
+                  <div className="w-full">
+                    {/* Multicolored Icon Container */}
+                    <div className="w-9 h-9 sm:w-16 sm:h-16 rounded-xl sm:rounded-2xl flex items-center justify-center mb-2.5 sm:mb-5 border border-pink-400/50 transition-transform duration-300 group-hover:scale-110 shadow-[0_0_20px_-3px_rgba(236,72,153,0.5)] bg-gradient-to-tr from-pink-950/60 via-purple-950/60 to-cyan-950/60 shrink-0">
+                      <Shuffle className="w-4 h-4 sm:w-8 sm:h-8 text-pink-300" />
+                    </div>
+
+                    {/* Multicolored Title */}
+                    <h3 className="text-xs sm:text-xl font-black uppercase tracking-wide bg-gradient-to-r from-pink-400 via-purple-300 via-cyan-300 to-amber-300 bg-clip-text text-transparent truncate sm:whitespace-normal">
+                      {game.title}
+                    </h3>
+
+                    <p className="text-[10px] sm:text-xs text-zinc-300 font-medium mt-1 leading-snug sm:leading-relaxed line-clamp-3 sm:line-clamp-none">
+                      {game.description}
+                    </p>
+                  </div>
+
+                  {/* Bottom Play Indicator with Prismatic Accent */}
+                  <div className="w-full mt-3 sm:mt-6 pt-2 sm:pt-4 border-t border-white/[0.08] flex items-center justify-between text-[10px] sm:text-xs font-bold text-zinc-300 group-hover:text-white transition-colors">
+                    <span className="bg-gradient-to-r from-pink-400 to-cyan-300 bg-clip-text text-transparent font-bold truncate">
+                      All Games Mixed
+                    </span>
+                    <div className="w-5 h-5 sm:w-8 sm:h-8 rounded-full flex items-center justify-center transition-transform duration-300 group-hover:translate-x-1 bg-gradient-to-r from-pink-500/30 to-cyan-500/30 text-white border border-pink-500/30 shadow-neon-pink/20 shrink-0">
+                      <ArrowRight className="w-3 h-3 sm:w-4 sm:h-4" />
+                    </div>
+                  </div>
+                </button>
+              );
+            }
+
+            return (
+              <button
+                type="button"
+                key={game.id}
+                onClick={() => handleGameClick(game.id)}
+                className="text-left w-full min-w-0 group relative rounded-2xl sm:rounded-3xl glass-panel border border-white/[0.08] hover:border-white/30 p-3.5 sm:p-7 min-h-[170px] sm:min-h-[300px] flex flex-col justify-between cursor-pointer transition-all duration-300 hover:-translate-y-2 hover:shadow-2xl active:scale-[0.98] select-none"
+                style={{
+                  boxShadow: `0 10px 30px -15px ${game.themeColor}33`,
+                }}
+              >
+                {/* Subtle Ambient Light behind card */}
+                <div
+                  className="absolute inset-0 rounded-2xl sm:rounded-3xl opacity-0 group-hover:opacity-15 blur-xl transition-opacity duration-500 pointer-events-none -z-10"
+                  style={{ backgroundColor: game.themeColor }}
+                />
+
+                <div className="w-full">
+                  {/* Icon Container */}
+                  <div
+                    className="w-9 h-9 sm:w-16 sm:h-16 rounded-xl sm:rounded-2xl flex items-center justify-center mb-2.5 sm:mb-5 border transition-transform duration-300 group-hover:scale-110 shrink-0"
+                    style={{
+                      backgroundColor: `${game.themeColor}18`,
+                      borderColor: `${game.themeColor}40`,
+                      boxShadow: `0 0 16px -3px ${game.themeColor}40`,
+                    }}
+                  >
+                    {getIcon(game.iconName, game.themeColor)}
+                  </div>
+
+                  {/* Colored Title */}
+                  <h3
+                    className="text-xs sm:text-xl font-black uppercase tracking-wide transition-colors truncate sm:whitespace-normal"
+                    style={{ color: game.themeColor }}
+                  >
+                    {game.title}
+                  </h3>
+
+                  {/* Description */}
+                  <p className="text-[10px] sm:text-xs text-zinc-400 font-medium mt-1 leading-snug sm:leading-relaxed line-clamp-3 sm:line-clamp-none">
+                    {game.description}
+                  </p>
+                </div>
+
+                {/* Bottom Play Indicator */}
+                <div className="w-full mt-3 sm:mt-6 pt-2 sm:pt-4 border-t border-white/[0.06] flex items-center justify-between text-[10px] sm:text-xs font-bold text-zinc-300 group-hover:text-white transition-colors">
+                  <span className="truncate">Play</span>
+                  <div
+                    className="w-5 h-5 sm:w-8 sm:h-8 rounded-full flex items-center justify-center transition-transform duration-300 group-hover:translate-x-1 shrink-0"
+                    style={{ backgroundColor: `${game.themeColor}25`, color: game.themeColor }}
+                  >
+                    <ArrowRight className="w-3 h-3 sm:w-4 sm:h-4" />
+                  </div>
+                </div>
+              </button>
+            );
+          })}
+        </div>
+      </div>
+
+      {/* Featured Party Mode Spotlight Banner */}
+      {onStartPartyMode && (
+        <div className="w-full px-4 sm:px-8 xl:px-12 mt-10">
+          <button
+            type="button"
+            onClick={onStartPartyMode}
+            className={`w-full text-left p-5 sm:p-8 rounded-2xl sm:rounded-3xl glass-panel border cursor-pointer flex flex-col md:flex-row items-center justify-between gap-5 transition-all duration-300 hover:scale-[1.005] active:scale-[0.995] relative overflow-hidden ${
+              isOnline
+                ? 'border-cyan-500/40 hover:border-cyan-400/70 shadow-[0_0_25px_rgba(6,182,212,0.25)]'
+                : 'border-brand-pink/40 hover:border-brand-pink/70 shadow-neon-pink/30'
             }`}
           >
-            <span>Configure &amp; Start</span>
-            <ArrowRight className="w-4 h-4" />
-          </span>
-        </button>
+            <div className={`absolute inset-0 pointer-events-none ${
+              isOnline
+                ? 'bg-gradient-to-r from-cyan-950/40 via-blue-950/30 to-transparent'
+                : 'bg-gradient-to-r from-pink-950/40 via-purple-950/30 to-transparent'
+            }`} />
+
+            <div className="flex items-center gap-4 sm:gap-5 z-10 w-full sm:w-auto">
+              <div className={`w-12 h-12 sm:w-16 sm:h-16 rounded-xl sm:rounded-2xl border flex items-center justify-center shrink-0 ${
+                isOnline
+                  ? 'bg-cyan-500/20 border-cyan-400/50 text-cyan-300 shadow-[0_0_15px_rgba(6,182,212,0.4)]'
+                  : 'bg-brand-pink/20 border-brand-pink/50 text-brand-pink shadow-neon-pink'
+              }`}>
+                <Flame className="w-6 h-6 sm:w-8 sm:h-8" />
+              </div>
+              <div>
+                <div className="flex items-center gap-2 mb-1">
+                  <span className={`px-2.5 py-0.5 rounded-full text-[9px] sm:text-[10px] font-black uppercase tracking-wider ${
+                    isOnline ? 'bg-cyan-400 text-black' : 'bg-brand-pink text-white'
+                  }`}>
+                    {isOnline ? 'Online Mode' : 'Featured Mode'}
+                  </span>
+                  <span className="text-[11px] sm:text-xs text-zinc-400 font-semibold">
+                    {isOnline ? 'Optimized for Discord & voice calls' : 'Continuous multi-game engine'}
+                  </span>
+                </div>
+                <h3 className="text-lg sm:text-2xl font-black uppercase text-white tracking-wide">
+                  {isOnline ? 'Online Party Mode with Chaos Wheel' : 'Party Mode with Chaos Wheel'}
+                </h3>
+                <p className="text-xs sm:text-sm text-zinc-300 max-w-2xl mt-1 leading-snug">
+                  {isOnline
+                    ? 'Seamlessly rotates games across Discord and video calls. Spin the interactive neon Chaos Wheel, trigger surprise Mystery Cards, and crown the Party MVP over webcam.'
+                    : 'Seamlessly rotates games every round. Spin the interactive neon Chaos Wheel, trigger surprise Mystery Cards, and crown the Party MVP.'}
+                </p>
+              </div>
+            </div>
+
+            <div className="z-10 shrink-0 w-full sm:w-auto flex justify-end">
+              <span className={`w-full sm:w-auto justify-center px-6 py-3 rounded-2xl text-white font-black text-xs sm:text-sm flex items-center gap-2 ${
+                isOnline
+                  ? 'bg-gradient-to-r from-cyan-500 via-blue-600 to-indigo-600 shadow-[0_0_20px_rgba(6,182,212,0.35)]'
+                  : 'bg-gradient-to-r from-brand-pink to-brand-violet shadow-neon-pink'
+              }`}>
+                <span>Configure &amp; Start</span>
+                <ArrowRight className="w-4 h-4" />
+              </span>
+            </div>
+          </button>
+        </div>
       )}
 
-      {/* Community Decks Collapsible Section */}
-      <div className="w-full">
+      {/* Community Decks Collapsible Box (matching Party Mode size with distinct glowing violet/purple border) */}
+      <div className="w-full px-4 sm:px-8 xl:px-12 mt-6 sm:mt-8">
         <button
           type="button"
           onClick={() => setShowCommunityDecks(!showCommunityDecks)}
           aria-expanded={showCommunityDecks}
-          className={`w-full text-left p-6 sm:p-8 rounded-3xl glass-panel border cursor-pointer flex flex-col md:flex-row items-start md:items-center justify-between gap-5 transition-all duration-200 active:scale-[0.995] ${
+          className={`w-full text-left p-5 sm:p-8 rounded-2xl sm:rounded-3xl glass-panel border cursor-pointer flex flex-col md:flex-row items-center justify-between gap-5 transition-all duration-300 hover:scale-[1.005] active:scale-[0.995] relative overflow-hidden ${
             isOnline
-              ? 'border-purple-400/50 hover:border-purple-300/80 shadow-[0_0_24px_rgba(168,85,247,0.16)]'
-              : 'border-violet-400/55 hover:border-violet-300/80 shadow-[0_0_24px_rgba(139,92,246,0.18)]'
+              ? 'border-purple-400/50 hover:border-purple-300/80 shadow-[0_0_25px_rgba(168,85,247,0.28)]'
+              : 'border-violet-400/50 hover:border-violet-300/80 shadow-[0_0_25px_rgba(139,92,246,0.28)]'
           }`}
         >
-          <div className="flex items-start sm:items-center gap-4 min-w-0">
-            <div
-              className={`w-12 h-12 sm:w-14 sm:h-14 rounded-2xl border flex items-center justify-center shrink-0 ${
-                isOnline
-                  ? 'bg-purple-500/20 border-purple-400/50 text-purple-300'
-                  : 'bg-brand-violet/20 border-violet-400/50 text-violet-300'
-              }`}
-            >
-              {isOnline ? <Globe className="w-6 h-6 sm:w-7 sm:h-7" /> : <Sparkles className="w-6 h-6 sm:w-7 sm:h-7" />}
+          <div className={`absolute inset-0 pointer-events-none ${
+            isOnline
+              ? 'bg-gradient-to-r from-purple-950/45 via-indigo-950/30 to-transparent'
+              : 'bg-gradient-to-r from-violet-950/45 via-purple-950/30 to-transparent'
+          }`} />
+
+          <div className="flex items-center gap-4 sm:gap-5 z-10 w-full sm:w-auto">
+            <div className={`w-12 h-12 sm:w-16 sm:h-16 rounded-xl sm:rounded-2xl border flex items-center justify-center shrink-0 ${
+              isOnline
+                ? 'bg-purple-500/20 border-purple-400/50 text-purple-300 shadow-[0_0_15px_rgba(168,85,247,0.4)]'
+                : 'bg-brand-violet/20 border-violet-400/50 text-violet-300 shadow-neon-violet'
+            }`}>
+              {isOnline ? <Globe className="w-6 h-6 sm:w-8 sm:h-8" /> : <Sparkles className="w-6 h-6 sm:w-8 sm:h-8" />}
             </div>
-            <div className="min-w-0">
-              <h3 className="text-lg sm:text-2xl font-extrabold text-white tracking-tight">
-                {isOnline ? 'Community Decks (Online)' : 'Community Decks & Custom Creations'}
+            <div>
+              <div className="flex items-center gap-2 mb-1">
+                <span className={`px-2.5 py-0.5 rounded-full text-[9px] sm:text-[10px] font-black uppercase tracking-wider ${
+                  isOnline ? 'bg-purple-400 text-black' : 'bg-brand-violet text-white'
+                }`}>
+                  Community
+                </span>
+                <span className="text-[11px] sm:text-xs text-zinc-400 font-semibold">
+                  {isOnline ? 'Custom decks for remote play' : 'Custom player-created decks'}
+                </span>
+              </div>
+              <h3 className="text-lg sm:text-2xl font-black uppercase text-white tracking-wide">
+                {isOnline ? 'Community Decks (Online) & Custom Creations' : 'Community Decks & Custom Creations'}
               </h3>
-              <p className="text-xs sm:text-sm text-zinc-300 max-w-2xl mt-1 leading-relaxed">
+              <p className="text-xs sm:text-sm text-zinc-300 max-w-2xl mt-1 leading-snug">
                 {showCommunityDecks
-                  ? 'Collapse player-crafted decks and custom packs.'
-                  : 'Browse, filter, and play decks built by other crews or launch your own.'}
+                  ? 'Click to collapse player-created decks and custom packs.'
+                  : isOnline
+                  ? 'Expand to explore custom player-created decks designed for Discord, FaceTime, and voice calls.'
+                  : 'Expand to explore custom player-created decks or build and share your own pack.'}
               </p>
             </div>
           </div>
 
-          <span className="px-6 py-3 rounded-2xl bg-brand-violet hover:bg-purple-500 text-white font-extrabold text-sm flex items-center gap-2 shrink-0 shadow-neon-violet transition-colors">
-            <span>{showCommunityDecks ? 'Hide Decks' : 'Browse Decks'}</span>
-            {showCommunityDecks ? <ChevronUp className="w-4 h-4" /> : <ChevronDown className="w-4 h-4" />}
-          </span>
+          <div className="z-10 shrink-0 w-full sm:w-auto flex justify-end">
+            <span className="w-full sm:w-auto justify-center px-6 py-3 rounded-2xl text-white font-black text-xs sm:text-sm flex items-center gap-2 bg-gradient-to-r from-violet-600 to-purple-500 shadow-neon-violet">
+              <span>{showCommunityDecks ? 'Hide Decks' : 'Browse Decks'}</span>
+              {showCommunityDecks ? <ChevronUp className="w-4 h-4" /> : <ChevronDown className="w-4 h-4" />}
+            </span>
+          </div>
         </button>
 
         {showCommunityDecks && (

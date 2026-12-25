@@ -45,7 +45,6 @@ import {
   HelpCircle,
   Flame,
   AlertTriangle,
-  ShieldCheck,
   Zap,
 } from 'lucide-react';
 import { useLivePromptState } from '../../hooks/useLivePrompt';
@@ -471,7 +470,9 @@ export const PartyModeGame: React.FC<PartyModeGameProps> = ({ config, onExit }) 
             >
               <Sparkles className="w-7 h-7 text-brand-pink" />
               <span className="text-xl font-extrabold uppercase">Truth</span>
-              <span className="text-xs font-bold text-pink-200 tabular-nums">+{10 * multiplier} pts</span>
+              {config.enableScoring && activePlayer && (
+                <span className="text-xs font-bold text-pink-200 tabular-nums">+{10 * multiplier} pts</span>
+              )}
             </button>
             <button
               type="button"
@@ -480,7 +481,9 @@ export const PartyModeGame: React.FC<PartyModeGameProps> = ({ config, onExit }) 
             >
               <Flame className="w-7 h-7 text-purple-300" />
               <span className="text-xl font-extrabold uppercase">Dare</span>
-              <span className="text-xs font-bold text-purple-200 tabular-nums">+{15 * multiplier} pts</span>
+              {config.enableScoring && activePlayer && (
+                <span className="text-xs font-bold text-purple-200 tabular-nums">+{15 * multiplier} pts</span>
+              )}
             </button>
             <button
               type="button"
@@ -489,7 +492,9 @@ export const PartyModeGame: React.FC<PartyModeGameProps> = ({ config, onExit }) 
             >
               <Zap className="w-7 h-7 text-amber-300" />
               <span className="text-xl font-extrabold uppercase">Double Dare</span>
-              <span className="text-xs font-bold text-amber-200 tabular-nums">+{25 * multiplier} pts · 2× Bold</span>
+              {config.enableScoring && activePlayer && (
+                <span className="text-xs font-bold text-amber-200 tabular-nums">+{25 * multiplier} pts · 2× Bold</span>
+              )}
             </button>
           </div>
         </div>
@@ -715,24 +720,14 @@ export const PartyModeGame: React.FC<PartyModeGameProps> = ({ config, onExit }) 
           )}
 
           {activeGameId === 'truth-or-dare' && todChoice && (
-            <>
-              <button
-                type="button"
-                onClick={() => handleNextRound('chicken')}
-                className="px-5 py-3.5 rounded-2xl bg-amber-950/70 hover:bg-amber-900/80 border border-amber-500/50 text-amber-200 font-bold text-sm flex items-center gap-1.5"
-              >
-                <AlertTriangle className="w-4 h-4" />
-                <span>Chickened Out ({config.enableScoring && activePlayer ? `${getRoundPoints('chicken')} pts` : 'Forfeit'})</span>
-              </button>
-              <button
-                type="button"
-                onClick={() => handleNextRound('pass')}
-                className="px-4 py-3.5 rounded-2xl border border-emerald-500/40 bg-emerald-950/40 hover:bg-emerald-900/50 text-emerald-200 font-bold text-sm flex items-center gap-1.5"
-              >
-                <ShieldCheck className="w-4 h-4" />
-                <span>Free Pass</span>
-              </button>
-            </>
+            <button
+              type="button"
+              onClick={() => handleNextRound('chicken')}
+              className="px-5 py-3.5 rounded-2xl bg-amber-950/70 hover:bg-amber-900/80 border border-amber-500/50 text-amber-200 font-bold text-sm flex items-center gap-1.5"
+            >
+              <AlertTriangle className="w-4 h-4" />
+              <span>Chickened Out ({config.enableScoring && activePlayer ? `${getRoundPoints('chicken')} pts` : 'Forfeit'})</span>
+            </button>
           )}
 
           {config.enableScoring && activePlayer ? (
