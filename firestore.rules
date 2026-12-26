@@ -192,11 +192,11 @@ service cloud.firestore {
                     && isShortString(request.resource.data.hostName, 40)
                     && request.resource.data.status == 'lobby'
                     && request.resource.data.currentRound == 1
-                    && request.resource.data.keys().size() <= 18;
+                    && request.resource.data.keys().size() <= 24;
       allow update: if isAdmin()
                     || (resource.data.status != 'ended'
                         && request.resource.data.roomCode == resource.data.roomCode
-                        && request.resource.data.status in ['lobby', 'playing', 'ended']
+                        && request.resource.data.status in ['lobby', 'playing', 'finished', 'ended']
                         && request.resource.data.currentRound is int
                         && request.resource.data.currentRound >= 1
                         && request.resource.data.currentRound <= 500
@@ -205,7 +205,8 @@ service cloud.firestore {
                         && request.resource.data.diff(resource.data).affectedKeys().hasOnly([
                           'hostId', 'hostName', 'status', 'playMode', 'currentGameId',
                           'currentPrompt', 'currentRound', 'revealResults', 'todPhase',
-                          'todChoice', 'timerEndsAt', 'config', 'updatedAt'
+                          'todChoice', 'turnPlayerId', 'lastOutcome', 'autoReveal',
+                          'timerEndsAt', 'config', 'updatedAt'
                         ]));
       allow delete: if isAdmin();
 
@@ -213,16 +214,19 @@ service cloud.firestore {
         allow read: if true;
         allow create: if isShortString(request.resource.data.name, 40)
                       && request.resource.data.score == 0
-                      && request.resource.data.keys().size() <= 10;
+                      && request.resource.data.keys().size() <= 14;
         allow update: if isShortString(request.resource.data.name, 40)
                       && request.resource.data.id == resource.data.id
                       && request.resource.data.score is int
                       && request.resource.data.score >= 0
                       && request.resource.data.score <= 10000
-                      && request.resource.data.score >= resource.data.score - 50
-                      && request.resource.data.score <= resource.data.score + 100
+                      && (request.resource.data.score == 0
+                          || (request.resource.data.score >= resource.data.score - 50
+                              && request.resource.data.score <= resource.data.score + 100))
                       && request.resource.data.diff(resource.data).affectedKeys().hasOnly([
-                        'name', 'isHost', 'score', 'currentVote', 'currentAnswer', 'hasSubmitted', 'lastSeen'
+                        'name', 'isHost', 'isSpectator', 'avatarColor', 'avatarEmoji',
+                        'score', 'currentVote', 'currentAnswer', 'hasSubmitted',
+                        'submittedRound', 'lastSeen'
                       ]);
         allow delete: if true;
       }

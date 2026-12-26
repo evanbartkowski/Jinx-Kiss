@@ -737,6 +737,102 @@ export const soundEffects = {
   },
 
   /**
+   * Comedic "bawk-bawk-BWAAAWK!" rubber-chicken sound effect for chickening out
+   */
+  playChickenOut() {
+    if (settings.isMuted) return;
+    const ctx = getAudioContext();
+    if (!ctx || !sfxGainNode) return;
+    const outNode = sfxGainNode;
+
+    try {
+      const now = ctx.currentTime;
+
+      const triggerCluck = (
+        offset: number,
+        duration: number,
+        fStart: number,
+        fPeak: number,
+        fEnd: number,
+        filterStart: number,
+        filterPeak: number,
+        filterEnd: number,
+        peakGain: number,
+        withVibrato = false
+      ) => {
+        const start = now + offset;
+        const stop = start + duration;
+
+        const saw = ctx.createOscillator();
+        const tri = ctx.createOscillator();
+        const formant = ctx.createBiquadFilter();
+        const warmth = ctx.createBiquadFilter();
+        const gain = ctx.createGain();
+
+        saw.type = 'sawtooth';
+        tri.type = 'triangle';
+
+        saw.frequency.setValueAtTime(fStart, start);
+        saw.frequency.exponentialRampToValueAtTime(fPeak, start + Math.min(0.045, duration * 0.35));
+        saw.frequency.exponentialRampToValueAtTime(fEnd, stop);
+
+        tri.frequency.setValueAtTime(fStart * 1.01, start);
+        tri.frequency.exponentialRampToValueAtTime(fPeak * 1.01, start + Math.min(0.045, duration * 0.35));
+        tri.frequency.exponentialRampToValueAtTime(fEnd * 0.99, stop);
+
+        formant.type = 'bandpass';
+        formant.Q.setValueAtTime(3.2, start);
+        formant.frequency.setValueAtTime(filterStart, start);
+        formant.frequency.exponentialRampToValueAtTime(filterPeak, start + Math.min(0.05, duration * 0.35));
+        formant.frequency.exponentialRampToValueAtTime(filterEnd, stop);
+
+        warmth.type = 'lowpass';
+        warmth.frequency.setValueAtTime(2400, start);
+
+        gain.gain.setValueAtTime(0.001, start);
+        gain.gain.linearRampToValueAtTime(peakGain, start + 0.015);
+        gain.gain.exponentialRampToValueAtTime(peakGain * 0.72, start + duration * 0.55);
+        gain.gain.exponentialRampToValueAtTime(0.001, stop);
+
+        saw.connect(formant);
+        tri.connect(formant);
+        formant.connect(warmth);
+        warmth.connect(gain);
+        gain.connect(outNode);
+
+        if (withVibrato) {
+          const lfo = ctx.createOscillator();
+          const lfoGain = ctx.createGain();
+          lfo.type = 'sine';
+          lfo.frequency.setValueAtTime(24, start);
+          lfoGain.gain.setValueAtTime(28, start);
+          lfo.connect(lfoGain);
+          lfoGain.connect(saw.frequency);
+          lfoGain.connect(tri.frequency);
+          lfo.start(start);
+          lfo.stop(stop);
+          cleanupNode(lfo, lfoGain);
+        }
+
+        saw.start(start);
+        tri.start(start);
+        saw.stop(stop);
+        tri.stop(stop);
+        cleanupNode(saw, tri, formant, warmth, gain);
+      };
+
+      // Bawk!
+      triggerCluck(0.0, 0.1, 330, 660, 390, 920, 1520, 860, 0.2);
+      // Bawk!
+      triggerCluck(0.13, 0.1, 370, 760, 420, 1020, 1720, 920, 0.22);
+      // BWAAAAWK! (classic wobbly downward slide)
+      triggerCluck(0.26, 0.44, 520, 890, 210, 1300, 1980, 560, 0.25, true);
+    } catch {
+      // ignore
+    }
+  },
+
+  /**
    * Buzzer / penalty
    */
   playBuzzer() {

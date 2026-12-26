@@ -5,7 +5,7 @@ import { sessionService, GameSession } from '../../services/sessionService';
 import { useGameSettings } from '../../context/GameSettingsContext';
 import { AgeConfirmationModal } from '../common/AgeConfirmationModal';
 import { soundEffects } from '../../utils/audio';
-import { ArrowLeft, Sparkles, ArrowRight, TrendingUp, History, Play, CheckCircle2 } from 'lucide-react';
+import { ArrowLeft, ArrowRight, TrendingUp, History, Play, CheckCircle2 } from 'lucide-react';
 import { requiresAdultConfirmation } from '../../utils/contentPolicy';
 
 interface GameModeSelectScreenProps {
@@ -208,19 +208,6 @@ export const GameModeSelectScreen: React.FC<GameModeSelectScreenProps> = ({
 
       {/* Main Title & Controls Banner */}
       <div className="text-center w-full mb-4 sm:mb-8">
-        <div
-          className="inline-flex items-center gap-2 px-3.5 sm:px-4 py-1 sm:py-1.5 rounded-full text-[10px] sm:text-xs font-black uppercase tracking-widest border mb-2 sm:mb-3 shadow-lg"
-          style={{
-            borderColor: `${metadata.themeColor}50`,
-            backgroundColor: `${metadata.themeColor}15`,
-            color: metadata.themeColor,
-            boxShadow: `0 0 25px ${metadata.themeColor}30`,
-          }}
-        >
-          <Sparkles className="w-3.5 h-3.5" />
-          <span>Step 1: Choose Intensity</span>
-        </div>
-
         <h2 className="text-3xl sm:text-5xl md:text-6xl lg:text-7xl font-black uppercase tracking-tight text-white drop-shadow-[0_0_25px_rgba(255,255,255,0.15)] leading-tight">
           Select <span className="text-brand-gradient">Difficulty</span>
         </h2>

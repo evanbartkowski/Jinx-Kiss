@@ -234,7 +234,7 @@ export const PartyModeGame: React.FC<PartyModeGameProps> = ({ config, onExit }) 
         setScores(updatedScores);
       }
       if (outcome === true) soundEffects.playSuccess();
-      else if (outcome === 'chicken') soundEffects.playBuzzer();
+      else if (outcome === 'chicken') soundEffects.playChickenOut();
     }
 
     if (currentRound >= 20) {

@@ -5,6 +5,8 @@ import { getLegendaryCardForCategory, rollForLegendaryCard } from '../utils/lege
 import { deckService } from '../services/deckService';
 import { adminService } from '../services/adminService';
 import { multiplayerService } from '../services/multiplayerService';
+import { doc, getDoc } from 'firebase/firestore';
+import { db } from '../config/firebase';
 import { GameId, GameCategory, PlayMode } from '../types/game';
 
 describe('PlayMode (In-Person vs Online) Architecture', () => {
@@ -173,17 +175,12 @@ describe('PlayMode (In-Person vs Online) Architecture', () => {
       'online'
     );
 
-    let roomSnapshot: any = null;
-    const unsub = multiplayerService.subscribeToRoom(roomCode, (room) => {
-      roomSnapshot = room;
-    });
-
-    expect(roomSnapshot?.playMode).toBe('online');
+    const initialSnap = await getDoc(doc(db!, 'rooms', roomCode));
+    expect(initialSnap.data()?.playMode).toBe('online');
 
     // Host updates room playMode to in-person
     await multiplayerService.updateRoomPlayMode(roomCode, 'in-person');
-    expect(roomSnapshot?.playMode).toBe('in-person');
-
-    unsub();
+    const updatedSnap = await getDoc(doc(db!, 'rooms', roomCode));
+    expect(updatedSnap.data()?.playMode).toBe('in-person');
   });
 });

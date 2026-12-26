@@ -98,10 +98,11 @@ function AppContent() {
             .catch(() => setCurrentView('home'));
         }
       } else if (route.startsWith('room/')) {
-        const code = route.replace('room/', '').toUpperCase();
+        const code = route.replace('room/', '').split(/[/?#]/)[0].toUpperCase();
         setActiveRoomCode(code);
         setCurrentView('multiplayer');
       } else if (route === 'multiplayer' || route === 'rooms') {
+        setActiveRoomCode('');
         setCurrentView('multiplayer');
       } else if (route === 'party' || route === 'party-setup') {
         setCurrentView('party-setup');

@@ -12,7 +12,7 @@ import { PartyModeConfig } from '../types/game';
 vi.mock('../config/firebase', () => ({ db: undefined }));
 vi.mock('canvas-confetti', () => ({ default: vi.fn() }));
 vi.mock('../components/common/CardRatingBar', () => ({ CardRatingBar: () => null }));
-vi.mock('../utils/audio', () => ({ soundEffects: { playClick: vi.fn(), playCardFlip: vi.fn(), playGameStart: vi.fn(), playBuzzer: vi.fn(), playTick: vi.fn() } }));
+vi.mock('../utils/audio', () => ({ soundEffects: { playClick: vi.fn(), playCardFlip: vi.fn(), playGameStart: vi.fn(), playBuzzer: vi.fn(), playChickenOut: vi.fn(), playTick: vi.fn() } }));
 
 describe('Adult difficulty age confirmation', () => {
   let root: Root;

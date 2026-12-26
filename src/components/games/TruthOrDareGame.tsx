@@ -165,7 +165,7 @@ export const TruthOrDareGame: React.FC<TruthOrDareGameProps> = ({ prompts, playe
         pointsEnabled && activePlayer ? `${activePlayer} earned +${selectedType === 'dare' ? 2 : 1} pt${selectedType === 'dare' ? 's' : ''}!` : null
       );
     } else {
-      soundEffects.playBuzzer();
+      soundEffects.playChickenOut();
       setLastOutcomeNote(`Chicken Out! Forfeit: ${chickenForfeitText}.`);
     }
 
