@@ -288,7 +288,7 @@ export const GameModeSelectScreen: React.FC<GameModeSelectScreenProps> = ({
               onClick={() => handleCategoryClick(cat)}
               aria-pressed={isSelected}
               aria-describedby="mode-selection-hint"
-              className={`text-left w-full group relative rounded-2xl sm:rounded-3xl glass-panel p-4 sm:p-6 min-h-[155px] sm:min-h-[250px] flex flex-col justify-between cursor-pointer transition-all duration-300 hover:-translate-y-2 hover:shadow-2xl active:scale-[0.98] ${
+              className={`text-left w-full group relative rounded-2xl sm:rounded-3xl glass-panel p-5 sm:p-6 min-h-[160px] sm:min-h-[250px] flex flex-col justify-between cursor-pointer transition-all duration-300 hover:-translate-y-2 hover:shadow-2xl active:scale-[0.98] ${
                 isSelected
                   ? 'border-2'
                   : isSavedSessionCategory
@@ -311,23 +311,23 @@ export const GameModeSelectScreen: React.FC<GameModeSelectScreenProps> = ({
               />
 
               <div className="w-full">
-                <div className="flex items-center justify-between mb-1.5 sm:mb-4 gap-2">
-                  <span className="text-xl sm:text-3xl" aria-hidden="true">{info.icon}</span>
+                <div className="flex items-center justify-between mb-2 sm:mb-4 gap-2">
+                  <span className="text-2xl sm:text-3xl" aria-hidden="true">{info.icon}</span>
                   {isSelected && !isMobile ? (
                     <span
-                      className="text-[9px] sm:text-[10px] font-black uppercase tracking-wider px-2 sm:px-3 py-0.5 sm:py-1 rounded-full text-white flex items-center gap-1 shadow-md"
+                      className="text-[9px] sm:text-[10px] font-black uppercase tracking-wider px-2.5 sm:px-3 py-0.5 sm:py-1 rounded-full text-white flex items-center gap-1 shadow-md"
                       style={{ backgroundColor: info.color }}
                     >
                       <CheckCircle2 className="w-3 h-3" />
                       <span>Selected</span>
                     </span>
                   ) : isSavedSessionCategory ? (
-                    <span className="text-[9px] sm:text-[10px] font-black uppercase tracking-wider px-2 sm:px-2.5 py-0.5 rounded-full bg-brand-violet text-white shadow-neon-violet">
+                    <span className="text-[9px] sm:text-[10px] font-black uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-brand-violet text-white shadow-neon-violet">
                       R{activeSession.currentRound} Saved
                     </span>
                   ) : (
                     <span
-                      className="text-[9px] sm:text-[10px] font-black uppercase tracking-wider px-2 sm:px-2.5 py-0.5 rounded-full border shadow-sm truncate max-w-[115px] sm:max-w-[140px]"
+                      className="text-[10px] font-black uppercase tracking-wider px-2.5 py-0.5 rounded-full border shadow-sm whitespace-nowrap shrink-0"
                       style={{
                         color: info.color,
                         backgroundColor: `${info.color}15`,
@@ -340,28 +340,28 @@ export const GameModeSelectScreen: React.FC<GameModeSelectScreenProps> = ({
                 </div>
 
                 <h3
-                  className="text-sm sm:text-xl lg:text-2xl font-black uppercase tracking-wide mb-1 sm:mb-2 transition-colors truncate"
+                  className="text-lg sm:text-xl lg:text-2xl font-black uppercase tracking-wide mb-1.5 sm:mb-2 transition-colors truncate"
                   style={{ color: info.color }}
                 >
                   {meta.label}
                 </h3>
 
-                <p className="text-[11px] sm:text-xs lg:text-sm text-zinc-400 font-medium leading-snug sm:leading-relaxed">
+                <p className="text-xs lg:text-sm text-zinc-400 font-medium leading-snug sm:leading-relaxed">
                   {info.desc}
                 </p>
               </div>
 
               {/* Bottom Card Action */}
-              <div className="w-full mt-2.5 sm:mt-5 pt-2 sm:pt-3 border-t border-white/[0.06] flex items-center justify-between text-[10px] sm:text-xs font-bold text-zinc-300 group-hover:text-white transition-colors">
+              <div className="w-full mt-3 sm:mt-5 pt-2.5 sm:pt-3 border-t border-white/[0.06] flex items-center justify-between text-xs font-bold text-zinc-300 group-hover:text-white transition-colors">
                 <span className="truncate">{isMobile ? 'Tap to Play' : isSelected ? 'Click to Play' : 'Select'}</span>
                 <div
-                  className="w-5 h-5 sm:w-7 sm:h-7 rounded-full flex items-center justify-center transition-transform duration-300 group-hover:translate-x-1 shrink-0"
+                  className="w-6 h-6 sm:w-7 sm:h-7 rounded-full flex items-center justify-center transition-transform duration-300 group-hover:translate-x-1 shrink-0"
                   style={{
                     backgroundColor: `${info.color}25`,
                     color: info.color,
                   }}
                 >
-                  <ArrowRight className="w-3 h-3 sm:w-3.5 sm:h-3.5" />
+                  <ArrowRight className="w-3.5 h-3.5" />
                 </div>
               </div>
             </button>

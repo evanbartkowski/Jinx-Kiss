@@ -43,12 +43,13 @@ export const AmbientBackground: React.FC = () => {
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
       const isMobileDevice = width < 768;
-      const maxParticles = isMobileDevice ? 10 : 32;
-      const particleCount = Math.min(Math.floor((width * height) / (isMobileDevice ? 90000 : 52000)), maxParticles);
+      const maxParticles = isMobileDevice ? 20 : 32;
+      const minParticles = isMobileDevice ? 14 : 18;
+      const particleCount = Math.min(Math.max(Math.floor((width * height) / (isMobileDevice ? 22000 : 52000)), minParticles), maxParticles);
       particles = Array.from({ length: particleCount }, () => ({
         x: Math.random() * width,
         y: Math.random() * height,
-        radius: Math.random() * (isMobileDevice ? 1.4 : 2) + 0.8,
+        radius: Math.random() * 2 + 0.8,
         vx: (Math.random() - 0.5) * 0.3,
         vy: (Math.random() - 0.5) * 0.3,
         alpha: Math.random() * 0.22 + 0.08,
@@ -114,13 +115,13 @@ export const AmbientBackground: React.FC = () => {
 
   return (
     <div ref={sceneRef} aria-hidden="true" className="ambient-scene fixed inset-0 pointer-events-none -z-10 overflow-hidden bg-[#050505]">
-      <div className={`absolute top-[-10%] left-[20%] w-[260px] sm:w-[500px] h-[260px] sm:h-[500px] rounded-full blur-[60px] sm:blur-[110px] ambient-blob-1 transition-colors duration-700 ${
+      <div className={`absolute top-[-10%] left-[12%] sm:left-[20%] w-[340px] sm:w-[500px] h-[340px] sm:h-[500px] rounded-full blur-[80px] sm:blur-[110px] ambient-blob-1 transition-colors duration-700 ${
         isOnline ? 'bg-cyan-500/15' : 'bg-brand-pink/15'
       }`} />
-      <div className={`absolute top-[35%] right-[-8%] w-[280px] sm:w-[560px] h-[280px] sm:h-[560px] rounded-full blur-[65px] sm:blur-[120px] ambient-blob-2 transition-colors duration-700 ${
+      <div className={`absolute top-[35%] right-[-16%] sm:right-[-8%] w-[380px] sm:w-[560px] h-[380px] sm:h-[560px] rounded-full blur-[85px] sm:blur-[120px] ambient-blob-2 transition-colors duration-700 ${
         isOnline ? 'bg-blue-600/15' : 'bg-brand-violet/15'
       }`} />
-      <div className="absolute bottom-[-10%] left-[-8%] w-[260px] sm:w-[520px] h-[260px] sm:h-[520px] rounded-full bg-cyan-500/12 blur-[60px] sm:blur-[120px] ambient-blob-3" />
+      <div className="absolute bottom-[-10%] left-[-16%] sm:left-[-8%] w-[340px] sm:w-[520px] h-[340px] sm:h-[520px] rounded-full bg-cyan-500/12 blur-[80px] sm:blur-[120px] ambient-blob-3" />
       <AmbientCurrents online={isOnline} />
       <canvas ref={canvasRef} className="absolute inset-0 w-full h-full opacity-60 pointer-events-none" />
     </div>

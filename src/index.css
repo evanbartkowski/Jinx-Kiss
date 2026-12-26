@@ -87,24 +87,6 @@
   scrollbar-width: none;
 }
 
-/* Mobile GPU performance optimizations */
-@media (max-width: 768px) {
-  .glass-panel {
-    backdrop-filter: blur(8px);
-    -webkit-backdrop-filter: blur(8px);
-    background: rgba(14, 14, 18, 0.94);
-  }
-
-  .ambient-blob-1,
-  .ambient-blob-2,
-  .ambient-blob-3 {
-    animation: none !important;
-    transform: none !important;
-    opacity: 0.05 !important;
-    filter: blur(45px) !important;
-  }
-}
-
 /* Glassmorphism card styles */
 .glass-panel {
   background: rgba(18, 18, 23, 0.75);
@@ -117,6 +99,7 @@
 .text-brand-gradient {
   background: linear-gradient(135deg, #FF4DA6 0%, #C084FC 50%, #A855F7 100%);
   -webkit-background-clip: text;
+  background-clip: text;
   -webkit-text-fill-color: transparent;
 }
 
@@ -124,6 +107,7 @@
   background: linear-gradient(135deg, #FF4DA6 0%, #A855F7 35%, #06B6D4 70%, #60A5FA 100%);
   background-size: 300% 300%;
   -webkit-background-clip: text;
+  background-clip: text;
   -webkit-text-fill-color: transparent;
   animation: gradientShift 6s ease infinite;
 }
@@ -274,11 +258,6 @@
 
 .ambient-scene[data-paused="true"] * {
   animation-play-state: paused !important;
-}
-
-@media (max-width: 768px) {
-  .ambient-currents { opacity: 0.7; }
-  .ambient-current--middle, .ambient-current-trace, .ambient-current-halo { display: none; }
 }
 
 /* Respect reduced motion while preserving clear fade/state transitions */
