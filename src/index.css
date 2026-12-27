@@ -206,25 +206,65 @@
   to { stroke-dashoffset: -1800; }
 }
 
-/* Tactile card-deal reveal */
+/* Tactile card-deal reveal — snappy pop, subtle tilt, and luminous edge flash */
 @keyframes cardDeal {
-  0% { opacity: 0; transform: translate3d(0, 14px, 0) scale(0.985); }
-  100% { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
+  0% {
+    opacity: 0;
+    transform: perspective(1000px) translate3d(0, 28px, 0) scale(0.94) rotateX(6deg);
+    filter: brightness(1.35);
+  }
+  55% {
+    opacity: 1;
+    transform: perspective(1000px) translate3d(0, -4px, 0) scale(1.012) rotateX(-1deg);
+    filter: brightness(1.1);
+  }
+  100% {
+    opacity: 1;
+    transform: perspective(1000px) translate3d(0, 0, 0) scale(1) rotateX(0deg);
+    filter: brightness(1);
+  }
 }
 
 .card-deal {
-  animation: cardDeal 0.28s cubic-bezier(0.16, 1, 0.3, 1) both;
+  transform-origin: center bottom;
+  animation: cardDeal 0.42s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
-/* Crisp 3D flip reveal for Truth or Dare cards */
+/* Crisp 3D flip reveal with luminous flash so card changes are unmistakable */
 @keyframes cardFlipIn {
-  0% { opacity: 0; transform: perspective(1100px) rotateY(-18deg) translate3d(0, 10px, 0) scale(0.97); }
-  100% { opacity: 1; transform: perspective(1100px) rotateY(0deg) translate3d(0, 0, 0) scale(1); }
+  0% {
+    opacity: 0;
+    transform: perspective(1200px) rotateY(-42deg) translate3d(-18px, 16px, 0) scale(0.92);
+    filter: brightness(1.4);
+  }
+  55% {
+    opacity: 1;
+    transform: perspective(1200px) rotateY(4deg) translate3d(2px, -3px, 0) scale(1.014);
+    filter: brightness(1.12);
+  }
+  100% {
+    opacity: 1;
+    transform: perspective(1200px) rotateY(0deg) translate3d(0, 0, 0) scale(1);
+    filter: brightness(1);
+  }
 }
 
 .card-flip-in {
   transform-origin: center center;
-  animation: cardFlipIn 0.34s cubic-bezier(0.16, 1, 0.3, 1) both;
+  animation: cardFlipIn 0.46s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+/* Dramatic Chaos Mix game-switch announcement banner */
+@keyframes gameSwitchBanner {
+  0% { opacity: 0; transform: translate3d(0, -14px, 0) scale(0.84); }
+  14% { opacity: 1; transform: translate3d(0, 0, 0) scale(1.04); }
+  26% { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
+  78% { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
+  100% { opacity: 0; transform: translate3d(0, 10px, 0) scale(0.94); }
+}
+
+.animate-game-switch {
+  animation: gameSwitchBanner 1.15s cubic-bezier(0.22, 1, 0.36, 1) forwards;
 }
 
 /* Gentle hover lift for level-up badges */
@@ -279,11 +319,13 @@
 
   .card-deal,
   .card-flip-in,
+  .animate-game-switch,
   .animate-fade-in,
   .animate-scale-in {
     animation: none !important;
     opacity: 1 !important;
     transform: none !important;
+    filter: none !important;
   }
 
   * {

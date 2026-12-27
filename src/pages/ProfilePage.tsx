@@ -9,6 +9,26 @@ import { Modal } from '../components/common/Modal';
 import { PromptItem } from '../types/game';
 import { User, Calendar, Layers, Sparkles, Lock, Trash2, LogOut, CheckCircle2, Trophy, Heart } from 'lucide-react';
 
+function formatMemberSince(value: unknown): string {
+  try {
+    let date: Date;
+    if (typeof value === 'number' || typeof value === 'string') {
+      date = new Date(value);
+    } else if (value && typeof value === 'object') {
+      const ts = value as { toDate?: () => Date; seconds?: number; _seconds?: number };
+      if (typeof ts.toDate === 'function') date = ts.toDate();
+      else if (typeof ts.seconds === 'number') date = new Date(ts.seconds * 1000);
+      else if (typeof ts._seconds === 'number') date = new Date(ts._seconds * 1000);
+      else return 'Recently';
+    } else {
+      return 'Recently';
+    }
+    return Number.isNaN(date.getTime()) ? 'Recently' : date.toLocaleDateString();
+  } catch {
+    return 'Recently';
+  }
+}
+
 export const ProfilePage: React.FC<{ onNavigate: (view: string) => void }> = ({ onNavigate }) => {
   const { currentUser, logout, changePassword, deleteAccount } = useAuth();
   const { showToast } = useToast();
@@ -20,7 +40,14 @@ export const ProfilePage: React.FC<{ onNavigate: (view: string) => void }> = ({ 
     approvedPrompts: 0,
   });
   const [favorites, setFavorites] = useState<PromptItem[]>([]);
-  const achievements = achievementsService.getAll();
+  const achievements = (() => {
+    try {
+      const list = achievementsService.getAll();
+      return Array.isArray(list) ? list : [];
+    } catch {
+      return [];
+    }
+  })();
 
   const [isChangingPassword, setIsChangingPassword] = useState(false);
   const [oldPassword, setOldPassword] = useState('');
@@ -31,20 +58,38 @@ export const ProfilePage: React.FC<{ onNavigate: (view: string) => void }> = ({ 
   const [deletePassword, setDeletePassword] = useState('');
 
   useEffect(() => {
-    setFavorites(favoritesService.getFavorites());
-    if (!currentUser) return;
+    try {
+      const favs = favoritesService.getFavorites();
+      setFavorites(Array.isArray(favs) ? favs : []);
+    } catch {
+      setFavorites([]);
+    }
+    if (!currentUser?.uid) return;
+    let cancelled = false;
     const fetchStats = async () => {
-      const userDecks = await deckService.getUserDecks(currentUser.uid);
-      const userSubs = await submissionService.getUserSubmissions(currentUser.uid);
-      setStats({
-        decksCreated: userDecks.length,
-        decksPublished: userDecks.filter((d) => d.visibility === 'public').length,
-        pendingPrompts: userSubs.filter((s) => s.status === 'pending').length,
-        approvedPrompts: userSubs.filter((s) => s.status === 'approved').length,
-      });
+      try {
+        const [userDecks, userSubs] = await Promise.all([
+          deckService.getUserDecks(currentUser.uid).catch(() => []),
+          submissionService.getUserSubmissions(currentUser.uid).catch(() => []),
+        ]);
+        if (cancelled) return;
+        const safeDecks = Array.isArray(userDecks) ? userDecks : [];
+        const safeSubs = Array.isArray(userSubs) ? userSubs : [];
+        setStats({
+          decksCreated: safeDecks.length,
+          decksPublished: safeDecks.filter((d) => d?.visibility === 'public').length,
+          pendingPrompts: safeSubs.filter((s) => s?.status === 'pending').length,
+          approvedPrompts: safeSubs.filter((s) => s?.status === 'approved').length,
+        });
+      } catch {
+        // Keep zero defaults if stats fetch fails offline
+      }
     };
     void fetchStats();
-  }, [currentUser]);
+    return () => {
+      cancelled = true;
+    };
+  }, [currentUser?.uid]);
 
   if (!currentUser) {
     return (
@@ -92,17 +137,21 @@ export const ProfilePage: React.FC<{ onNavigate: (view: string) => void }> = ({ 
     showToast('Removed from favorites', 'info');
   };
 
+  const displayUsername = typeof currentUser.username === 'string' && currentUser.username.trim()
+    ? currentUser.username.trim()
+    : 'Player';
+
   return (
     <div className="w-full max-w-4xl mx-auto py-8 px-4 sm:px-6 space-y-8">
       {/* Header */}
       <div className="p-6 sm:p-8 rounded-3xl glass-panel border border-brand-violet/35 flex flex-col sm:flex-row items-center sm:items-start gap-6">
         <div className="w-20 h-20 rounded-3xl bg-brand-pink flex items-center justify-center text-3xl font-extrabold text-white shadow-neon-pink shrink-0">
-          {currentUser.username.substring(0, 1).toUpperCase()}
+          {displayUsername.substring(0, 1).toUpperCase()}
         </div>
 
         <div className="flex-1 text-center sm:text-left space-y-2">
           <div className="flex flex-wrap items-center justify-center sm:justify-start gap-2">
-            <h2 className="text-2xl sm:text-3xl font-extrabold text-white">@{currentUser.username}</h2>
+            <h2 className="text-2xl sm:text-3xl font-extrabold text-white">@{displayUsername}</h2>
             {currentUser.role === 'admin' && (
               <span className="px-2.5 py-0.5 rounded-full text-xs font-bold uppercase bg-purple-950 text-purple-200 border border-purple-400/40">
                 Administrator
@@ -111,7 +160,7 @@ export const ProfilePage: React.FC<{ onNavigate: (view: string) => void }> = ({ 
           </div>
           <div className="flex items-center justify-center sm:justify-start gap-1.5 text-xs text-zinc-300">
             <Calendar className="w-3.5 h-3.5 text-brand-pink" />
-            <span>Member since {new Date(currentUser.createdAt).toLocaleDateString()}</span>
+            <span>Member since {formatMemberSince(currentUser.createdAt)}</span>
           </div>
         </div>
 
@@ -192,7 +241,7 @@ export const ProfilePage: React.FC<{ onNavigate: (view: string) => void }> = ({ 
               <div key={card.id} className="p-3.5 rounded-2xl bg-zinc-900/70 border border-white/10 flex items-center justify-between gap-3">
                 <div className="min-w-0">
                   <p className="text-sm text-white truncate">{card.text}</p>
-                  <span className="text-xs text-zinc-300 capitalize">{card.gameId} · {card.category}</span>
+                  <span className="text-xs text-zinc-300 capitalize">{String(card.gameId || 'game')} · {String(card.category || '')}</span>
                 </div>
                 <button
                   type="button"

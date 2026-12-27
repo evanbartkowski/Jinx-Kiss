@@ -11,6 +11,7 @@ import { Footer } from './components/layout/Footer';
 import { AuthModal } from './components/auth/AuthModal';
 import { AudioSettingsModal } from './components/common/AudioSettingsModal';
 import { SessionHistoryModal } from './components/common/SessionHistoryModal';
+import { ErrorBoundary } from './components/common/ErrorBoundary';
 import { GameSession } from './services/sessionService';
 import { adminService } from './services/adminService';
 import { deckService } from './services/deckService';
@@ -140,6 +141,22 @@ function AppContent() {
   }, [currentUser, currentView]);
 
   useEffect(() => {
+    const onPreloadError = () => {
+      try {
+        const key = 'jinxkiss_chunk_reload_once';
+        if (!sessionStorage.getItem(key)) {
+          sessionStorage.setItem(key, '1');
+          window.location.reload();
+        }
+      } catch {
+        // Ignore storage errors
+      }
+    };
+    window.addEventListener('vite:preloadError', onPreloadError);
+    return () => window.removeEventListener('vite:preloadError', onPreloadError);
+  }, []);
+
+  useEffect(() => {
     updatePageSEO(currentView, selectedGameId);
   }, [currentView, selectedGameId]);
 
@@ -231,7 +248,8 @@ function AppContent() {
       />
 
       <main className="flex-1 flex flex-col">
-        <Suspense fallback={<ViewFallback />}>
+        <ErrorBoundary onReset={() => navigateTo('home')}>
+          <Suspense fallback={<ViewFallback />}>
           {currentView === 'home' && (
             <HomePage
               onSelectGame={handleSelectGame}
@@ -306,7 +324,8 @@ function AppContent() {
           {currentView === 'admin' && (
             <AdminDashboardPage onNavigate={(v) => navigateTo(v as AppView)} />
           )}
-        </Suspense>
+          </Suspense>
+        </ErrorBoundary>
       </main>
 
       <AuthModal />

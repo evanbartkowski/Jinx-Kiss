@@ -65,7 +65,8 @@ export const achievementsService = {
   getUnlocked(): Achievement[] {
     try {
       const stored = JSON.parse(localStorage.getItem(LOCAL_ACHIEVEMENTS_KEY) || '[]');
-      return stored;
+      if (!Array.isArray(stored)) return [];
+      return stored.filter((item): item is Achievement => !!item && typeof item === 'object' && typeof item.id === 'string');
     } catch {
       return [];
     }

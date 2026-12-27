@@ -349,6 +349,7 @@ export const DareRouletteGame: React.FC<DareRouletteGameProps> = ({ prompts, pla
       {/* Dare Card */}
       {currentDare && selectedWinner && (
         <div
+          key={`${spinCount}-${currentDare.id}`}
           className={`w-full max-w-4xl p-6 sm:p-12 rounded-3xl glass-panel border text-center card-deal ${
             isLegendary
               ? 'border-2 border-yellow-400 ring-2 ring-yellow-400/60 bg-yellow-950/30'

@@ -5,7 +5,9 @@ const LOCAL_FAVORITES_KEY = 'jinx_favorite_cards';
 export const favoritesService = {
   getFavorites(): PromptItem[] {
     try {
-      return JSON.parse(localStorage.getItem(LOCAL_FAVORITES_KEY) || '[]');
+      const stored = JSON.parse(localStorage.getItem(LOCAL_FAVORITES_KEY) || '[]');
+      if (!Array.isArray(stored)) return [];
+      return stored.filter((item): item is PromptItem => !!item && typeof item === 'object' && typeof item.id === 'string' && typeof item.text === 'string');
     } catch {
       return [];
     }

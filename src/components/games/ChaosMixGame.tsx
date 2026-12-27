@@ -1,27 +1,18 @@
 import { useLegendaryDraw } from '../../hooks/useLegendaryDraw';
 import { RemovedPrompt } from '../common/RemovedPrompt';
 import { useLivePromptState } from '../../hooks/useLivePrompt';
-import React, { useState, useEffect } from 'react';
-import { PromptItem } from '../../types/game';
+import React, { useState, useEffect, useRef } from 'react';
+import { GameId, PromptItem } from '../../types/game';
 import { GAMES_CONFIG } from '../../data/gamesConfig';
 import { sessionService } from '../../services/sessionService';
 import { CardRatingBar } from '../common/CardRatingBar';
+import { GameIcon } from '../common/GameIcon';
 import { soundEffects } from '../../utils/audio';
 import { isPromptLegendary, triggerLegendaryCardEffects } from '../../utils/legendaryCards';
 import { LegendaryCardBadge } from '../common/LegendaryCardBadge';
 import {
-  Shuffle,
   ArrowRight,
-  Flame,
-  Sparkles,
-  SplitSquareVertical,
-  Zap,
-  Disc3,
   Flag,
-  Wine,
-  Crosshair,
-  Users,
-  EyeOff,
   ThumbsUp,
   ThumbsDown,
   HelpCircle,
@@ -43,6 +34,17 @@ export const ChaosMixGame: React.FC<ChaosMixGameProps> = ({ prompts, players }) 
   const [playerIndex, setPlayerIndex] = useState(0);
   const [selectedChoice, setSelectedChoice] = useState<string | null>(null);
   const [roundNumber, setRoundNumber] = useState(1);
+  const [switchBanner, setSwitchBanner] = useState<{ gameId: GameId; title: string; themeColor: string; key: number } | null>(null);
+  const switchTimerRef = useRef<number | null>(null);
+  const prevOriginIdRef = useRef<GameId | null>(
+    currentPrompt ? (currentPrompt.originGameId || currentPrompt.gameId) : null
+  );
+
+  useEffect(() => {
+    return () => {
+      if (switchTimerRef.current !== null) window.clearTimeout(switchTimerRef.current);
+    };
+  }, []);
 
   const activePlayer = players.length > 0 ? players[playerIndex % players.length] : null;
 
@@ -58,9 +60,29 @@ export const ChaosMixGame: React.FC<ChaosMixGameProps> = ({ prompts, players }) 
     nextSeen.add(chosen.id);
     setSeenPromptIds(nextSeen);
     sessionService.markCardSeen(`${chosen.playMode || 'in-person'}_chaos-mix_${chosen.category}`, chosen.id);
-    setCurrentPrompt(rollForLegendaryCard(chosen, chosen.category, 'chaos-mix', 0.02, chosen.playMode));
+    const rolled = rollForLegendaryCard(chosen, chosen.category, 'chaos-mix', 0.02, chosen.playMode);
+    const nextOriginId = rolled.originGameId || rolled.gameId;
+    const prevOriginId = prevOriginIdRef.current;
+    prevOriginIdRef.current = nextOriginId;
+
+    setCurrentPrompt(rolled);
     setRoundNumber((prev) => prev + 1);
-    soundEffects.playCardFlip();
+
+    if (prevOriginId && nextOriginId !== prevOriginId) {
+      const meta = GAMES_CONFIG[nextOriginId] || GAMES_CONFIG['truth-or-dare'];
+      setSwitchBanner({
+        gameId: nextOriginId,
+        title: meta.title,
+        themeColor: meta.themeColor,
+        key: Date.now(),
+      });
+      if (switchTimerRef.current !== null) window.clearTimeout(switchTimerRef.current);
+      switchTimerRef.current = window.setTimeout(() => setSwitchBanner(null), 1150);
+      soundEffects.playImpactWhoosh();
+    } else {
+      soundEffects.playCardFlip();
+    }
+
     if (players.length > 0) setPlayerIndex((prev) => (prev + 1) % players.length);
   };
 
@@ -82,35 +104,62 @@ export const ChaosMixGame: React.FC<ChaosMixGameProps> = ({ prompts, players }) 
   const originId = currentPrompt.originGameId || currentPrompt.gameId;
   const originMeta = GAMES_CONFIG[originId] || GAMES_CONFIG['truth-or-dare'];
 
-  const getOriginIcon = (iconName: string) => {
-    const props = { className: 'w-4 h-4' };
-    switch (iconName) {
-      case 'Flame': return <Flame {...props} />;
-      case 'Sparkles': return <Sparkles {...props} />;
-      case 'SplitSquareVertical': return <SplitSquareVertical {...props} />;
-      case 'Zap': return <Zap {...props} />;
-      case 'Disc3': return <Disc3 {...props} />;
-      case 'Flag': return <Flag {...props} />;
-      case 'Wine': return <Wine {...props} />;
-      case 'Crosshair': return <Crosshair {...props} />;
-      case 'Users': return <Users {...props} />;
-      case 'EyeOff': return <EyeOff {...props} />;
-      default: return <Shuffle {...props} />;
-    }
-  };
-
   return (
-    <div className="w-full max-w-5xl flex flex-col items-center gap-6 select-none">
+    <div className="relative w-full max-w-5xl flex flex-col items-center gap-6 select-none">
+      {/* Game Switch Visual Banner */}
+      {switchBanner && (
+        <button
+          key={switchBanner.key}
+          type="button"
+          onClick={() => setSwitchBanner(null)}
+          aria-live="polite"
+          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/35 backdrop-blur-[2px] cursor-pointer"
+        >
+          <div
+            className="animate-game-switch px-8 sm:px-12 py-7 sm:py-9 rounded-3xl border-2 backdrop-blur-xl flex flex-col items-center text-center gap-3 max-w-md w-full"
+            style={{
+              borderColor: switchBanner.themeColor,
+              background: `radial-gradient(ellipse at top, ${switchBanner.themeColor}40 0%, rgba(10, 10, 16, 0.94) 68%)`,
+              boxShadow: `0 0 55px -8px ${switchBanner.themeColor}aa`,
+            }}
+          >
+            <div
+              className="w-16 h-16 sm:w-20 sm:h-20 rounded-2xl border flex items-center justify-center"
+              style={{
+                backgroundColor: `${switchBanner.themeColor}22`,
+                borderColor: `${switchBanner.themeColor}70`,
+                boxShadow: `0 0 24px -4px ${switchBanner.themeColor}88`,
+              }}
+            >
+              <GameIcon gameId={switchBanner.gameId} color={switchBanner.themeColor} className="w-10 h-10 sm:w-12 sm:h-12" />
+            </div>
+            <span className="text-[11px] font-black uppercase tracking-[0.22em] text-zinc-200">
+              Game Switch
+            </span>
+            <span
+              className="text-3xl sm:text-4xl font-black uppercase tracking-tight leading-none"
+              style={{
+                color: switchBanner.themeColor,
+                textShadow: `0 0 22px ${switchBanner.themeColor}88`,
+              }}
+            >
+              {switchBanner.title}
+            </span>
+          </div>
+        </button>
+      )}
+
       <div className="flex items-center gap-2.5 flex-wrap justify-center">
         <div
-          className="flex items-center gap-2 px-4 py-1.5 rounded-full text-xs font-bold uppercase tracking-wider border"
+          className="flex items-center gap-2 px-4 py-1.5 rounded-full text-xs font-extrabold uppercase tracking-wider border transition-all duration-300"
           style={{
             color: originMeta.themeColor,
-            backgroundColor: `${originMeta.themeColor}18`,
-            borderColor: `${originMeta.themeColor}50`,
+            backgroundColor: `${originMeta.themeColor}22`,
+            borderColor: `${originMeta.themeColor}65`,
+            boxShadow: `0 0 18px -6px ${originMeta.themeColor}99`,
           }}
         >
-          {getOriginIcon(originMeta.iconName)}
+          <GameIcon gameId={originId} color={originMeta.themeColor} className="w-4 h-4" />
           <span>{originMeta.title}</span>
         </div>
 
@@ -127,10 +176,10 @@ export const ChaosMixGame: React.FC<ChaosMixGameProps> = ({ prompts, players }) 
 
       <div
         key={currentPrompt.id}
-        className={`w-full min-h-[340px] sm:min-h-[440px] p-6 sm:p-12 md:p-16 rounded-3xl glass-panel border flex flex-col justify-between items-center text-center card-deal ${
-          isLegendary ? 'border-2 border-yellow-400 ring-2 ring-yellow-400/60 bg-yellow-950/30' : ''
+        className={`w-full min-h-[340px] sm:min-h-[440px] p-6 sm:p-12 md:p-16 rounded-3xl glass-panel border-2 flex flex-col justify-between items-center text-center card-flip-in ${
+          isLegendary ? 'border-yellow-400 ring-2 ring-yellow-400/60 bg-yellow-950/30' : ''
         }`}
-        style={isLegendary ? undefined : { borderColor: `${originMeta.themeColor}50` }}
+        style={isLegendary ? undefined : { borderColor: `${originMeta.themeColor}60`, boxShadow: `0 0 40px -18px ${originMeta.themeColor}55` }}
       >
         {isLegendary && <LegendaryCardBadge title={currentPrompt.legendaryTitle} />}
 

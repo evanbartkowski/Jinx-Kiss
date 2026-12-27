@@ -5,7 +5,7 @@ import { PlayerSetupModal } from '../common/PlayerSetupModal';
 import { SuggestCardModal } from '../common/SuggestCardModal';
 import { useGameSettings } from '../../context/GameSettingsContext';
 import { soundEffects } from '../../utils/audio';
-import { ArrowLeft, RotateCcw, Users, PlusCircle, Coffee, Wine, Shuffle, SlidersHorizontal, TrendingUp } from 'lucide-react';
+import { ArrowLeft, RotateCcw, Users, PlusCircle, Coffee, Wine, Shuffle, TrendingUp } from 'lucide-react';
 
 interface GameShellProps {
   metadata: GameMetadata;
@@ -31,7 +31,6 @@ export const GameShell: React.FC<GameShellProps> = ({
   onExit,
   onRestart,
   onShuffle,
-  onChangeMode,
   players = [],
   onUpdatePlayers,
   children,
@@ -76,21 +75,6 @@ export const GameShell: React.FC<GameShellProps> = ({
                 <ArrowLeft className="w-4 h-4" />
                 <span>All Games</span>
               </button>
-
-              {onChangeMode && (
-                <button
-                  type="button"
-                  onClick={() => {
-                    soundEffects.playClick();
-                    onChangeMode();
-                  }}
-                  aria-label="Change difficulty"
-                  className="flex items-center gap-1.5 px-3 py-2 rounded-xl border border-white/10 bg-zinc-900 text-zinc-200 hover:text-white hover:border-white/25 transition-all text-xs font-semibold active:scale-95 cursor-pointer"
-                >
-                  <SlidersHorizontal className="w-3.5 h-3.5" />
-                  <span className="hidden md:inline">Difficulty</span>
-                </button>
-              )}
             </div>
 
             {/* Mobile Controls Right */}
