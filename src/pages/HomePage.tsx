@@ -6,21 +6,13 @@ import { CommunityDecksSection } from '../components/decks/CommunityDecksSection
 import { GameSession } from '../services/sessionService';
 import { soundEffects } from '../utils/audio';
 import { useGameSettings } from '../context/GameSettingsContext';
+import { GameIcon, NeonFlagIcon } from '../components/common/GameIcon';
 import {
   Flame,
   Sparkles,
-  SplitSquareVertical,
-  Zap,
-  Disc3,
-  Flag,
-  Wine,
-  Crosshair,
-  Users,
-  EyeOff,
   ArrowRight,
   ChevronDown,
   ChevronUp,
-  Shuffle,
   Globe,
 } from 'lucide-react';
 
@@ -48,23 +40,9 @@ export const HomePage: React.FC<HomePageProps> = ({
     onSelectGame(gameId);
   };
 
-  const getIcon = (name: string, color: string) => {
-    const props = { className: 'w-5 h-5 sm:w-8 sm:h-8', style: { color } };
-    switch (name) {
-      case 'Flame': return <Flame {...props} />;
-      case 'Sparkles': return <Sparkles {...props} />;
-      case 'SplitSquareVertical': return <SplitSquareVertical {...props} />;
-      case 'Zap': return <Zap {...props} />;
-      case 'Disc3': return <Disc3 {...props} />;
-      case 'Flag': return <Flag {...props} />;
-      case 'Wine': return <Wine {...props} />;
-      case 'Crosshair': return <Crosshair {...props} />;
-      case 'Users': return <Users {...props} />;
-      case 'EyeOff': return <EyeOff {...props} />;
-      case 'Shuffle': return <Shuffle {...props} />;
-      default: return <Sparkles {...props} />;
-    }
-  };
+  const getIcon = (gameId: GameId, color: string) => (
+    <GameIcon gameId={gameId} color={color} className="w-6 h-6 sm:w-9 sm:h-9" />
+  );
 
   const gameList = Object.values(GAMES_CONFIG);
 
@@ -138,9 +116,9 @@ export const HomePage: React.FC<HomePageProps> = ({
                   <div className="w-full">
                     {/* Split Icon Container */}
                     <div className="w-14 h-11 sm:w-16 sm:h-16 rounded-xl sm:rounded-2xl flex items-center justify-between px-2 sm:px-2.5 mb-3 sm:mb-5 border border-white/20 transition-transform duration-300 group-hover:scale-110 shadow-lg bg-gradient-to-r from-red-950/80 via-zinc-900 to-emerald-950/80 shrink-0">
-                      <Flag className="w-4 h-4 sm:w-5 sm:h-5 text-red-500 fill-red-500/40" />
+                      <NeonFlagIcon color="#EF4444" className="w-4 h-4 sm:w-5 sm:h-5" />
                       <div className="w-[1px] h-5 sm:h-6 bg-white/20" />
-                      <Flag className="w-4 h-4 sm:w-5 sm:h-5 text-emerald-400 fill-emerald-400/40" />
+                      <NeonFlagIcon color="#10B981" flip className="w-4 h-4 sm:w-5 sm:h-5" />
                     </div>
 
                     {/* Split Title */}
@@ -187,7 +165,7 @@ export const HomePage: React.FC<HomePageProps> = ({
                   <div className="w-full">
                     {/* Multicolored Icon Container */}
                     <div className="w-11 h-11 sm:w-16 sm:h-16 rounded-xl sm:rounded-2xl flex items-center justify-center mb-3 sm:mb-5 border border-pink-400/50 transition-transform duration-300 group-hover:scale-110 shadow-[0_0_20px_-3px_rgba(236,72,153,0.5)] bg-gradient-to-tr from-pink-950/60 via-purple-950/60 to-cyan-950/60 shrink-0">
-                      <Shuffle className="w-5 h-5 sm:w-8 sm:h-8 text-pink-300" />
+                      <GameIcon gameId="chaos-mix" color="#D946EF" className="w-6 h-6 sm:w-9 sm:h-9" />
                     </div>
 
                     {/* Multicolored Title */}
@@ -239,7 +217,7 @@ export const HomePage: React.FC<HomePageProps> = ({
                       boxShadow: `0 0 16px -3px ${game.themeColor}40`,
                     }}
                   >
-                    {getIcon(game.iconName, game.themeColor)}
+                    {getIcon(game.id, game.themeColor)}
                   </div>
 
                   {/* Colored Title */}

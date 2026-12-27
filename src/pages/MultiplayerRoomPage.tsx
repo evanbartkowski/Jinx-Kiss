@@ -15,6 +15,7 @@ import { partyRequiresAdultConfirmation, requiresAdultConfirmation } from '../ut
 import { AgeConfirmationModal } from '../components/common/AgeConfirmationModal';
 import { Modal } from '../components/common/Modal';
 import { QRCodeImage } from '../components/common/QRCodeImage';
+import { RoomAvatar, ROOM_AVATARS, RoomAvatarDef, getVibeBadgeClass } from '../components/multiplayer/RoomAvatar';
 import { useGameSettings } from '../context/GameSettingsContext';
 import { soundEffects } from '../utils/audio';
 import { fireConfetti } from '../utils/confetti';
@@ -52,7 +53,7 @@ import {
 } from 'lucide-react';
 import { useLivePrompt } from '../hooks/useLivePrompt';
 import { AdminPromptControls } from '../components/admin/AdminPromptControls';
-import { formatPromptText, getDynamicPromptFontClass } from '../utils/promptTemplates';
+import { formatPromptText } from '../utils/promptTemplates';
 
 interface MultiplayerRoomPageProps {
   initialRoomCode?: string;
@@ -108,6 +109,8 @@ export const MultiplayerRoomPage: React.FC<MultiplayerRoomPageProps> = ({
   const [playerId, setPlayerId] = useState<string>(savedSession?.playerId || '');
   const [playerName, setPlayerName] = useState<string>(savedSession?.playerName || '');
   const [avatarIdx, setAvatarIdx] = useState<number>(() => Math.floor(Math.random() * ROOM_AVATAR_EMOJIS.length));
+  const [showAvatarPicker, setShowAvatarPicker] = useState<boolean>(false);
+  const [avatarVibeFilter, setAvatarVibeFilter] = useState<'all' | RoomAvatarDef['vibe']>('all');
   const [hostAsSpectator, setHostAsSpectator] = useState<boolean>(false);
 
   const [room, setRoom] = useState<MultiplayerRoom | null>(null);
@@ -423,7 +426,7 @@ export const MultiplayerRoomPage: React.FC<MultiplayerRoomPageProps> = ({
     const defaultConfig: PartyModeConfig = {
       playMode,
       playerNames: [cleanName],
-      selectedGames: [...SELECTABLE_GAME_IDS],
+      selectedGames: ['truth-or-dare'],
       categories: ['easy', 'medium'],
       roundCount: 15,
       enableChaosWheel: false,
@@ -502,16 +505,79 @@ export const MultiplayerRoomPage: React.FC<MultiplayerRoomPageProps> = ({
     onExit();
   };
 
-  const handleCycleLobbyAvatar = async () => {
+  const handleSelectAvatar = async (idx: number) => {
     soundEffects.playClick();
-    const nextIdx = (avatarIdx + 1) % ROOM_AVATAR_EMOJIS.length;
-    setAvatarIdx(nextIdx);
+    setAvatarIdx(idx);
+    setShowAvatarPicker(false);
     if (roomCode && playerId && room?.status === 'lobby') {
       await multiplayerService.updatePlayerProfile(roomCode, playerId, {
-        avatarEmoji: ROOM_AVATAR_EMOJIS[nextIdx],
-        avatarColor: ROOM_AVATAR_COLORS[nextIdx % ROOM_AVATAR_COLORS.length],
+        avatarEmoji: ROOM_AVATAR_EMOJIS[idx],
+        avatarColor: ROOM_AVATAR_COLORS[idx % ROOM_AVATAR_COLORS.length],
       });
     }
+  };
+
+  const renderAvatarPickerModal = () => {
+    const filtered = avatarVibeFilter === 'all'
+      ? ROOM_AVATARS
+      : ROOM_AVATARS.filter((a) => a.vibe === avatarVibeFilter);
+    const vibes: Array<'all' | RoomAvatarDef['vibe']> = ['all', 'seductive', 'funny', 'chaotic', 'unique'];
+    return (
+      <Modal
+        isOpen={showAvatarPicker}
+        onClose={() => setShowAvatarPicker(false)}
+        title="Choose Your Avatar"
+        maxWidthClass="max-w-lg"
+        borderClass="border-brand-pink/40"
+      >
+        <div className="space-y-4">
+          <div className="flex flex-wrap items-center justify-center gap-1.5">
+            {vibes.map((vibe) => (
+              <button
+                key={vibe}
+                type="button"
+                onClick={() => {
+                  soundEffects.playClick();
+                  setAvatarVibeFilter(vibe);
+                }}
+                className={`px-3 py-1 rounded-full text-[11px] font-bold uppercase tracking-wider border transition-all cursor-pointer ${
+                  avatarVibeFilter === vibe
+                    ? 'bg-brand-pink/25 border-brand-pink text-white'
+                    : 'bg-zinc-900 border-white/10 text-zinc-400 hover:text-white'
+                }`}
+              >
+                {vibe}
+              </button>
+            ))}
+          </div>
+
+          <div className="grid grid-cols-3 sm:grid-cols-4 gap-2.5 max-h-[55vh] overflow-y-auto pr-1">
+            {filtered.map((item) => {
+              const idx = ROOM_AVATARS.findIndex((a) => a.id === item.id);
+              const isSelected = avatarIdx % ROOM_AVATARS.length === idx;
+              return (
+                <button
+                  key={item.id}
+                  type="button"
+                  onClick={() => void handleSelectAvatar(idx)}
+                  className={`flex flex-col items-center gap-1.5 p-2.5 rounded-2xl border transition-all cursor-pointer hover:scale-[1.03] active:scale-95 ${
+                    isSelected
+                      ? 'bg-brand-pink/20 border-brand-pink shadow-neon-pink/30'
+                      : 'bg-white/[0.03] border-white/10 hover:border-white/25'
+                  }`}
+                >
+                  <RoomAvatar avatar={item.emoji} color={item.ring} size="lg" />
+                  <span className="text-[11px] font-extrabold text-white leading-tight text-center">{item.label}</span>
+                  <span className={`px-1.5 py-0.5 rounded-full text-[9px] font-bold uppercase tracking-wider border ${getVibeBadgeClass(item.vibe)}`}>
+                    {item.vibe}
+                  </span>
+                </button>
+              );
+            })}
+          </div>
+        </div>
+      </Modal>
+    );
   };
 
   const handleToggleHostSpectator = async () => {
@@ -567,7 +633,7 @@ export const MultiplayerRoomPage: React.FC<MultiplayerRoomPageProps> = ({
   const handleToggleRoomGame = async (gameId: GameId) => {
     if (!isHost || !room) return;
     soundEffects.playClick();
-    const current: GameId[] = (room.config.selectedGames || SELECTABLE_GAME_IDS).filter((g) => g !== 'chaos-mix');
+    const current: GameId[] = (room.config.selectedGames || ['truth-or-dare' as GameId]).filter((g) => g !== 'chaos-mix');
     const exists = current.includes(gameId);
     if (exists && current.length <= 1) return;
     const next = exists ? current.filter((g) => g !== gameId) : [...current, gameId];
@@ -583,7 +649,7 @@ export const MultiplayerRoomPage: React.FC<MultiplayerRoomPageProps> = ({
   const startRoundWithMode = async (roundNumber: number, resetScores = false) => {
     if (!room) return;
     const currentMode = room.playMode || playMode || 'in-person';
-    const poolGames = (room.config.selectedGames || SELECTABLE_GAME_IDS).filter((g) => g !== 'chaos-mix');
+    const poolGames = (room.config.selectedGames || ['truth-or-dare' as GameId]).filter((g) => g !== 'chaos-mix');
     const games = poolGames.length > 0 ? poolGames : ['truth-or-dare' as GameId];
     const chosenGame = roundNumber === 1 && games.length === 1
       ? games[0]
@@ -798,19 +864,26 @@ export const MultiplayerRoomPage: React.FC<MultiplayerRoomPageProps> = ({
             type="button"
             onClick={() => {
               soundEffects.playClick();
-              setAvatarIdx((i) => (i + 1) % ROOM_AVATAR_EMOJIS.length);
+              setShowAvatarPicker(true);
             }}
             className="group flex items-center gap-3 px-4 py-2 rounded-full bg-white/[0.04] border border-white/15 hover:border-brand-pink/60 transition-all cursor-pointer"
           >
-            <span
-              className="w-9 h-9 rounded-full flex items-center justify-center text-xl shadow-md transition-transform group-hover:scale-110"
-              style={{ backgroundColor: selectedAvatarColor }}
-            >
-              {selectedAvatarEmoji}
+            <RoomAvatar
+              avatar={selectedAvatarEmoji}
+              color={selectedAvatarColor}
+              size="md"
+              className="transition-transform group-hover:scale-110"
+            />
+            <span className="text-left">
+              <span className="text-xs font-extrabold text-white block leading-tight">
+                {ROOM_AVATARS[avatarIdx % ROOM_AVATARS.length]?.label || 'Choose Avatar'}
+              </span>
+              <span className="text-[11px] font-semibold text-zinc-400">Tap to choose avatar</span>
             </span>
-            <span className="text-xs font-bold text-zinc-200">Tap to switch avatar</span>
           </button>
         </div>
+
+        {renderAvatarPickerModal()}
 
         {entryError && (
           <div role="alert" className="max-w-xl mx-auto mb-5 w-full px-4 py-3 rounded-2xl bg-rose-950/70 border border-rose-500/50 text-rose-100 text-xs sm:text-sm font-semibold text-center">
@@ -1008,26 +1081,48 @@ export const MultiplayerRoomPage: React.FC<MultiplayerRoomPageProps> = ({
     );
   }
 
-  // Shared floating reactions overlay
+  // Shared floating reactions overlay — big emojis rising from random bottom positions
   const reactionsOverlay = (
-    <div aria-hidden="true" className="pointer-events-none fixed bottom-24 right-5 z-40 flex flex-col items-end gap-2">
-      {reactions.slice(-5).map((r) => (
-        <div key={r.id} className="animate-reaction-float px-3 py-1 rounded-full bg-black/80 border border-white/15 text-sm flex items-center gap-1.5 shadow-lg">
-          <span className="text-lg">{r.emoji}</span>
-          <span className="text-[11px] font-semibold text-zinc-200">{r.senderName}</span>
-        </div>
-      ))}
+    <div aria-hidden="true" className="pointer-events-none fixed inset-x-0 bottom-0 h-[380px] z-50 overflow-hidden">
+      {reactions.slice(-12).map((r) => {
+        const h = hashString(r.id);
+        const leftPct = 8 + (h % 76); // spread across 8%..83% of viewport width
+        const driftPx = ((h >> 8) % 65) - 32; // -32px..+32px drift
+        const tiltDeg = ((h >> 16) % 21) - 10; // -10deg..+10deg tilt
+        return (
+          <div
+            key={r.id}
+            className="animate-reaction-float absolute bottom-4 flex flex-col items-center gap-1"
+            style={{
+              left: `${leftPct}%`,
+              ['--rx-drift' as string]: `${driftPx}px`,
+              ['--rx-tilt' as string]: `${tiltDeg}deg`,
+            }}
+          >
+            <span
+              className="text-5xl sm:text-6xl leading-none select-none"
+              style={{ filter: 'drop-shadow(0 0 18px rgba(255,77,166,0.55)) drop-shadow(0 8px 14px rgba(0,0,0,0.7))' }}
+            >
+              {r.emoji}
+            </span>
+            <span className="px-2.5 py-0.5 rounded-full bg-black/80 backdrop-blur-md border border-white/20 text-[11px] font-extrabold text-white shadow-lg whitespace-nowrap">
+              {r.senderName}
+            </span>
+          </div>
+        );
+      })}
     </div>
   );
 
   // -------------------- 3. LOBBY --------------------
   if (room.status === 'lobby') {
-    const selectedGames: GameId[] = (room.config.selectedGames || SELECTABLE_GAME_IDS).filter((g) => g !== 'chaos-mix');
+    const selectedGames: GameId[] = (room.config.selectedGames || ['truth-or-dare' as GameId]).filter((g) => g !== 'chaos-mix');
     const selectedCats = room.config.categories || ['easy', 'medium'];
 
     return (
       <div className="w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 flex flex-col gap-6 animate-fade-in">
         {reactionsOverlay}
+        {renderAvatarPickerModal()}
 
         {/* Top Bar */}
         <div className="w-full flex items-center justify-between flex-wrap gap-3">
@@ -1144,12 +1239,14 @@ export const MultiplayerRoomPage: React.FC<MultiplayerRoomPageProps> = ({
                       <button
                         type="button"
                         disabled={!isMe}
-                        onClick={handleCycleLobbyAvatar}
-                        title={isMe ? 'Switch avatar' : undefined}
-                        className={`w-10 h-10 rounded-full text-lg flex items-center justify-center shrink-0 shadow-md ${isMe ? 'cursor-pointer hover:scale-110 transition-transform' : 'cursor-default'}`}
-                        style={{ backgroundColor: p.avatarColor || '#EC4899' }}
+                        onClick={() => {
+                          soundEffects.playClick();
+                          setShowAvatarPicker(true);
+                        }}
+                        title={isMe ? 'Choose avatar' : undefined}
+                        className={`rounded-full shrink-0 ${isMe ? 'cursor-pointer hover:scale-110 transition-transform' : 'cursor-default'}`}
                       >
-                        {p.avatarEmoji || p.name.charAt(0).toUpperCase()}
+                        <RoomAvatar avatar={p.avatarEmoji} color={p.avatarColor} name={p.name} size="md" />
                       </button>
                       <div className="min-w-0">
                         <div className="flex items-center gap-1.5">
@@ -1434,12 +1531,7 @@ export const MultiplayerRoomPage: React.FC<MultiplayerRoomPageProps> = ({
                   ) : (
                     <Award className={`w-6 h-6 mb-2 ${isSecond ? 'text-zinc-200' : 'text-amber-600'}`} />
                   )}
-                  <span
-                    className="w-12 h-12 sm:w-14 sm:h-14 rounded-full flex items-center justify-center text-2xl shadow-lg mb-2"
-                    style={{ backgroundColor: p.avatarColor || '#EC4899' }}
-                  >
-                    {p.avatarEmoji || p.name.charAt(0).toUpperCase()}
-                  </span>
+                  <RoomAvatar avatar={p.avatarEmoji} color={p.avatarColor} name={p.name} size="lg" className="mb-2" />
                   <span className="text-xs font-extrabold uppercase text-zinc-400">#{rank}</span>
                   <span className="text-base sm:text-lg font-black text-white truncate max-w-full">{p.name}</span>
                   <span className="text-lg sm:text-2xl font-black text-brand-pink tabular-nums mt-1">{p.score} pts</span>
@@ -1456,12 +1548,7 @@ export const MultiplayerRoomPage: React.FC<MultiplayerRoomPageProps> = ({
             <div key={p.id} className="flex items-center justify-between px-4 py-2.5 rounded-2xl bg-white/[0.04] border border-white/10">
               <div className="flex items-center gap-3 min-w-0">
                 <span className="text-sm font-black text-zinc-400 w-6 tabular-nums">#{idx + 1}</span>
-                <span
-                  className="w-8 h-8 rounded-full flex items-center justify-center text-sm shrink-0"
-                  style={{ backgroundColor: p.avatarColor || '#EC4899' }}
-                >
-                  {p.avatarEmoji || p.name.charAt(0).toUpperCase()}
-                </span>
+                <RoomAvatar avatar={p.avatarEmoji} color={p.avatarColor} name={p.name} size="sm" />
                 <span className="text-sm font-bold text-white truncate">{p.name}</span>
               </div>
               <span className="text-sm font-black text-pink-300 tabular-nums">{p.score} pts</span>
@@ -1526,7 +1613,12 @@ export const MultiplayerRoomPage: React.FC<MultiplayerRoomPageProps> = ({
         seed: `${room.currentRound}-${currentPrompt.id}`,
       })
     : '';
-  const promptFontClass = getDynamicPromptFontClass(formattedPrompt, 'hero');
+  const roomPromptFontClass =
+    formattedPrompt.length > 160
+      ? 'text-2xl sm:text-3xl lg:text-4xl'
+      : formattedPrompt.length > 100
+      ? 'text-2xl sm:text-4xl lg:text-5xl'
+      : 'text-3xl sm:text-5xl lg:text-6xl';
   const genericOptions = getGameOptionSet(activeGameId);
 
   const playerVoteById = (vote: string | number | null | undefined) => {
@@ -1562,16 +1654,16 @@ export const MultiplayerRoomPage: React.FC<MultiplayerRoomPageProps> = ({
   const progressPct = activePlayers.length > 0 ? Math.min(100, Math.round((submittedActivePlayers.length / activePlayers.length) * 100)) : 0;
 
   return (
-    <div className="w-full max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-5 flex flex-col gap-5 relative animate-fade-in">
+    <div className="w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-10 py-4 sm:py-6 flex flex-col gap-5 sm:gap-6 relative animate-fade-in">
       {reactionsOverlay}
 
-      {/* Top Bar */}
-      <div className="w-full flex items-center justify-between text-xs sm:text-sm text-zinc-300 pb-3 border-b border-white/10 flex-wrap gap-2">
+      {/* Streamlined Top Bar */}
+      <div className="w-full flex items-center justify-between text-xs sm:text-sm text-zinc-300 pb-3 border-b border-white/[0.08] flex-wrap gap-2.5">
         <div className="flex items-center gap-2 flex-wrap">
-          <span className="font-mono text-pink-200 font-bold bg-brand-pink/15 px-3 py-1 rounded-full border border-brand-pink/40">
+          <span className="font-mono text-pink-200 font-extrabold bg-brand-pink/15 px-3 py-1 rounded-full border border-brand-pink/40 tracking-wider">
             {roomCode}
           </span>
-          <span className="font-bold text-white bg-white/10 px-3 py-1 rounded-full tabular-nums">
+          <span className="font-bold text-white bg-white/[0.08] px-3 py-1 rounded-full tabular-nums">
             Round {room.currentRound}{room.config.roundCount !== 'endless' ? ` / ${room.config.roundCount}` : ''}
           </span>
           {secondsLeft !== null && (
@@ -1588,9 +1680,9 @@ export const MultiplayerRoomPage: React.FC<MultiplayerRoomPageProps> = ({
         </div>
 
         <div
-          className="px-4 py-1 rounded-full text-xs font-extrabold uppercase tracking-wider border"
+          className="px-4 py-1.5 rounded-full text-xs font-extrabold uppercase tracking-wider border shadow-sm"
           style={{
-            borderColor: `${activeMetadata.themeColor}50`,
+            borderColor: `${activeMetadata.themeColor}55`,
             backgroundColor: `${activeMetadata.themeColor}18`,
             color: activeMetadata.themeColor,
           }}
@@ -1603,121 +1695,97 @@ export const MultiplayerRoomPage: React.FC<MultiplayerRoomPageProps> = ({
             <button
               type="button"
               onClick={handleEndGame}
-              className="text-xs font-bold text-amber-300 hover:text-amber-200 cursor-pointer"
+              className="px-3 py-1 rounded-xl bg-amber-950/50 border border-amber-500/35 text-xs font-bold text-amber-300 hover:text-amber-100 hover:border-amber-400/60 transition-colors cursor-pointer"
             >
               End Game
             </button>
           )}
-          <button type="button" onClick={handleLeave} className="hover:text-white flex items-center gap-1.5 font-semibold cursor-pointer">
+          <button type="button" onClick={handleLeave} className="hover:text-white flex items-center gap-1.5 font-semibold transition-colors cursor-pointer">
             <LogOut className="w-4 h-4" /> <span>Leave</span>
           </button>
         </div>
       </div>
 
-      {/* Jackbox Player Lock-In Bar */}
-      {activePlayers.length > 0 && (
-        <div className="w-full space-y-2">
-          <div className="flex items-center justify-between text-xs text-zinc-300 px-1">
-            <span className="font-bold flex items-center gap-1.5">
-              <CheckCircle2 className="w-3.5 h-3.5 text-emerald-400" />
-              <span className="tabular-nums">{submittedActivePlayers.length} / {activePlayers.length} locked in</span>
-            </span>
-            {room.autoReveal !== false && !room.revealResults && !isTodActive && activeGameId !== 'dare-roulette' && (
-              <span className="text-[11px] text-zinc-400">Auto-reveals when everyone votes</span>
-            )}
-          </div>
-          <div className="w-full h-1.5 rounded-full bg-white/10 overflow-hidden">
-            <div className="h-full bg-gradient-to-r from-brand-pink via-purple-500 to-cyan-400 transition-all duration-500" style={{ width: `${progressPct}%` }} />
-          </div>
-          <div className="flex flex-wrap gap-2 justify-center pt-1">
-            {activePlayers.map((p) => {
-              const locked = isPlayerSubmitted(p);
-              const isSpotlight = isSpotlightGame && turnPlayer?.id === p.id;
-              return (
-                <div
-                  key={p.id}
-                  className={`flex items-center gap-1.5 px-2.5 py-1 rounded-full border text-xs font-bold transition-all ${
-                    isSpotlight
-                      ? 'bg-amber-950/60 border-amber-400 text-amber-100 shadow-sm'
-                      : locked
-                      ? 'bg-emerald-950/50 border-emerald-500/60 text-emerald-200'
-                      : 'bg-white/[0.03] border-white/10 text-zinc-300'
-                  }`}
-                >
-                  <span className="text-sm">{p.avatarEmoji || '😎'}</span>
-                  <span className="truncate max-w-[90px]">{p.name}</span>
-                  {locked && <Check className="w-3.5 h-3.5 text-emerald-400" />}
-                  {isSpotlight && <Crown className="w-3 h-3 text-amber-400" />}
-                </div>
-              );
-            })}
-          </div>
-        </div>
-      )}
-
-      {/* Main Game Card */}
+      {/* Hero Main Game Card */}
       <div
         key={`${room.currentRound}-${room.todPhase || 'a'}-${currentPrompt?.id || 'choose'}`}
-        className="w-full min-h-[260px] sm:min-h-[340px] p-6 sm:p-11 rounded-3xl glass-panel border text-center flex flex-col justify-between items-center card-flip-in"
-        style={{ borderColor: `${activeMetadata.themeColor}55` }}
+        className="w-full min-h-[360px] sm:min-h-[460px] lg:min-h-[520px] p-7 sm:p-12 lg:p-16 rounded-3xl glass-panel border-2 text-center flex flex-col justify-between items-center relative overflow-hidden card-flip-in"
+        style={{
+          borderColor: `${activeMetadata.themeColor}65`,
+          boxShadow: `0 0 55px -20px ${activeMetadata.themeColor}55, inset 0 1px 0 rgba(255,255,255,0.08)`,
+        }}
       >
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 opacity-20"
+          style={{
+            background: `radial-gradient(ellipse at top, ${activeMetadata.themeColor}66 0%, transparent 65%)`,
+          }}
+        />
         {isTodChoosing ? (
-          <div className="my-4 space-y-3">
-            <span className="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full bg-brand-pink/20 border border-brand-pink/50 text-pink-200 text-xs font-bold uppercase">
+          <div className="relative z-10 my-auto py-4 space-y-5 max-w-3xl">
+            <span className="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full bg-brand-pink/20 border border-brand-pink/50 text-pink-200 text-xs font-extrabold uppercase tracking-wider">
               <Sparkles className="w-3.5 h-3.5" /> Room Vote
             </span>
-            <h3 className="text-2xl sm:text-4xl lg:text-5xl font-black text-white">
-              {turnPlayer ? `${turnPlayer.avatarEmoji || ''} ${turnPlayer.name}'s Turn!` : 'Vote for the next turn!'}
+            <h3 className="text-3xl sm:text-5xl lg:text-6xl font-black text-white flex items-center justify-center gap-4 flex-wrap leading-tight">
+              {turnPlayer ? (
+                <>
+                  <RoomAvatar avatar={turnPlayer.avatarEmoji} color={turnPlayer.avatarColor} name={turnPlayer.name} size="xl" />
+                  <span>{turnPlayer.name}&apos;s Turn!</span>
+                </>
+              ) : (
+                'Vote for the next turn!'
+              )}
             </h3>
-            <p className="text-sm sm:text-base text-zinc-300">
+            <p className="text-sm sm:text-lg text-zinc-300">
               Lock in <strong className="text-pink-300">Truth</strong>, <strong className="text-purple-300">Dare</strong>, or <strong className="text-amber-300">Double Dare</strong> on your phone!
             </p>
-            <div className="flex flex-wrap items-center justify-center gap-3 pt-2 text-xs font-bold tabular-nums">
-              <span className="px-3.5 py-1.5 rounded-full bg-brand-pink/20 border border-brand-pink/40 text-pink-200">
+            <div className="flex flex-wrap items-center justify-center gap-3 pt-2 text-xs sm:text-sm font-extrabold tabular-nums">
+              <span className="px-4 py-2 rounded-full bg-brand-pink/20 border border-brand-pink/45 text-pink-100">
                 Truth: {activePlayers.filter((p) => p.currentVote === 'Truth').length}
               </span>
-              <span className="px-3.5 py-1.5 rounded-full bg-brand-violet/20 border border-brand-violet/40 text-purple-200">
+              <span className="px-4 py-2 rounded-full bg-brand-violet/20 border border-brand-violet/45 text-purple-100">
                 Dare: {activePlayers.filter((p) => p.currentVote === 'Dare').length}
               </span>
-              <span className="px-3.5 py-1.5 rounded-full bg-amber-950/60 border border-amber-400/50 text-amber-200">
+              <span className="px-4 py-2 rounded-full bg-amber-950/70 border border-amber-400/50 text-amber-100">
                 Double Dare: {activePlayers.filter((p) => p.currentVote === 'Double Dare').length}
               </span>
             </div>
           </div>
         ) : (
-          <>
-            <div className="flex items-center gap-2 flex-wrap justify-center">
+          <div className="relative z-10 w-full flex-1 flex flex-col items-center justify-between gap-6">
+            <div className="flex items-center gap-2.5 flex-wrap justify-center">
               {isSpotlightGame && turnPlayer && (
-                <span className="px-4 py-1 rounded-full bg-amber-500/20 border border-amber-400/60 text-amber-200 text-xs font-extrabold uppercase flex items-center gap-1.5">
-                  <span>{turnPlayer.avatarEmoji || '👑'}</span>
+                <span className="px-4 py-1.5 rounded-full bg-amber-500/20 border border-amber-400/60 text-amber-100 text-xs sm:text-sm font-extrabold uppercase flex items-center gap-2 shadow-sm">
+                  <RoomAvatar avatar={turnPlayer.avatarEmoji} color={turnPlayer.avatarColor} name={turnPlayer.name} size="xs" />
                   <span>{turnPlayer.name}&apos;s Turn</span>
                 </span>
               )}
               {activeGameId === 'truth-or-dare' && room.todChoice && (
-                <span className={`px-4 py-1 rounded-full text-xs font-extrabold uppercase border flex items-center gap-1.5 ${
+                <span className={`px-4 py-1.5 rounded-full text-xs sm:text-sm font-extrabold uppercase border flex items-center gap-1.5 ${
                   room.todChoice === 'double-dare'
-                    ? 'bg-amber-500/20 border-amber-400 text-amber-200'
+                    ? 'bg-amber-500/20 border-amber-400 text-amber-100'
                     : room.todChoice === 'dare'
-                    ? 'bg-brand-violet/20 border-brand-violet/60 text-purple-200'
-                    : 'bg-brand-pink/20 border-brand-pink/60 text-pink-200'
+                    ? 'bg-brand-violet/20 border-brand-violet/60 text-purple-100'
+                    : 'bg-brand-pink/20 border-brand-pink/60 text-pink-100'
                 }`}>
-                  {room.todChoice === 'double-dare' ? <Zap className="w-3.5 h-3.5" /> : room.todChoice === 'dare' ? <Flame className="w-3.5 h-3.5" /> : <Sparkles className="w-3.5 h-3.5" />}
+                  {room.todChoice === 'double-dare' ? <Zap className="w-4 h-4" /> : room.todChoice === 'dare' ? <Flame className="w-4 h-4" /> : <Sparkles className="w-4 h-4" />}
                   {room.todChoice === 'double-dare' ? 'Double Dare (+4)' : room.todChoice === 'dare' ? 'Dare (+2)' : 'Truth (+1)'}
                 </span>
               )}
             </div>
 
-            <p className={`${promptFontClass} font-extrabold text-white leading-snug my-6 max-w-4xl`}>
+            <p className={`${roomPromptFontClass} font-black text-white leading-tight my-auto max-w-5xl px-2 drop-shadow-[0_2px_20px_rgba(0,0,0,0.4)]`}>
               {currentPrompt ? `"${formattedPrompt}"` : 'Waiting for next round…'}
             </p>
 
             {currentPrompt && <AdminPromptControls prompt={currentPrompt} />}
-          </>
+          </div>
         )}
 
         {/* Revealed Results */}
         {room.revealResults ? (
-          <div className="animate-scale-in w-full max-w-3xl p-5 sm:p-6 rounded-2xl bg-black/75 border border-brand-pink/35 my-4 text-left">
+          <div className="relative z-10 animate-scale-in w-full max-w-3xl p-5 sm:p-6 rounded-2xl bg-black/75 border border-brand-pink/35 mt-6 text-left">
             <div className="flex items-center justify-between gap-2 mb-4 pb-2 border-b border-white/10">
               <span className="text-xs font-bold uppercase text-pink-200 flex items-center gap-1.5">
                 <Trophy className="w-4 h-4 text-amber-400" /> Room Results
@@ -1785,32 +1853,74 @@ export const MultiplayerRoomPage: React.FC<MultiplayerRoomPageProps> = ({
             </div>
           </div>
         ) : (
-          <p className="text-xs font-semibold text-zinc-300 uppercase tracking-wider">
-            {myPlayer?.isSpectator
-              ? 'Players are answering on their phones…'
-              : hasVotedThisRound
-              ? 'Choice locked — waiting for reveal'
-              : isSpotlightGame && turnPlayer?.id === playerId && !isTodChoosing
-              ? 'Your turn! Complete the prompt while the room reacts'
-              : 'Lock in your choice privately below'}
-          </p>
+          (myPlayer?.isSpectator || hasVotedThisRound || !isSpotlightGame) && (
+            <p className="relative z-10 text-xs font-semibold text-zinc-400 uppercase tracking-wider mt-4">
+              {myPlayer?.isSpectator
+                ? 'Players are answering on their phones…'
+                : hasVotedThisRound
+                ? 'Choice locked — waiting for reveal'
+                : 'Lock in your choice below'}
+            </p>
+          )
         )}
       </div>
 
-      {/* Synced Emoji Reactions */}
-      <div className="flex items-center justify-center gap-2 flex-wrap">
-        <span className="text-xs text-zinc-300 font-semibold mr-1">React:</span>
-        {REACTION_EMOJIS.map((emoji) => (
-          <button
-            key={emoji}
-            type="button"
-            onClick={() => handleReaction(emoji)}
-            aria-label={`Send ${emoji} reaction`}
-            className="px-3 py-1.5 rounded-xl bg-white/[0.06] hover:bg-white/[0.14] border border-white/10 text-base active:scale-125 transition-all cursor-pointer"
-          >
-            {emoji}
-          </button>
-        ))}
+      {/* Compact Player Lock-In Bar + Reactions Dock */}
+      <div className="w-full flex flex-col lg:flex-row items-center justify-between gap-4 px-1">
+        {activePlayers.length > 0 ? (
+          <div className="flex-1 w-full space-y-2">
+            <div className="flex items-center justify-between text-xs text-zinc-300">
+              <span className="font-bold flex items-center gap-1.5">
+                <CheckCircle2 className="w-3.5 h-3.5 text-emerald-400" />
+                <span className="tabular-nums">{submittedActivePlayers.length} / {activePlayers.length} locked in</span>
+              </span>
+              {room.autoReveal !== false && !room.revealResults && !isTodActive && activeGameId !== 'dare-roulette' && (
+                <span className="text-[11px] text-zinc-400">Auto-reveals when ready</span>
+              )}
+            </div>
+            <div className="w-full h-1.5 rounded-full bg-white/10 overflow-hidden">
+              <div className="h-full bg-gradient-to-r from-brand-pink via-purple-500 to-cyan-400 transition-all duration-500" style={{ width: `${progressPct}%` }} />
+            </div>
+            <div className="flex flex-wrap gap-1.5 pt-0.5">
+              {activePlayers.map((p) => {
+                const locked = isPlayerSubmitted(p);
+                const isSpotlight = isSpotlightGame && turnPlayer?.id === p.id;
+                return (
+                  <div
+                    key={p.id}
+                    className={`flex items-center gap-1.5 px-2.5 py-1 rounded-full border text-xs font-bold transition-all ${
+                      isSpotlight
+                        ? 'bg-amber-950/60 border-amber-400 text-amber-100 shadow-sm'
+                        : locked
+                        ? 'bg-emerald-950/50 border-emerald-500/60 text-emerald-200'
+                        : 'bg-white/[0.03] border-white/10 text-zinc-300'
+                    }`}
+                  >
+                    <RoomAvatar avatar={p.avatarEmoji} color={p.avatarColor} name={p.name} size="xs" />
+                    <span className="truncate max-w-[90px]">{p.name}</span>
+                    {locked && <Check className="w-3.5 h-3.5 text-emerald-400" />}
+                    {isSpotlight && <Crown className="w-3 h-3 text-amber-400" />}
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+        ) : <div />}
+
+        {/* Synced Emoji Reactions Dock */}
+        <div className="inline-flex items-center gap-1.5 p-1.5 rounded-2xl bg-zinc-950/75 border border-white/10 backdrop-blur-md shrink-0 shadow-lg">
+          {REACTION_EMOJIS.map((emoji) => (
+            <button
+              key={emoji}
+              type="button"
+              onClick={() => handleReaction(emoji)}
+              aria-label={`Send ${emoji} reaction`}
+              className="w-10 h-10 sm:w-11 sm:h-11 rounded-xl bg-white/[0.05] hover:bg-brand-pink/25 hover:border-brand-pink/50 border border-transparent text-xl sm:text-2xl flex items-center justify-center hover:-translate-y-1 active:scale-125 transition-all cursor-pointer"
+            >
+              {emoji}
+            </button>
+          ))}
+        </div>
       </div>
 
       {/* Phone Controller Input (hidden for TV-only spectator host) */}
@@ -1877,7 +1987,7 @@ export const MultiplayerRoomPage: React.FC<MultiplayerRoomPageProps> = ({
                       onClick={() => handleGuestVote(p.id)}
                       className="p-3.5 rounded-2xl bg-white/[0.06] border border-white/15 hover:border-brand-pink text-white font-bold text-sm flex items-center justify-center gap-2 cursor-pointer"
                     >
-                      <span>{p.avatarEmoji || '😎'}</span>
+                      <RoomAvatar avatar={p.avatarEmoji} color={p.avatarColor} name={p.name} size="sm" />
                       <span className="truncate">{p.name}</span>
                     </button>
                   ))}
@@ -1923,31 +2033,76 @@ export const MultiplayerRoomPage: React.FC<MultiplayerRoomPageProps> = ({
         </div>
       )}
 
-      {/* Host Control Panel */}
+      {/* Redesigned Host Control Panel */}
       {isHost && (
-        <div className="w-full p-5 rounded-3xl glass-panel border border-brand-pink/35 space-y-4">
-          <div className="flex items-center justify-between flex-wrap gap-3">
-            <span className="text-xs font-extrabold uppercase text-pink-200 flex items-center gap-1.5">
-              <Crown className="w-4 h-4" /> Host Panel
-            </span>
-            <div className="flex flex-wrap gap-2">
+        <div
+          className="w-full rounded-3xl border border-brand-pink/40 overflow-hidden backdrop-blur-xl"
+          style={{
+            background: 'linear-gradient(145deg, rgba(24, 12, 34, 0.92) 0%, rgba(12, 12, 18, 0.94) 55%, rgba(18, 12, 30, 0.92) 100%)',
+            boxShadow: '0 14px 40px -18px rgba(255, 77, 166, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.08)',
+          }}
+        >
+          {/* Console Header */}
+          <div className="px-5 py-3.5 border-b border-white/[0.08] bg-white/[0.02] flex items-center justify-between flex-wrap gap-3">
+            <div className="flex items-center gap-2.5">
+              <div className="w-8 h-8 rounded-xl bg-gradient-to-tr from-brand-pink/30 to-purple-500/30 border border-brand-pink/50 flex items-center justify-center shadow-neon-pink/30">
+                <Crown className="w-4 h-4 text-amber-300" />
+              </div>
+              <div>
+                <span className="text-xs font-black uppercase tracking-wider text-white block leading-tight">Host Panel</span>
+                <span className="text-[11px] font-semibold text-pink-200/80">
+                  {isTodChoosing ? 'Waiting for room vote' : room.revealResults ? 'Results revealed' : 'Round in progress'}
+                </span>
+              </div>
+            </div>
+
+            <div className="flex items-center gap-2">
+              {!isTodChoosing && !room.revealResults && (
+                <button
+                  type="button"
+                  disabled={actionBusy}
+                  onClick={handleSkipPrompt}
+                  className="px-3.5 py-2 rounded-xl bg-white/[0.06] hover:bg-white/[0.12] border border-white/15 text-zinc-200 text-xs font-bold flex items-center gap-1.5 transition-all cursor-pointer"
+                >
+                  <SkipForward className="w-3.5 h-3.5" /> Swap Card
+                </button>
+              )}
+              <button
+                type="button"
+                disabled={actionBusy}
+                onClick={handleReturnToLobby}
+                className="px-3.5 py-2 rounded-xl bg-zinc-900/90 hover:bg-zinc-800 border border-white/15 text-zinc-300 hover:text-white text-xs font-bold flex items-center gap-1.5 transition-all cursor-pointer"
+              >
+                <Shuffle className="w-3.5 h-3.5" /> Lobby
+              </button>
+            </div>
+          </div>
+
+          <div className="p-5 space-y-4">
+            {/* Primary Action Controls */}
+            <div className="flex flex-wrap items-center justify-between gap-3">
               {isTodChoosing ? (
-                <>
-                  <button type="button" disabled={actionBusy} onClick={() => handleActivateTodChoice()} className="px-5 py-2.5 rounded-xl bg-brand-pink hover:bg-pink-500 text-white text-xs sm:text-sm font-extrabold cursor-pointer">
+                <div className="w-full flex flex-wrap items-center gap-2.5">
+                  <button
+                    type="button"
+                    disabled={actionBusy}
+                    onClick={() => handleActivateTodChoice()}
+                    className="flex-1 min-w-[200px] px-6 py-3 rounded-2xl bg-gradient-to-r from-brand-pink to-brand-violet hover:from-pink-500 hover:to-purple-500 text-white text-sm font-black shadow-neon-pink transition-all active:scale-95 cursor-pointer"
+                  >
                     Draw Winning Choice
                   </button>
-                  <button type="button" disabled={actionBusy} onClick={() => handleActivateTodChoice('truth')} className="px-3.5 py-2 rounded-xl bg-brand-pink/20 border border-brand-pink/50 text-pink-100 text-xs font-bold cursor-pointer">
+                  <button type="button" disabled={actionBusy} onClick={() => handleActivateTodChoice('truth')} className="px-4 py-3 rounded-2xl bg-brand-pink/20 hover:bg-brand-pink/30 border border-brand-pink/50 text-pink-100 text-xs font-extrabold cursor-pointer transition-all">
                     Truth
                   </button>
-                  <button type="button" disabled={actionBusy} onClick={() => handleActivateTodChoice('dare')} className="px-3.5 py-2 rounded-xl bg-brand-violet/20 border border-brand-violet/50 text-purple-100 text-xs font-bold cursor-pointer">
+                  <button type="button" disabled={actionBusy} onClick={() => handleActivateTodChoice('dare')} className="px-4 py-3 rounded-2xl bg-brand-violet/20 hover:bg-brand-violet/30 border border-brand-violet/50 text-purple-100 text-xs font-extrabold cursor-pointer transition-all">
                     Dare
                   </button>
-                  <button type="button" disabled={actionBusy} onClick={() => handleActivateTodChoice('double-dare')} className="px-3.5 py-2 rounded-xl bg-amber-950/60 border border-amber-400/50 text-amber-100 text-xs font-bold cursor-pointer">
+                  <button type="button" disabled={actionBusy} onClick={() => handleActivateTodChoice('double-dare')} className="px-4 py-3 rounded-2xl bg-amber-950/70 hover:bg-amber-900/80 border border-amber-400/55 text-amber-100 text-xs font-extrabold cursor-pointer transition-all">
                     Double Dare
                   </button>
-                </>
+                </div>
               ) : (
-                <>
+                <div className="w-full flex flex-wrap items-center gap-2.5">
                   {(isTodActive || activeGameId === 'dare-roulette') && turnPlayer && (() => {
                     const winPts = activeGameId === 'dare-roulette'
                       ? 2
@@ -1962,70 +2117,84 @@ export const MultiplayerRoomPage: React.FC<MultiplayerRoomPageProps> = ({
                           type="button"
                           disabled={actionBusy}
                           onClick={() => handleRecordOutcome(turnPlayer, 'done', winPts)}
-                          className="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-extrabold flex items-center gap-1 cursor-pointer"
+                          className="flex-1 min-w-[140px] px-5 py-3 rounded-2xl bg-gradient-to-r from-emerald-600 to-teal-500 hover:from-emerald-500 hover:to-teal-400 text-white text-xs sm:text-sm font-black flex items-center justify-center gap-1.5 shadow-neon-green/40 transition-all active:scale-95 cursor-pointer"
                         >
-                          <Check className="w-3.5 h-3.5" /> Did It! (+{winPts})
+                          <Check className="w-4 h-4" /> Did It! (+{winPts})
                         </button>
                         <button
                           type="button"
                           disabled={actionBusy}
                           onClick={() => handleRecordOutcome(turnPlayer, 'chicken', -1)}
-                          className="px-4 py-2 rounded-xl bg-amber-950 border border-amber-500/50 text-amber-200 text-xs font-bold flex items-center gap-1 cursor-pointer"
+                          className="flex-1 min-w-[155px] px-5 py-3 rounded-2xl bg-amber-950/80 hover:bg-amber-900/90 border border-amber-400/55 text-amber-100 text-xs sm:text-sm font-extrabold flex items-center justify-center gap-1.5 transition-all active:scale-95 cursor-pointer"
                         >
-                          <AlertTriangle className="w-3.5 h-3.5" /> Chickened Out (-1)
+                          <AlertTriangle className="w-4 h-4 text-amber-300" /> Chickened Out (-1)
                         </button>
                       </>
                     );
                   })()}
-                  {!room.revealResults && (
+                  {!room.revealResults ? (
                     <button
                       type="button"
                       disabled={actionBusy}
-                      onClick={handleSkipPrompt}
-                      className="px-3.5 py-2 rounded-xl bg-white/[0.06] hover:bg-white/[0.12] border border-white/15 text-zinc-200 text-xs font-bold flex items-center gap-1 cursor-pointer"
+                      onClick={handleReveal}
+                      className="flex-1 min-w-[160px] px-6 py-3 rounded-2xl bg-gradient-to-r from-brand-violet to-purple-500 hover:from-purple-500 hover:to-violet-400 text-white text-xs sm:text-sm font-black shadow-neon-violet transition-all active:scale-95 cursor-pointer"
                     >
-                      <SkipForward className="w-3.5 h-3.5" /> Swap Card
-                    </button>
-                  )}
-                  {!room.revealResults ? (
-                    <button type="button" disabled={actionBusy} onClick={handleReveal} className="px-6 py-2.5 rounded-xl bg-brand-violet hover:bg-purple-500 text-white text-xs sm:text-sm font-extrabold cursor-pointer">
                       Reveal Votes
                     </button>
                   ) : (
-                    <button type="button" disabled={actionBusy} onClick={handleNextRound} className="px-6 py-2.5 rounded-xl bg-brand-pink hover:bg-pink-500 text-white text-xs sm:text-sm font-extrabold flex items-center gap-1.5 cursor-pointer">
+                    <button
+                      type="button"
+                      disabled={actionBusy}
+                      onClick={handleNextRound}
+                      className="flex-1 min-w-[180px] px-6 py-3 rounded-2xl bg-gradient-to-r from-brand-pink to-brand-violet hover:from-pink-500 hover:to-purple-500 text-white text-xs sm:text-sm font-black flex items-center justify-center gap-1.5 shadow-neon-pink transition-all active:scale-95 cursor-pointer"
+                    >
                       <span>{isFinalRound ? 'Final Podium' : 'Next Round'}</span>
                       {isFinalRound ? <Trophy className="w-4 h-4" /> : <ArrowRight className="w-4 h-4" />}
                     </button>
                   )}
-                  <button
-                    type="button"
-                    disabled={actionBusy}
-                    onClick={handleReturnToLobby}
-                    className="px-3.5 py-2 rounded-xl bg-zinc-900 border border-white/10 text-zinc-300 hover:text-white text-xs font-bold cursor-pointer flex items-center gap-1"
-                  >
-                    <Shuffle className="w-3.5 h-3.5" /> Lobby
-                  </button>
-                </>
+                </div>
               )}
             </div>
-          </div>
 
-          <div className="flex flex-wrap gap-2">
-            {[...activePlayers].sort((a, b) => b.score - a.score).map((p) => (
-              <div key={p.id} className="flex items-center gap-2 px-3 py-1.5 rounded-xl bg-zinc-900 border border-white/10 text-xs tabular-nums">
-                <span>{p.avatarEmoji || '😎'}</span>
-                <span className="font-bold text-white">{p.name}</span>
-                <span className="text-pink-300 font-extrabold">{p.score} pts</span>
-                <button
-                  type="button"
-                  onClick={() => handleAwardBonus(p, 10)}
-                  aria-label={`Award 10 points to ${p.name}`}
-                  className="p-1 rounded bg-emerald-950 border border-emerald-500/40 text-emerald-300 hover:bg-emerald-900 cursor-pointer"
-                >
-                  <Plus className="w-3 h-3" />
-                </button>
+            {/* Live Scoreboard Strip */}
+            {activePlayers.length > 0 && (
+              <div className="p-3 rounded-2xl bg-black/45 border border-white/[0.06] space-y-2.5">
+                <span className="text-[10px] font-black uppercase tracking-widest text-zinc-400 px-1 block">
+                  Live Standings
+                </span>
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2">
+                  {[...activePlayers].sort((a, b) => b.score - a.score).map((p, idx) => (
+                    <div
+                      key={p.id}
+                      className={`flex items-center justify-between gap-2 px-3 py-2 rounded-xl border text-xs tabular-nums ${
+                        idx === 0
+                          ? 'bg-amber-950/30 border-amber-400/40'
+                          : 'bg-white/[0.03] border-white/[0.08]'
+                      }`}
+                    >
+                      <div className="flex items-center gap-2 min-w-0">
+                        <span className={`font-black w-5 text-center shrink-0 ${idx === 0 ? 'text-amber-300' : 'text-zinc-500'}`}>
+                          #{idx + 1}
+                        </span>
+                        <RoomAvatar avatar={p.avatarEmoji} color={p.avatarColor} name={p.name} size="xs" />
+                        <span className="font-bold text-white truncate">{p.name}</span>
+                      </div>
+                      <div className="flex items-center gap-2 shrink-0">
+                        <span className="text-pink-300 font-black">{p.score} pts</span>
+                        <button
+                          type="button"
+                          onClick={() => handleAwardBonus(p, 10)}
+                          aria-label={`Award 10 points to ${p.name}`}
+                          className="p-1.5 rounded-lg bg-emerald-950/80 border border-emerald-500/45 text-emerald-300 hover:bg-emerald-900 hover:text-white transition-colors cursor-pointer"
+                        >
+                          <Plus className="w-3 h-3" />
+                        </button>
+                      </div>
+                    </div>
+                  ))}
+                </div>
               </div>
-            ))}
+            )}
           </div>
         </div>
       )}

@@ -10,7 +10,6 @@ import {
   LogOut,
   Volume2,
   History,
-  Play,
   Heart,
   Menu,
   X,
@@ -23,7 +22,6 @@ interface HeaderProps {
   onNavigate: (view: string, param?: string) => void;
   onOpenAudio?: () => void;
   onOpenHistory?: () => void;
-  onQuickPlay?: () => void;
 }
 
 export const Header: React.FC<HeaderProps> = ({
@@ -31,7 +29,6 @@ export const Header: React.FC<HeaderProps> = ({
   onNavigate,
   onOpenAudio,
   onOpenHistory,
-  onQuickPlay,
 }) => {
   const { currentUser, isAuthenticated, isAdmin, openAuthModal, logout } = useAuth();
   const { playMode } = useGameSettings();
@@ -59,7 +56,7 @@ export const Header: React.FC<HeaderProps> = ({
               handleNav('home');
             }}
             aria-label="JinxKiss Home"
-            className="cursor-pointer group flex items-center justify-center gap-2 h-full shrink-0 whitespace-nowrap select-none"
+            className="cursor-pointer group flex items-center justify-center gap-2 py-2 px-1 rounded-xl shrink-0 whitespace-nowrap select-none focus:outline-none focus-visible:outline-none focus-visible:drop-shadow-[0_0_18px_rgba(255,77,166,0.8)]"
           >
             <span
               className={`text-2xl sm:text-3xl font-extrabold tracking-wider uppercase leading-none transition-all duration-500 ${
@@ -87,24 +84,6 @@ export const Header: React.FC<HeaderProps> = ({
 
         {/* Desktop Navigation (collapses below lg / 1024px so tablet never wraps) */}
         <nav aria-label="Primary" className="hidden lg:flex items-center gap-1.5 xl:gap-2 shrink-0">
-          {onQuickPlay && (
-            <button
-              type="button"
-              onClick={() => {
-                soundEffects.playClick();
-                onQuickPlay();
-              }}
-              className={`flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs xl:text-sm font-bold text-white whitespace-nowrap transition-all active:scale-95 ${
-                isOnline
-                  ? 'bg-cyan-600 hover:bg-cyan-500 shadow-neon-cyan'
-                  : 'bg-brand-pink hover:bg-pink-500 shadow-neon-pink'
-              }`}
-            >
-              <Play className="w-3.5 h-3.5 fill-white" />
-              <span>Quick Play</span>
-            </button>
-          )}
-
           <button
             type="button"
             onClick={() => {
@@ -123,7 +102,7 @@ export const Header: React.FC<HeaderProps> = ({
             <span>Rooms</span>
           </button>
 
-          {isAuthenticated && (
+          {isAuthenticated && currentUser && (
             <button
               type="button"
               onClick={() => {
@@ -266,26 +245,6 @@ export const Header: React.FC<HeaderProps> = ({
       {/* Mobile / Tablet Dropdown Menu */}
       {isMobileMenuOpen && (
         <div className="lg:hidden w-full border-t border-white/[0.08] bg-[#09090d]/95 backdrop-blur-2xl px-4 py-4 flex flex-col gap-2.5 animate-fade-in shadow-2xl">
-          {onQuickPlay && (
-            <button
-              type="button"
-              onClick={() => {
-                soundEffects.playClick();
-                setIsMobileMenuOpen(false);
-                onQuickPlay();
-              }}
-              className={`w-full py-3 px-4 rounded-2xl flex items-center justify-between text-sm font-extrabold text-white active:scale-[0.98] transition-all ${
-                isOnline ? 'bg-cyan-600' : 'bg-brand-pink'
-              }`}
-            >
-              <div className="flex items-center gap-2.5">
-                <Play className="w-4 h-4 fill-white" />
-                <span>Quick Play</span>
-              </div>
-              <span className="text-xs opacity-90 uppercase tracking-wider font-bold">Instant</span>
-            </button>
-          )}
-
           <button
             type="button"
             onClick={() => handleNav('multiplayer')}
@@ -316,7 +275,7 @@ export const Header: React.FC<HeaderProps> = ({
             </button>
           )}
 
-          {isAuthenticated && (
+          {isAuthenticated && currentUser && (
             <button
               type="button"
               onClick={() => handleNav('my-decks')}

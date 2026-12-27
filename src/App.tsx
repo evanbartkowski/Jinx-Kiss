@@ -107,11 +107,11 @@ function AppContent() {
       } else if (route === 'party' || route === 'party-setup') {
         setCurrentView('party-setup');
       } else if (route === 'my-decks') {
-        setCurrentView('my-decks');
+        setCurrentView(currentUser ? 'my-decks' : 'home');
       } else if (route === 'create-deck') {
-        setCurrentView('create-deck');
+        setCurrentView(currentUser ? 'create-deck' : 'home');
       } else if (route === 'edit-deck') {
-        setCurrentView((prev) => (prev === 'edit-deck' ? 'edit-deck' : 'my-decks'));
+        setCurrentView((prev) => (currentUser && prev === 'edit-deck' ? 'edit-deck' : currentUser ? 'my-decks' : 'home'));
       } else if (route === 'profile') {
         setCurrentView('profile');
       } else if (route === 'admin') {
@@ -129,6 +129,15 @@ function AppContent() {
       window.removeEventListener('popstate', handleRoute);
     };
   }, [currentUser?.uid]);
+
+  useEffect(() => {
+    if (!currentUser && (currentView === 'my-decks' || currentView === 'create-deck' || currentView === 'edit-deck')) {
+      setCurrentView('home');
+      if (window.location.hash.startsWith('#/my-decks') || window.location.hash.startsWith('#/create-deck') || window.location.hash.startsWith('#/edit-deck')) {
+        window.history.pushState(null, '', '/');
+      }
+    }
+  }, [currentUser, currentView]);
 
   useEffect(() => {
     updatePageSEO(currentView, selectedGameId);
@@ -219,7 +228,6 @@ function AppContent() {
         onNavigate={(v) => navigateTo(v as AppView)}
         onOpenAudio={() => setIsAudioModalOpen(true)}
         onOpenHistory={() => setIsHistoryModalOpen(true)}
-        onQuickPlay={handleQuickPlay}
       />
 
       <main className="flex-1 flex flex-col">
@@ -265,7 +273,7 @@ function AppContent() {
             />
           )}
 
-          {currentView === 'my-decks' && (
+          {currentView === 'my-decks' && currentUser && (
             <MyDecksPage
               onCreateNew={() => navigateTo('create-deck')}
               onEditDeck={handleEditDeck}
@@ -273,7 +281,7 @@ function AppContent() {
             />
           )}
 
-          {currentView === 'create-deck' && (
+          {currentView === 'create-deck' && currentUser && (
             <CreateDeckPage
               onDeckCreated={(deck) => {
                 setActiveCustomDeck(deck);
@@ -283,7 +291,7 @@ function AppContent() {
             />
           )}
 
-          {currentView === 'edit-deck' && editingDeck && (
+          {currentView === 'edit-deck' && editingDeck && currentUser && (
             <EditDeckPage
               deck={editingDeck}
               onDeckUpdated={() => navigateTo('my-decks')}

@@ -18,16 +18,15 @@ import {
 } from 'firebase/firestore';
 import { GameId, PartyModeConfig, PromptItem, PlayMode } from '../types/game';
 
-export const ROOM_AVATAR_EMOJIS = ['😎', '🔥', '😈', '🦄', '🐸', '🍕', '👻', '🚀', '💎', '🦊', '🎉', '🤖'];
+export const ROOM_AVATAR_EMOJIS = [
+  '💋', '😈', '🦊', '😼', '😇', '🧛', '🌶️',
+  '🐸', '🦝', '👽', '👻', '💀', '🫠',
+  '🔥', '🤡', '🦄', '🤖', '👑',
+];
 export const ROOM_AVATAR_COLORS = [
-  '#EC4899',
-  '#A855F7',
-  '#06B6D4',
-  '#10B981',
-  '#F59E0B',
-  '#EF4444',
-  '#3B82F6',
-  '#F43F5E',
+  '#FF4DA6', '#F43F5E', '#FB923C', '#C084FC', '#FDE047', '#FB7185', '#F97316',
+  '#4ADE80', '#38BDF8', '#5EEAD4', '#A5B4FC', '#F472B6', '#FBBF24',
+  '#FB7185', '#22D3EE', '#E879F9', '#38BDF8', '#FACC15',
 ];
 
 export const MAX_ROOM_PLAYERS = 24;

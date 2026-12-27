@@ -247,13 +247,14 @@
 }
 
 @keyframes reactionFloat {
-  0% { opacity: 0; transform: translate3d(0, 12px, 0) scale(0.8); }
-  15% { opacity: 1; transform: translate3d(0, 0, 0) scale(1.1); }
-  100% { opacity: 0; transform: translate3d(0, -110px, 0) scale(0.95); }
+  0% { opacity: 0; transform: translate3d(-50%, 24px, 0) scale(0.5) rotate(0deg); }
+  12% { opacity: 1; transform: translate3d(calc(-50% + var(--rx-drift, 0px) * 0.2), -28px, 0) scale(1.2) rotate(var(--rx-tilt, 0deg)); }
+  25% { opacity: 1; transform: translate3d(calc(-50% + var(--rx-drift, 0px) * 0.45), -75px, 0) scale(1.05) rotate(calc(var(--rx-tilt, 0deg) * -0.6)); }
+  100% { opacity: 0; transform: translate3d(calc(-50% + var(--rx-drift, 0px)), -310px, 0) scale(0.95) rotate(var(--rx-tilt, 0deg)); }
 }
 
 .animate-reaction-float {
-  animation: reactionFloat 2.4s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  animation: reactionFloat 2.8s cubic-bezier(0.16, 1, 0.3, 1) forwards;
 }
 
 .ambient-scene[data-paused="true"] * {
