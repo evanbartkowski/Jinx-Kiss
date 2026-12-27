@@ -161,6 +161,8 @@ export const ChaosWheel: React.FC<ChaosWheelProps> = ({
     drawWheel(currentRotationRef.current);
   }, [drawWheel]);
 
+  const usingSpinTrackRef = useRef(false);
+
   // Spin physics engine
   const spin = () => {
     if (isSpinning) return;
@@ -169,6 +171,7 @@ export const ChaosWheel: React.FC<ChaosWheelProps> = ({
     setSelectedResult(null);
     setShowResultModal(false);
     soundEffects.playClick();
+    usingSpinTrackRef.current = soundEffects.playWheelSpin();
 
     // Random total spins between 5 and 8 full rotations plus offset
     const randomExtraSpins = 5 + Math.random() * 3;
@@ -192,16 +195,20 @@ export const ChaosWheel: React.FC<ChaosWheelProps> = ({
       currentRotationRef.current = currentAngle;
       drawWheel(currentAngle);
 
-      // Play tick sound whenever a slice passes the top needle
+      // Play tick sound whenever a slice passes the top needle (fallback when MP3 track isn't loaded yet)
       const sliceProgress = Math.floor((currentAngle % (2 * Math.PI)) / arcSize);
       if (sliceProgress !== lastTickAngleRef.current) {
-        soundEffects.playWheelTick();
+        if (!usingSpinTrackRef.current) {
+          soundEffects.playWheelTick();
+        }
         lastTickAngleRef.current = sliceProgress;
       }
 
       if (progress < 1) {
         animationFrameRef.current = requestAnimationFrame(animate);
       } else {
+        soundEffects.stopWheelSpin();
+        usingSpinTrackRef.current = false;
         setIsSpinning(false);
         const result = segments[targetSegmentIndex];
         setSelectedResult(result);
@@ -226,6 +233,7 @@ export const ChaosWheel: React.FC<ChaosWheelProps> = ({
 
   useEffect(() => {
     return () => {
+      soundEffects.stopWheelSpin();
       if (animationFrameRef.current) {
         cancelAnimationFrame(animationFrameRef.current);
       }

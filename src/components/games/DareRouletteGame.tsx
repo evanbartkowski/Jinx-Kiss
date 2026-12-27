@@ -220,8 +220,11 @@ export const DareRouletteGame: React.FC<DareRouletteGameProps> = ({ prompts, pla
     drawWheel(rotationAngleRef.current);
   }, [drawWheel]);
 
+  const usingSpinTrackRef = useRef(false);
+
   useEffect(() => {
     return () => {
+      soundEffects.stopWheelSpin();
       if (rafRef.current !== null) cancelAnimationFrame(rafRef.current);
     };
   }, []);
@@ -233,6 +236,7 @@ export const DareRouletteGame: React.FC<DareRouletteGameProps> = ({ prompts, pla
     setSelectedWinner(null);
     setCurrentDare(null);
     lastSectorRef.current = -1;
+    usingSpinTrackRef.current = soundEffects.playWheelSpin();
 
     const winnerIndex = Math.floor(Math.random() * activeSegments.length);
     const count = activeSegments.length;
@@ -256,17 +260,21 @@ export const DareRouletteGame: React.FC<DareRouletteGameProps> = ({ prompts, pla
       rotationAngleRef.current = currentAngle;
       drawWheel(currentAngle);
 
-      // Tick audio each time the pointer crosses a segment boundary
+      // Tick audio each time the pointer crosses a segment boundary (fallback when MP3 track isn't loaded yet)
       const sectorNow = Math.floor((((currentAngle % (Math.PI * 2)) + Math.PI * 2) % (Math.PI * 2)) / arc);
       if (sectorNow !== lastSectorRef.current) {
         lastSectorRef.current = sectorNow;
-        soundEffects.playWheelTick();
+        if (!usingSpinTrackRef.current) {
+          soundEffects.playWheelTick();
+        }
       }
 
       if (progress < 1) {
         rafRef.current = requestAnimationFrame(animateSpin);
       } else {
         rafRef.current = null;
+        soundEffects.stopWheelSpin();
+        usingSpinTrackRef.current = false;
         setIsSpinning(false);
         const winner = activeSegments[winnerIndex];
         setSelectedWinner(winner);

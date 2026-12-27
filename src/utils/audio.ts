@@ -19,6 +19,147 @@ let sfxGainNode: GainNode | null = null;
 let masterGainNode: GainNode | null = null;
 let ambientMusicInterval: number | null = null;
 let activeMusicOscillators: OscillatorNode[] = [];
+let samplesPreloadStarted = false;
+let activeWheelSpinSource: AudioBufferSourceNode | null = null;
+let activeShuffleSource: AudioBufferSourceNode | null = null;
+let lastPoolIndex: Record<string, number> = {};
+
+const decodedSampleCache = new Map<string, AudioBuffer>();
+const pendingSampleLoads = new Map<string, Promise<AudioBuffer | null>>();
+
+const SFX_FILES = {
+  cardFlip: ['/sfx/card-flip-1.mp3', '/sfx/card-flip-2.mp3'],
+  shuffle: ['/sfx/card-shuffle.mp3'],
+  success: ['/sfx/success-bell-applause.mp3'],
+  whoosh: ['/sfx/whoosh-1.mp3', '/sfx/whoosh-2.mp3'],
+  voteSubmit: ['/sfx/vote-submit.mp3'],
+  voteReveal: ['/sfx/vote-reveal-roll.mp3'],
+  mystery: ['/sfx/mystery-reveal.mp3', '/sfx/mystery-cosmic.mp3'],
+  wheelSpin: ['/sfx/wheel-spin.mp3'],
+  rareCard: ['/sfx/rare-card.mp3', '/sfx/rare-card-bell.mp3'],
+  legendaryCard: ['/sfx/legendary-card.mp3'],
+  levelUp: ['/sfx/level-up.mp3'],
+  gameStart: ['/sfx/game-start.mp3'],
+  gameSelect: ['/sfx/game-select.mp3'],
+  buzzer: ['/sfx/buzzer.mp3'],
+} as const;
+
+const ALL_SFX_URLS = Array.from(new Set(Object.values(SFX_FILES).flat()));
+
+function loadSample(ctx: AudioContext, url: string): Promise<AudioBuffer | null> {
+  if (decodedSampleCache.has(url)) {
+    return Promise.resolve(decodedSampleCache.get(url)!);
+  }
+  const existing = pendingSampleLoads.get(url);
+  if (existing) return existing;
+
+  if (typeof fetch !== 'function') return Promise.resolve(null);
+
+  const loadPromise = fetch(url)
+    .then((res) => (res.ok ? res.arrayBuffer() : null))
+    .then((arr) => (arr ? ctx.decodeAudioData(arr) : null))
+    .then((buffer) => {
+      if (buffer) decodedSampleCache.set(url, buffer);
+      return buffer;
+    })
+    .catch(() => null)
+    .finally(() => {
+      pendingSampleLoads.delete(url);
+    });
+
+  pendingSampleLoads.set(url, loadPromise);
+  return loadPromise;
+}
+
+function preloadSfxSamples(ctx: AudioContext) {
+  if (samplesPreloadStarted) return;
+  samplesPreloadStarted = true;
+  for (const url of ALL_SFX_URLS) {
+    void loadSample(ctx, url);
+  }
+}
+
+function pickFromPool(poolKey: string, urls: readonly string[]): string {
+  if (urls.length <= 1) return urls[0];
+  const prev = lastPoolIndex[poolKey];
+  let idx = Math.floor(Math.random() * urls.length);
+  if (idx === prev) idx = (idx + 1) % urls.length;
+  lastPoolIndex[poolKey] = idx;
+  return urls[idx];
+}
+
+function playDecodedSample(
+  ctx: AudioContext,
+  poolKey: string,
+  urls: readonly string[],
+  options: {
+    gain?: number;
+    pitchJitter?: number;
+    gainJitter?: number;
+    trackAs?: 'wheel' | 'shuffle';
+  } = {}
+): boolean {
+  if (!sfxGainNode) return false;
+  const url = pickFromPool(poolKey, urls);
+  const buffer = decodedSampleCache.get(url);
+  if (!buffer) {
+    void loadSample(ctx, url);
+    return false;
+  }
+
+  try {
+    if (options.trackAs === 'wheel' && activeWheelSpinSource) {
+      try {
+        activeWheelSpinSource.stop();
+        activeWheelSpinSource.disconnect();
+      } catch {}
+      activeWheelSpinSource = null;
+    }
+    if (options.trackAs === 'shuffle' && activeShuffleSource) {
+      try {
+        activeShuffleSource.stop();
+        activeShuffleSource.disconnect();
+      } catch {}
+      activeShuffleSource = null;
+    }
+
+    const source = ctx.createBufferSource();
+    source.buffer = buffer;
+
+    const pitchJitter = options.pitchJitter ?? 0;
+    if (pitchJitter > 0) {
+      source.playbackRate.value = 1 + (Math.random() * 2 - 1) * pitchJitter;
+    }
+
+    const gainNode = ctx.createGain();
+    const baseGain = options.gain ?? 0.5;
+    const gainJitter = options.gainJitter ?? 0;
+    gainNode.gain.value = Math.max(
+      0.05,
+      baseGain + (gainJitter > 0 ? (Math.random() * 2 - 1) * gainJitter : 0)
+    );
+
+    source.connect(gainNode);
+    gainNode.connect(sfxGainNode);
+
+    source.onended = () => {
+      try {
+        source.disconnect();
+        gainNode.disconnect();
+      } catch {}
+      if (activeWheelSpinSource === source) activeWheelSpinSource = null;
+      if (activeShuffleSource === source) activeShuffleSource = null;
+    };
+
+    if (options.trackAs === 'wheel') activeWheelSpinSource = source;
+    if (options.trackAs === 'shuffle') activeShuffleSource = source;
+
+    source.start(0);
+    return true;
+  } catch {
+    return false;
+  }
+}
 
 let settings: AudioSettings = {
   masterVolume: 0.8,
@@ -82,6 +223,8 @@ function getAudioContext(): AudioContext | null {
     if (audioCtx.state === 'suspended') {
       audioCtx.resume().catch(() => {});
     }
+
+    preloadSfxSamples(audioCtx);
   }
 
   return audioCtx;
@@ -163,6 +306,9 @@ export const soundEffects = {
     if (settings.isMuted) return;
     const ctx = getAudioContext();
     if (!ctx || !sfxGainNode) return;
+    if (playDecodedSample(ctx, 'cardFlip', SFX_FILES.cardFlip, { gain: 0.55, pitchJitter: 0.04, gainJitter: 0.05 })) {
+      return;
+    }
 
     try {
       const now = ctx.currentTime;
@@ -280,12 +426,35 @@ export const soundEffects = {
   },
 
   /**
+   * Play continuous slowing ratchet sound while a spinning wheel runs.
+   * Returns true if the MP3 track started playing (so caller can skip per-slice synth ticks).
+   */
+  playWheelSpin(): boolean {
+    if (settings.isMuted) return false;
+    const ctx = getAudioContext();
+    if (!ctx || !sfxGainNode) return false;
+    return playDecodedSample(ctx, 'wheelSpin', SFX_FILES.wheelSpin, { gain: 0.45, trackAs: 'wheel' });
+  },
+
+  stopWheelSpin() {
+    if (!activeWheelSpinSource) return;
+    try {
+      activeWheelSpinSource.stop();
+      activeWheelSpinSource.disconnect();
+    } catch {}
+    activeWheelSpinSource = null;
+  },
+
+  /**
    * Rich physical deck shuffle sound: multi-stage card flutter and felt riffle
    */
   playShuffle() {
     if (settings.isMuted) return;
     const ctx = getAudioContext();
     if (!ctx || !sfxGainNode) return;
+    if (playDecodedSample(ctx, 'shuffle', SFX_FILES.shuffle, { gain: 0.55, trackAs: 'shuffle' })) {
+      return;
+    }
     const outNode = sfxGainNode;
 
     try {
@@ -342,6 +511,9 @@ export const soundEffects = {
     if (settings.isMuted) return;
     const ctx = getAudioContext();
     if (!ctx || !sfxGainNode) return;
+    if (playDecodedSample(ctx, 'gameStart', SFX_FILES.gameStart, { gain: 0.48 })) {
+      return;
+    }
     const outNode = sfxGainNode;
 
     try {
@@ -379,6 +551,9 @@ export const soundEffects = {
     if (settings.isMuted) return;
     const ctx = getAudioContext();
     if (!ctx || !sfxGainNode) return;
+    if (playDecodedSample(ctx, 'gameSelect', SFX_FILES.gameSelect, { gain: 0.44, pitchJitter: 0.03 })) {
+      return;
+    }
     const outNode = sfxGainNode;
 
     try {
@@ -441,6 +616,9 @@ export const soundEffects = {
     if (settings.isMuted) return;
     const ctx = getAudioContext();
     if (!ctx || !sfxGainNode) return;
+    if (playDecodedSample(ctx, 'whoosh', SFX_FILES.whoosh, { gain: 0.45, pitchJitter: 0.04 })) {
+      return;
+    }
 
     try {
       const now = ctx.currentTime;
@@ -506,6 +684,9 @@ export const soundEffects = {
     if (settings.isMuted) return;
     const ctx = getAudioContext();
     if (!ctx || !sfxGainNode) return;
+    if (playDecodedSample(ctx, 'success', SFX_FILES.success, { gain: 0.5 })) {
+      return;
+    }
 
     try {
       const now = ctx.currentTime;
@@ -546,6 +727,9 @@ export const soundEffects = {
     if (settings.isMuted) return;
     const ctx = getAudioContext();
     if (!ctx || !sfxGainNode) return;
+    if (playDecodedSample(ctx, 'rareCard', SFX_FILES.rareCard, { gain: 0.5 })) {
+      return;
+    }
 
     try {
       const now = ctx.currentTime;
@@ -579,6 +763,9 @@ export const soundEffects = {
     if (settings.isMuted) return;
     const ctx = getAudioContext();
     if (!ctx || !sfxGainNode) return;
+    if (playDecodedSample(ctx, 'legendaryCard', SFX_FILES.legendaryCard, { gain: 0.58 })) {
+      return;
+    }
 
     try {
       const now = ctx.currentTime;
@@ -647,6 +834,9 @@ export const soundEffects = {
     if (settings.isMuted) return;
     const ctx = getAudioContext();
     if (!ctx || !sfxGainNode) return;
+    if (playDecodedSample(ctx, 'voteSubmit', SFX_FILES.voteSubmit, { gain: 0.48, pitchJitter: 0.02 })) {
+      return;
+    }
 
     try {
       const now = ctx.currentTime;
@@ -677,6 +867,9 @@ export const soundEffects = {
     if (settings.isMuted) return;
     const ctx = getAudioContext();
     if (!ctx || !sfxGainNode) return;
+    if (playDecodedSample(ctx, 'voteReveal', SFX_FILES.voteReveal, { gain: 0.5 })) {
+      return;
+    }
 
     try {
       const now = ctx.currentTime;
@@ -710,6 +903,9 @@ export const soundEffects = {
     if (settings.isMuted) return;
     const ctx = getAudioContext();
     if (!ctx || !sfxGainNode) return;
+    if (playDecodedSample(ctx, 'levelUp', SFX_FILES.levelUp, { gain: 0.52 })) {
+      return;
+    }
 
     try {
       const now = ctx.currentTime;
@@ -839,6 +1035,9 @@ export const soundEffects = {
     if (settings.isMuted) return;
     const ctx = getAudioContext();
     if (!ctx || !sfxGainNode) return;
+    if (playDecodedSample(ctx, 'buzzer', SFX_FILES.buzzer, { gain: 0.5 })) {
+      return;
+    }
 
     try {
       const now = ctx.currentTime;
@@ -869,6 +1068,9 @@ export const soundEffects = {
     if (settings.isMuted) return;
     const ctx = getAudioContext();
     if (!ctx || !sfxGainNode) return;
+    if (playDecodedSample(ctx, 'mystery', SFX_FILES.mystery, { gain: 0.5 })) {
+      return;
+    }
 
     try {
       const now = ctx.currentTime;
